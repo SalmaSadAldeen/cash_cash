@@ -1,0 +1,114 @@
+"use client";
+
+import Link from "next/link";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { loginSchema, type LoginFormValues } from "../../schemas/auth-schema";
+import { useLogin } from "../../hooks/use-login";
+import { AuthShell } from "../auth-shell";
+import { FormInput } from "../input/form-input";
+import { PasswordInput } from "../input/password-input";
+import { AppButton } from "@/shared/components/ui/app-button";
+import { ApiError } from "@/shared/lib/api-error";
+
+export function LoginForm() {
+  const { mutate: submitLogin, isPending } = useLogin();
+
+  const {
+    register,
+    handleSubmit,
+    setError,
+    watch,
+    formState: { errors },
+  } = useForm<LoginFormValues>({
+    resolver: zodResolver(loginSchema),
+    mode: "onSubmit",
+    reValidateMode: "onChange",
+    defaultValues: { email: "", password: "" },
+  });
+
+  const emailVal = watch("email");
+
+  const onSubmit = async (values: LoginFormValues) => {
+    try {
+      await submitLogin(values, {
+        onError: (err) => {
+          if (err instanceof ApiError) {
+            const fieldErrors = err.getFieldErrors();
+            if (fieldErrors.email) {
+              setError("email", { message: fieldErrors.email });
+            }
+            if (fieldErrors.password) {
+              setError("password", { message: fieldErrors.password });
+            }
+            if (!fieldErrors.email && !fieldErrors.password) {
+              setError("password", { message: err.userMessage });
+            }
+          }
+        },
+      });
+    } catch {
+      // تمت معالجة الخطأ عبر onError
+    }
+  };
+
+  return (
+    <AuthShell
+      title="مرحباً بعودتك!"
+      subtitle="سجّل دخولك وابدأ بتجهيز تفاصيل مناسباتك القادمة."
+    >
+      <form
+        onSubmit={handleSubmit(onSubmit)}
+        noValidate
+        className="space-y-4 font-sans"
+      >
+        <FormInput
+          label="البريد الإلكتروني"
+          type="email"
+          placeholder="البريد الإلكتروني"
+          tinted={Boolean(emailVal && !errors.email)}
+          error={errors.email?.message}
+          {...register("email")}
+        />
+
+        <div className="space-y-2">
+          <PasswordInput
+            label="كلمة المرور"
+            placeholder="كلمة المرور"
+            error={errors.password?.message}
+            {...register("password")}
+          />
+          <div className="flex justify-end px-1">
+            <Link
+              href="/forgot-password"
+              className="text-xs font-normal text-berry hover:underline"
+            >
+              نسيان كلمة المرور؟
+            </Link>
+          </div>
+        </div>
+
+        <div className="pt-4">
+          <AppButton
+            type="submit"
+            disabled={isPending}
+            isLoading={isPending}
+            loadingText="جاري تسجيل الدخول..."
+          >
+            تسجيل الدخول
+          </AppButton>
+        </div>
+
+        <p className="pt-2 text-center text-xs text-gray">
+          ليس لديك حساب؟{" "}
+          <Link
+            href="/register"
+            className="font-bold text-berry hover:underline"
+          >
+            أنشئ حساباً
+          </Link>
+        </p>
+      </form>
+    </AuthShell>
+  );
+}

@@ -1,31 +1,29 @@
 "use client";
 
+import * as React from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { ReactNode } from "react";
 import { Toaster } from "sonner";
 
-let browserQueryClient: QueryClient | undefined;
+export function Providers({ children }: { children: React.ReactNode }) {
+  const [queryClient] = React.useState(
+    () =>
+      new QueryClient({
+        defaultOptions: {
+          queries: {
+            retry: 1,
+            refetchOnWindowFocus: false,
+          },
+          mutations: {
+            retry: 0,
+          },
+        },
+      })
+  );
 
-function getQueryClient() {
-  // Keep server requests isolated and preserve the browser cache across renders.
-  if (typeof window === "undefined") return new QueryClient();
-  browserQueryClient ??= new QueryClient({
-    defaultOptions: {
-      queries: {
-        staleTime: 60_000,
-        retry: 1,
-        refetchOnWindowFocus: false,
-      },
-    },
-  });
-  return browserQueryClient;
-}
-
-export function Providers({ children }: { children: ReactNode }) {
   return (
-    <QueryClientProvider client={getQueryClient()}>
+    <QueryClientProvider client={queryClient}>
       {children}
-      <Toaster position="top-center" richColors />
+      <Toaster position="top-center" richColors dir="rtl" />
     </QueryClientProvider>
   );
 }

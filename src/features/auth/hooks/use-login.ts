@@ -1,0 +1,54 @@
+"use client";
+
+import * as React from "react";
+import { useRouter } from "next/navigation";
+import { loginApi, type AuthSessionResponse } from "../api/auth-api";
+import type { LoginFormValues } from "../schemas/auth-schema";
+import { normalizeApiError, type ApiError } from "@/shared/lib/api-error";
+import { useAuthStore } from "../store/use-auth-store";
+
+interface UseLoginOptions {
+  redirectTo?: string;
+  onSuccess?: (data: AuthSessionResponse) => void;
+  onError?: (error: ApiError) => void;
+}
+
+export function useLogin(options?: UseLoginOptions) {
+  const router = useRouter();
+  const [isPending, setIsPending] = React.useState(false);
+  const [error, setError] = React.useState<ApiError | null>(null);
+
+  const mutate = async (
+    values: LoginFormValues,
+    callOptions?: Omit<UseLoginOptions, "redirectTo">
+  ) => {
+    setIsPending(true);
+    setError(null);
+
+    try {
+      const session = await loginApi(values);
+      useAuthStore.getState().setSession?.({
+        user: session.user,
+        accessToken: session.accessToken,
+        refreshToken: session.refreshToken,
+      });
+
+      const onSuccess = callOptions?.onSuccess ?? options?.onSuccess;
+      onSuccess?.(session);
+
+      router.push(options?.redirectTo ?? "/");
+      return session;
+    } catch (err) {
+      const normalized = normalizeApiError(err);
+      setError(normalized);
+
+      const onError = callOptions?.onError ?? options?.onError;
+      onError?.(normalized);
+      throw normalized;
+    } finally {
+      setIsPending(false);
+    }
+  };
+
+  return { mutate, isPending, error };
+}

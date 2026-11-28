@@ -1,21 +1,20 @@
 import type { Metadata } from "next";
-import { Providers } from "./providers";
 import "./globals.css";
-import { Geist } from "next/font/google";
-import { cn } from "@/lib/utils";
-
-const geist = Geist({subsets:['latin'],variable:'--font-sans'});
+import { Providers } from "./providers";
 
 export const metadata: Metadata = {
   title: "cash_cash",
-  description:
-    "Browse and order decoration themes for graduations, weddings, births, birthdays, and corporate events.",
+  description: "منصة ثيمات وتنسيق المناسبات",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
-    <html lang="en" className={cn("h-full antialiased", "font-sans", geist.variable)}>
-      <body className="flex min-h-full flex-col">
+    <html lang="ar" dir="rtl">
+      <body className="min-h-screen bg-background font-sans text-gray-dark-2 antialiased">
         <Providers>{children}</Providers>
       </body>
     </html>
