@@ -28,18 +28,22 @@ const CONTACT_ITEMS = [
 
 export function StoreFooter() {
   return (
-    <footer dir="rtl" className="w-full bg-berry font-sans text-background">
+    <footer
+      dir="rtl"
+      className="w-full bg-[#391024] bg-berry-dark-2 font-sans text-background"
+    >
       <div className="mx-auto flex max-w-[1440px] flex-col gap-8 px-6 py-12 sm:px-12 lg:px-32">
         <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
           {/* العمود الأول: الشعار والشعار النصي */}
           <div className="flex flex-col items-start gap-3">
-            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-surface-tint p-2">
+            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-surface-bg p-2 shadow-2xs">
               <Image
                 src="/icons/logo-kashkash.svg"
                 alt="كشكش"
                 width={48}
                 height={40}
-                className="h-10 w-auto object-contain"
+                unoptimized
+                className="h-auto w-auto object-contain"
               />
             </div>
             <p className="text-xs text-background/85">مناسبتك من عنا بتبلش</p>
@@ -50,7 +54,7 @@ export function StoreFooter() {
             <h3 className="text-sm font-bold text-background">روابط سريعة</h3>
             <ul className="space-y-2 text-xs text-background/80">
               <li>
-                <Link href="/" className="hover:text-background">
+                <Link href="/home" className="hover:text-background">
                   الرئيسية
                 </Link>
               </li>
@@ -105,6 +109,7 @@ export function StoreFooter() {
                       alt=""
                       width={16}
                       height={16}
+                      unoptimized
                       className="h-4 w-4 shrink-0 object-contain"
                     />
                     <span dir="ltr">{item.label}</span>

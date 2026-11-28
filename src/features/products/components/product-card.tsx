@@ -27,16 +27,21 @@ export function ProductCard({ product, className = "" }: ProductCardProps) {
         ? "قطعة"
         : null;
 
+  const badgeStyle =
+    product.kind === "package"
+      ? "bg-amber text-background"
+      : "bg-background text-amber";
+
   const visibleColors = (product.colors ?? []).slice(0, 4);
   const extraColorsCount = Math.max(0, (product.colors?.length ?? 0) - 4);
 
   return (
     <Link
       href={`/products/${product.id}`}
-      className={`group flex w-full flex-col gap-3 rounded-[24px] border border-[#D8D8D8] bg-background p-3 font-sans text-right transition-colors duration-150 hover:border-berry ${className}`}
+      className={`group flex w-full flex-col overflow-hidden rounded-[24px] border border-gray-light-2 bg-background text-right font-sans transition-colors duration-150 hover:border-gray-light-1 ${className}`}
     >
-      {/* صورة المنتج */}
-      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[18px] bg-surface-tint">
+      {/* صورة المنتج ملاصقة لأعلى وجوانب الكارت */}
+      <div className="relative aspect-[4/3] w-full overflow-hidden bg-surface-tint">
         {product.imageUrl ? (
           <Image
             src={product.imageUrl}
@@ -47,65 +52,79 @@ export function ProductCard({ product, className = "" }: ProductCardProps) {
             className="object-cover transition-transform duration-200 group-hover:scale-[1.02]"
           />
         ) : (
-          <div className="flex h-full w-full items-center justify-center text-xs text-gray">
-            لا توجد صورة متوفرة
+          <div className="flex h-full w-full items-center justify-center bg-surface-tint text-xs font-medium text-berry-dark-2/70">
+            صورة الزينة
           </div>
         )}
 
         {badgeLabel && (
-          <span className="absolute top-2.5 right-2.5 rounded-full bg-background/95 px-2.5 py-0.5 text-[11px] font-medium text-gray-dark-2 shadow-xs">
+          <span
+            className={`absolute top-3 right-3 rounded-full px-3.5 py-1 text-xs font-bold shadow-2xs ${badgeStyle}`}
+          >
             {badgeLabel}
           </span>
         )}
       </div>
 
-      {/* التقييم والاسم وعدد الضيوف */}
-      <div className="space-y-1.5">
+      {/* محتوى الكارت السفلي */}
+      <div className="flex flex-1 flex-col gap-3 px-4 pt-3.5 pb-4">
+        {/* الاسم يمين والتقييم (نجمة ثم رقم) يسار */}
         <div className="flex items-center justify-between gap-2">
-          <h3 className="truncate text-sm font-medium text-gray-dark-2 group-hover:text-berry">
+          <h3 className="truncate text-sm font-bold text-gray-dark-2">
             {product.name}
           </h3>
 
           {typeof product.rating === "number" && (
             <div className="flex shrink-0 items-center gap-1 text-xs font-medium text-gray-dark-2">
+              <Star className="h-3.5 w-3.5 fill-amber text-amber" />
               <span>{product.rating.toFixed(1)}</span>
-              <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
             </div>
           )}
         </div>
 
-        {typeof product.maxGuests === "number" && product.maxGuests > 0 && (
+        {/* عدد الضيوف للبكجات */}
+        {product.kind === "package" &&
+        typeof product.maxGuests === "number" &&
+        product.maxGuests > 0 ? (
           <div className="flex items-center gap-1.5 text-xs text-gray">
             <Users className="h-3.5 w-3.5 shrink-0 text-gray-light-1" />
             <span>حتى {product.maxGuests} شخص</span>
           </div>
+        ) : (
+          <div className="h-4" aria-hidden="true" />
         )}
-      </div>
 
-      {/* نقاط الألوان */}
-      {visibleColors.length > 0 && (
-        <div className="flex items-center gap-1.5">
-          {extraColorsCount > 0 && (
-            <span className="text-[11px] font-medium text-gray">
-              +{extraColorsCount}
-            </span>
-          )}
-          <div className="flex items-center gap-1">
-            {visibleColors.map((hex, idx) => (
-              <span
-                key={`${product.id}-color-${idx}`}
-                style={{ backgroundColor: hex }}
-                className="h-3 w-3 rounded-full border border-black/10"
-                aria-hidden="true"
-              />
-            ))}
+        {/* كبسولة الألوان كاملة على اليمين */}
+        {visibleColors.length > 0 && (
+          <div className="flex w-full justify-start">
+            <div className="inline-flex items-center gap-2 rounded-full bg-gray-light-2/35 px-3 py-1.5">
+              <div className="flex items-center gap-1.5">
+                {visibleColors.map((hex, idx) => (
+                  <span
+                    key={`${product.id}-color-${idx}`}
+                    style={{ backgroundColor: hex }}
+                    className={`h-3.5 w-3.5 rounded-full ${
+                      idx === 0
+                        ? "ring-1 ring-gray-dark-2 ring-offset-1"
+                        : "border border-black/10"
+                    }`}
+                    aria-hidden="true"
+                  />
+                ))}
+              </div>
+              {extraColorsCount > 0 && (
+                <span className="text-[11px] font-medium text-gray">
+                  +{extraColorsCount}
+                </span>
+              )}
+            </div>
           </div>
-        </div>
-      )}
+        )}
 
-      {/* السعر */}
-      <div className="mt-auto pt-0.5 text-xs font-medium text-berry">
-        {formatPriceLabel(product.price)}
+        {/* السعر */}
+        <div className="mt-auto pt-0.5 text-xs font-bold text-berry-dark-2">
+          {formatPriceLabel(product.price)}
+        </div>
       </div>
     </Link>
   );

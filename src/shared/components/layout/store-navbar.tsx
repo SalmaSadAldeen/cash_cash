@@ -3,13 +3,17 @@
 import * as React from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { usePathname } from "next/navigation";
-import { Search, ShoppingCart, User, LogOut, Menu, X } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
 import { useAuthStore } from "../../../features/auth/store/use-auth-store";
 import { useLogout } from "@/features/auth/hooks/use-logout";
+import { AppButton } from "@/shared/components/ui/app-button";
+import {
+  StoreNavbarDrawers,
+  type NavLinkItem,
+} from "./store-navbar-drawers";
 
-const NAV_LINKS = [
-  { href: "/", label: "الرئيسية" },
+const NAV_LINKS: readonly NavLinkItem[] = [
+  { href: "/home", label: "الرئيسية" },
   { href: "/products", label: "منتجاتنا" },
   { href: "/orders", label: "حجوزاتي" },
   { href: "/about", label: "من نحن" },
@@ -26,56 +30,53 @@ export function StoreNavbar({
   cartCount = 0,
 }: StoreNavbarProps) {
   const pathname = usePathname();
+  const router = useRouter();
   const user = useAuthStore((s) => s.user);
   const { mutate: logout, isPending: isLoggingOut } = useLogout();
 
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
   const [searchOpen, setSearchOpen] = React.useState(false);
-  const [searchQuery, setSearchQuery] = React.useState("");
-
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    onSearchSubmit?.(searchQuery.trim());
-    setSearchOpen(false);
-  };
 
   return (
     <header
       dir="rtl"
-      className="sticky top-0 z-40 w-full border-b border-gray-light-2 bg-background font-sans"
+      className="sticky top-0 z-40 w-full bg-surface-bg text-right font-sans"
     >
-      <div className="mx-auto flex h-20 max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-8 lg:px-16">
-        {/* الشعار (يمين) */}
-        <Link href="/" className="flex shrink-0 items-center gap-2">
+      <div className="mx-auto flex h-20 max-w-[1440px] items-center justify-between gap-4 border-b border-gray-light-2/70 px-4 sm:px-8 lg:px-14">
+        {/* الشعار مع الكبسولة الخلفية (يمين) */}
+        <Link
+          href="/home"
+          className="flex min-h-[60px] w-fit shrink-0 items-center justify-center rounded-[100px] bg-white/50 px-7 py-3"
+        >
           <Image
             src="/icons/logo-kashkash.svg"
             alt="كشكش"
-            width={64}
-            height={40}
+            width={72}
+            height={36}
             priority
-            className="h-10 w-auto object-contain"
+            className="h-auto w-auto object-contain"
           />
         </Link>
 
         {/* روابط التنقل (وسط) */}
         <nav
           aria-label="التنقل الرئيسي"
-          className="hidden items-center gap-12 lg:flex"
+          className="hidden items-center gap-10 lg:flex"
         >
           {NAV_LINKS.map((link) => {
             const isActive =
-              link.href === "/"
-                ? pathname === "/"
+              link.href === "/home"
+                ? pathname === "/home" || pathname === "/"
                 : pathname?.startsWith(link.href);
 
             return (
               <Link
                 key={link.href}
                 href={link.href}
-                className={`text-sm transition-colors duration-150 ${
+                className={`text-xs transition-colors duration-150 ${
                   isActive
-                    ? "font-bold text-berry"
-                    : "font-normal text-gray-dark-2 hover:text-berry"
+                    ? "border-b-2 border-berry-dark-2 pb-1 font-bold text-berry-dark-2"
+                    : "font-medium text-gray-dark-1 hover:text-berry-dark-2"
                 }`}
               >
                 {link.label}
@@ -85,24 +86,36 @@ export function StoreNavbar({
         </nav>
 
         {/* الأيقونات وزر تسجيل الدخول (يسار) */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center justify-end gap-2.5">
           <button
             type="button"
             onClick={() => setSearchOpen((prev) => !prev)}
             aria-label="بحث"
-            className="flex h-10 w-10 items-center justify-center rounded-full text-gray-dark-2 transition-colors hover:bg-surface-tint hover:text-berry"
+            className="flex h-9 w-9 items-center justify-center rounded-full text-berry-dark-2 transition-colors hover:bg-background/70"
           >
-            <Search className="h-5 w-5" />
+            <Image
+              src="/icons/search.svg"
+              alt="بحث"
+              width={18}
+              height={18}
+              className="h-4 w-4 object-contain"
+            />
           </button>
 
           <Link
             href="/cart"
             aria-label="سلة التسوق"
-            className="relative flex h-10 w-10 items-center justify-center rounded-full text-gray-dark-2 transition-colors hover:bg-surface-tint hover:text-berry"
+            className="relative flex h-9 w-9 items-center justify-center rounded-full text-berry-dark-2 transition-colors hover:bg-background/70"
           >
-            <ShoppingCart className="h-5 w-5" />
+            <Image
+              src="/icons/cart.svg"
+              alt="سلة التسوق"
+              width={18}
+              height={18}
+              className="h-4 w-4 object-contain"
+            />
             {cartCount > 0 && (
-              <span className="absolute -top-0.5 -left-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-berry px-1 text-[10px] font-bold text-background">
+              <span className="absolute -top-0.5 -left-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-berry-dark-2 px-1 text-[10px] font-bold text-background">
                 {cartCount}
               </span>
             )}
@@ -112,28 +125,33 @@ export function StoreNavbar({
             <div className="hidden items-center gap-2 sm:flex">
               <Link
                 href="/profile"
-                className="inline-flex items-center gap-2 rounded-full border border-gray-light-2 px-4 py-2 text-xs font-medium text-gray-dark-2 hover:border-berry hover:text-berry"
+                className="inline-flex items-center gap-2 rounded-full border border-gray-light-2 bg-background px-3.5 py-2 text-xs font-medium text-gray-dark-2 hover:border-berry-dark-2 hover:text-berry-dark-2"
               >
-                <User className="h-3.5 w-3.5 text-berry" />
                 <span className="max-w-[110px] truncate">{user.name}</span>
               </Link>
-              <button
-                type="button"
-                disabled={isLoggingOut}
-                onClick={() => logout()}
-                aria-label="تسجيل الخروج"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-gray-light-2 text-gray hover:border-danger hover:text-danger disabled:opacity-50"
-              >
-                <LogOut className="h-4 w-4" />
-              </button>
+              <div className="w-28">
+                <AppButton
+                  type="button"
+                  disabled={isLoggingOut}
+                  isLoading={isLoggingOut}
+                  loadingText="خروج..."
+                  onClick={() => logout()}
+                  className="h-10 bg-berry-dark-2 px-4 text-xs"
+                >
+                  تسجيل الخروج
+                </AppButton>
+              </div>
             </div>
           ) : (
-            <Link
-              href="/login"
-              className="hidden rounded-full bg-berry px-6 py-2.5 text-xs font-medium text-background transition-opacity hover:opacity-95 sm:inline-flex"
-            >
-              تسجيل الدخول
-            </Link>
+            <div className="hidden w-32 sm:block">
+              <AppButton
+                type="button"
+                onClick={() => router.push("/login")}
+                className="h-10 bg-berry-dark-2 px-5 text-xs"
+              >
+                تسجيل الدخول
+              </AppButton>
+            </div>
           )}
 
           {/* زر قائمة الموبايل */}
@@ -141,87 +159,24 @@ export function StoreNavbar({
             type="button"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             aria-label="القائمة"
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-gray-light-2 text-gray-dark-2 lg:hidden"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-gray-light-2 bg-background text-xs font-medium text-gray-dark-2 lg:hidden"
           >
-            {mobileMenuOpen ? (
-              <X className="h-5 w-5" />
-            ) : (
-              <Menu className="h-5 w-5" />
-            )}
+            {mobileMenuOpen ? "✕" : "☰"}
           </button>
         </div>
       </div>
 
-      {/* شريط بحث منسدل */}
-      {searchOpen && (
-        <div className="border-t border-gray-light-2 bg-background px-4 py-3 sm:px-8 lg:px-16">
-          <form
-            onSubmit={handleSearch}
-            className="mx-auto flex max-w-xl items-center gap-2"
-          >
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="ابحث عن زينة، بكج، أو ثيم..."
-              className="h-11 w-full rounded-[24px] border border-gray-light-2 bg-background px-4 text-sm text-gray-dark-2 outline-none focus:border-berry"
-            />
-            <button
-              type="submit"
-              className="h-11 shrink-0 rounded-full bg-berry px-6 text-xs font-medium text-background"
-            >
-              بحث
-            </button>
-          </form>
-        </div>
-      )}
-
-      {/* قائمة الموبايل */}
-      {mobileMenuOpen && (
-        <div className="border-t border-gray-light-2 bg-background px-4 py-4 lg:hidden">
-          <nav className="flex flex-col gap-3">
-            {NAV_LINKS.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                onClick={() => setMobileMenuOpen(false)}
-                className="py-1 text-sm font-medium text-gray-dark-2 hover:text-berry"
-              >
-                {link.label}
-              </Link>
-            ))}
-
-            <div className="mt-2 border-t border-gray-light-2 pt-3">
-              {user ? (
-                <div className="flex items-center justify-between">
-                  <Link
-                    href="/profile"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="text-xs font-medium text-berry"
-                  >
-                    الملف الشخصي ({user.name})
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={() => logout()}
-                    className="text-xs font-medium text-danger"
-                  >
-                    تسجيل الخروج
-                  </button>
-                </div>
-              ) : (
-                <Link
-                  href="/login"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="inline-flex w-full justify-center rounded-full bg-berry py-2.5 text-xs font-medium text-background"
-                >
-                  تسجيل الدخول
-                </Link>
-              )}
-            </div>
-          </nav>
-        </div>
-      )}
+      <StoreNavbarDrawers
+        navLinks={NAV_LINKS}
+        searchOpen={searchOpen}
+        onCloseSearch={() => setSearchOpen(false)}
+        onSearchSubmit={onSearchSubmit}
+        mobileMenuOpen={mobileMenuOpen}
+        onCloseMobileMenu={() => setMobileMenuOpen(false)}
+        user={user}
+        isLoggingOut={isLoggingOut}
+        onLogout={() => logout()}
+      />
     </header>
   );
 }
