@@ -49,7 +49,7 @@ export function LandingProductCard({
   return (
     <Link
       href={targetHref}
-      className={`group flex w-full flex-col overflow-hidden rounded-[24px] border border-gray-light-2 bg-background text-right font-sans transition-colors duration-150 hover:border-gray-light-1 ${className}`}
+      className={`group flex w-full flex-col overflow-hidden rounded-[24px] border border-gray-light-2 bg-background text-right font-sans transition-colors duration-200 hover:border-gray-light-1 ${className}`}
     >
       <div className="relative aspect-[4/3] w-full overflow-hidden bg-surface-bg">
         <Image
@@ -58,7 +58,7 @@ export function LandingProductCard({
           fill
           unoptimized
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-          className="object-cover transition-transform duration-200 group-hover:scale-[1.02]"
+          className="object-cover transition-transform duration-300 ease-out group-hover:scale-[1.008]"
         />
 
         {badgeLabel && (

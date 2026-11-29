@@ -66,7 +66,7 @@ export function OccasionsShowcase() {
               key={item.id}
               href={`/products?category=${encodeURIComponent(item.label)}`}
               aria-label={item.label}
-              className="group relative aspect-[3/4] w-full overflow-hidden rounded-t-full rounded-b-[20px] bg-surface-bg shadow-2xs transition-transform duration-200 hover:-translate-y-1"
+              className="group relative aspect-[3/4] w-full overflow-hidden rounded-t-full rounded-b-[20px] bg-surface-bg shadow-2xs transition-transform duration-200 hover:-translate-y-0.5"
             >
               <Image
                 src={item.imageUrl}
@@ -74,7 +74,7 @@ export function OccasionsShowcase() {
                 fill
                 unoptimized
                 sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 17vw"
-                className="scale-[1.04] object-cover object-top transition-transform duration-300 group-hover:scale-110"
+                className="scale-[1.04] object-cover object-top transition-transform duration-300 group-hover:scale-[1.06]"
               />
             </Link>
           ))}
