@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Calendar, Minus, Plus, ShoppingCart } from "lucide-react";
+import { Minus, Plus, ShoppingCart } from "lucide-react";
 
 import { useProductSelection } from "@/features/product/hooks/useProductSelection";
 import type { Product } from "@/features/product/types/product.types";
@@ -62,11 +62,7 @@ export function ProductDetailsInfo({
             type="date"
             value={selectedDate}
             onChange={(event) => setSelectedDate(event.target.value)}
-            className="h-10 rounded-full border border-berry bg-background px-4 pr-10 text-[16px] text-gray-dark-1 outline-none transition-colors duration-200 hover:border-berry-dark-1 focus:border-berry"
-          />
-          <Calendar
-            className="pointer-events-none absolute right-3.5 h-4 w-4 text-gray"
-            aria-hidden="true"
+            className="h-10 rounded-full border border-berry bg-background px-4 text-[16px] text-gray-dark-1 outline-none transition-colors duration-200 hover:border-berry-dark-1 focus:border-berry"
           />
         </div>
       </div>
