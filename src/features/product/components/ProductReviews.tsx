@@ -1,0 +1,105 @@
+"use client";
+
+import { Star } from "lucide-react";
+
+import { useProductReviews } from "@/features/product/hooks/useProductReviews";
+import type { ProductReview } from "@/features/product/types/product.types";
+
+type ProductReviewsProps = {
+  reviews?: ProductReview[];
+};
+
+export function ProductReviews({ reviews: initialReviews = [] }: ProductReviewsProps) {
+  const { reviews, newComment, setNewComment, addComment } =
+    useProductReviews(initialReviews);
+
+  const displayReviews =
+    reviews.length > 0
+      ? reviews
+      : [
+          {
+            id: "review-1",
+            author: "راما الخن",
+            rating: 3.1,
+            comment: "تعامل راقي وجودة ممتازة",
+          },
+          {
+            id: "review-2",
+            author: "راما الخن",
+            rating: 3.1,
+            comment: "تعامل راقي وجودة ممتازة",
+          },
+          {
+            id: "review-3",
+            author: "راما الخن",
+            rating: 3.1,
+            comment: "تعامل راقي وجودة ممتازة",
+          },
+          {
+            id: "review-4",
+            author: "راما الخن",
+            rating: 3.1,
+            comment: "تعامل راقي وجودة ممتازة",
+          },
+          {
+            id: "review-5",
+            author: "راما الخن",
+            rating: 3.1,
+            comment: "تعامل راقي وجودة ممتازة",
+          },
+        ];
+
+  return (
+    <section className="min-w-0" dir="rtl">
+      <h2 className="text-[24px] font-bold leading-[100%] text-gray-dark-2">
+        مراجعات العملاء
+      </h2>
+
+      <div className="mt-4 flex items-center gap-3">
+        <input
+          value={newComment}
+          onChange={(event) => setNewComment(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") {
+              addComment();
+            }
+          }}
+          placeholder="اضافة تعليق..."
+          className="h-12 min-w-0 flex-1 rounded-full border border-gray-light-2 bg-background px-5 text-[14px] text-gray-dark-2 outline-none transition-colors duration-200 placeholder:text-gray focus:border-berry"
+        />
+        <button
+          type="button"
+          onClick={addComment}
+          className="h-12 shrink-0 cursor-pointer rounded-full bg-amber px-6 text-[14px] font-bold text-gray-dark-2 transition-colors duration-150 hover:bg-amber-dark-1"
+        >
+          ارسال
+        </button>
+      </div>
+
+      <div className="mt-3 space-y-2">
+        {displayReviews.map((review) => (
+          <article
+            key={review.id}
+            className="rounded-2xl border border-gray-light-2 bg-background px-4 py-2"
+          >
+            <div className="flex items-center justify-between gap-3">
+              <h3 className="text-[14px] font-bold text-gray-dark-2">
+                {review.author}
+              </h3>
+              <div className="flex items-center gap-1 text-[14px] font-bold text-gray-dark-2">
+                <Star
+                  className="h-4 w-4 fill-amber text-amber"
+                  aria-hidden="true"
+                />
+                <span>{review.rating.toFixed(1)}</span>
+              </div>
+            </div>
+            <p className="mt-1 text-start text-[14px] leading-[100%] text-gray-dark-1">
+              {review.comment}
+            </p>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}

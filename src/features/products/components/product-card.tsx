@@ -37,7 +37,7 @@ export function ProductCard({ product, className = "" }: ProductCardProps) {
 
   return (
     <Link
-      href={`/products/${product.id}`}
+      href={`/product/${product.id}`}
       className={`group flex w-full flex-col overflow-hidden rounded-[24px] border border-gray-light-2 bg-background text-right font-sans transition-colors duration-150 hover:border-gray-light-1 ${className}`}
     >
       {/* صورة المنتج ملاصقة لأعلى وجوانب الكارت */}
