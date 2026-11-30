@@ -4,12 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Star, Users } from "lucide-react";
-import type { Product } from "../api/products.api";
-
-export interface ProductCardProps {
-  product: Product;
-  className?: string;
-}
+import type { ProductCardProps } from "../types/product-card.types";
 
 function formatPriceLabel(price: string): string {
   const numeric = Number(price);

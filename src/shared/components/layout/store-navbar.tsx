@@ -40,7 +40,7 @@ export function StoreNavbar({
   return (
     <header
       dir="rtl"
-      className="sticky top-0 z-40 w-full bg-surface-bg text-right font-sans"
+      className={`sticky top-0 z-40 w-full text-right font-sans ${pathname === "/checkout" ? "checkout-navbar" : "bg-surface-bg"}`}
     >
       <div className="mx-auto flex h-20 max-w-[1440px] items-center justify-between gap-4 border-b border-gray-light-2/70 px-4 sm:px-8 lg:grid lg:grid-cols-3 lg:px-14">
         {/* الشعار مع الكبسولة الخلفية (يمين) */}

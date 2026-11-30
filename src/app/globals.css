@@ -126,3 +126,60 @@ input:-webkit-autofill,
     scrollbar-width: none;
   }
 }
+
+@layer components {
+  .checkout-navbar {
+    background-color: color-mix(in srgb, var(--color-surface-bg) 90%, var(--color-surface-tint));
+  }
+
+  .checkout-summary-card {
+    box-shadow: 0 16px 45px color-mix(in srgb, var(--color-berry) 9%, transparent);
+  }
+
+  .checkout-page-bg {
+    background-color: var(--color-surface-bg);
+    background-image:
+      linear-gradient(115deg, color-mix(in srgb, var(--color-surface-tint) 78%, transparent) 0%, color-mix(in srgb, var(--color-surface-bg) 84%, transparent) 54%, color-mix(in srgb, var(--color-surface-tint) 68%, transparent) 100%),
+      url("/images/checkout-bg.png");
+    background-position: center, center;
+    background-size: cover, cover;
+    background-repeat: no-repeat;
+  }
+
+  .checkout-input {
+    width: 100%;
+    min-height: 48px;
+    border: 1px solid var(--color-gray-light-2);
+    border-radius: 9999px;
+    background-color: var(--color-background);
+    padding: 0.75rem 1rem;
+    color: var(--color-gray-dark-2);
+    font: inherit;
+    font-size: 0.875rem;
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+  }
+
+  .checkout-input::placeholder {
+    color: var(--color-gray);
+  }
+
+  .checkout-input:focus {
+    border-color: var(--color-berry);
+    outline: none;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-berry) 15%, transparent);
+  }
+
+  .checkout-input[aria-invalid="true"],
+  .checkout-input-error {
+    border-color: var(--color-danger);
+  }
+
+  .checkout-success-bg {
+    background-color: var(--color-surface-tint);
+    background-image:
+      linear-gradient(color-mix(in srgb, var(--color-surface-tint) 76%, transparent), color-mix(in srgb, var(--color-surface-tint) 76%, transparent)),
+      url("/images/checkout-bg.png");
+    background-position: center;
+    background-size: cover;
+  }
+}

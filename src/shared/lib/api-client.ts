@@ -7,6 +7,7 @@ import { useAuthStore } from "../../features/auth/store/use-auth-store";
 
 const BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL?.trim() ||
+  process.env.NEXT_PUBLIC_API_URL?.trim() ||
   "https://api.example.com/api/v1";
 
 export const apiClient = axios.create({

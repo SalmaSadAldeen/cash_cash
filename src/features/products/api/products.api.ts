@@ -1,56 +1,6 @@
 import { apiClient } from "@/shared/lib/api-client";
-
-export type ProductItemKind = "all" | "package" | "single";
-export type ProductSortField = "createdAt" | "price" | "name";
-export type SortOrder = "asc" | "desc";
-
-export interface Product {
-  id: number;
-  name: string;
-  description: string;
-  category: string;
-  price: string; // رقم عشري كنص من الباك مثل "125.00"
-  stock: number;
-  imageUrl: string | null;
-  isActive: boolean;
-  createdAt: string;
-  updatedAt: string;
-  // حقول واجهة اختيارية لتفاصيل العرض في الكتالوج عند توفرها
-  kind?: "package" | "single";
-  rating?: number;
-  maxGuests?: number;
-  theme?: string;
-  colors?: string[];
-  availableDates?: string[];
-}
-
-export interface PaginationMeta {
-  page: number;
-  limit: number;
-  total: number;
-  totalPages: number;
-}
-
-export interface ProductsListResponse {
-  data: Product[];
-  meta: PaginationMeta;
-}
-
-export interface ProductsQueryParams {
-  q?: string;
-  category?: string;
-  minPrice?: number;
-  maxPrice?: number;
-  page?: number;
-  limit?: number;
-  sort?: ProductSortField;
-  order?: SortOrder;
-  // فلاتر واجهة الكتالوج الإضافية
-  kind?: ProductItemKind;
-  date?: string;
-  theme?: string;
-  color?: string;
-}
+import type { Product, ProductsListResponse, ProductsQueryParams } from "../types/products.types";
+export type { PaginationMeta, Product, ProductItemKind, ProductSortField, ProductsListResponse, ProductsQueryParams, SortOrder } from "../types/products.types";
 
 export async function getProductsApi(
   params: ProductsQueryParams = {},
