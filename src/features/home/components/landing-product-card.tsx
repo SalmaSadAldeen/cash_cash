@@ -44,7 +44,9 @@ export function LandingProductCard({
 
   const visibleColors = (item.colors ?? []).slice(0, 4);
   const extraColorsCount = Math.max(0, (item.colors?.length ?? 0) - 4);
-  const targetHref = item.href ?? `/products/${item.id}`;
+  const targetHref = item.href
+    ? item.href.replace(/^\/products\//, "/product/")
+    : `/product/${item.id}`;
 
   return (
     <Link

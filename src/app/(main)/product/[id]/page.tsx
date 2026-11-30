@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { ProductDetailsInfo } from "@/features/product/components/ProductDetailsInfo";
 import { ProductGallery } from "@/features/product/components/ProductGallery";
 import { ProductReviews } from "@/features/product/components/ProductReviews";
@@ -13,9 +14,11 @@ type ProductDetailsPageProps = {
   params: Promise<{ id: string }>;
 };
 
-export default async function ProductDetailsPage({
+async function ProductDetailsContent({
   params,
-}: ProductDetailsPageProps) {
+}: {
+  params: Promise<{ id: string }>;
+}) {
   const { id } = await params;
 
   const currentProduct =
@@ -52,5 +55,15 @@ export default async function ProductDetailsPage({
         </div>
       </section>
     </main>
+  );
+}
+
+export default function ProductDetailsPage({
+  params,
+}: ProductDetailsPageProps) {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-surface-bg" />}>
+      <ProductDetailsContent params={params} />
+    </Suspense>
   );
 }
