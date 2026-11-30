@@ -20,9 +20,9 @@ export function ProductCard({ product }: ProductCardProps) {
     >
       <article>
         <div className="relative aspect-[4/3] w-full overflow-hidden rounded-t-2xl bg-surface-bg">
-          {product.images[0] ? (
+          {product.cardImage || product.images[0] ? (
             <Image
-              src={product.images[0]}
+              src={product.cardImage ?? product.images[0]}
               alt={product.title}
               fill
               sizes="(max-width: 768px) 100vw, 25vw"
@@ -30,14 +30,14 @@ export function ProductCard({ product }: ProductCardProps) {
               unoptimized
             />
           ) : null}
-          <span className="absolute right-3 top-3 rounded-full bg-background px-3 py-1 text-[12px] font-bold text-amber">
-            {product.kind === "single" ? "قطعة" : "ثيم"}
+          <span className="absolute right-3 top-3 rounded-full bg-background px-3 py-1 text-[12px] font-bold text-amber-dark-1">
+            {product.kind === "single" ? "قطعة" : "بكج"}
           </span>
         </div>
 
         <div className="flex flex-col gap-2 px-4 py-3">
           <div className="flex items-center justify-between gap-3">
-            <h3 className="truncate text-[14px] font-bold text-gray-dark-2">
+            <h3 className="truncate text-right font-sans text-[16px] font-bold leading-[100%] tracking-[0] text-gray-dark-2">
               {product.title}
             </h3>
             <div className="flex shrink-0 items-center gap-1 text-[14px] font-bold text-gray-dark-2">
@@ -59,7 +59,7 @@ export function ProductCard({ product }: ProductCardProps) {
                 />
               ))}
             </div>
-            <p className="shrink-0 text-[12px] font-bold text-amber">
+            <p className="shrink-0 text-right font-sans text-[14px] font-bold leading-[100%] tracking-[0] text-amber">
               {product.price} {product.currency}
             </p>
           </div>

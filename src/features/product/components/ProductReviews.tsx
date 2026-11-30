@@ -76,14 +76,17 @@ export function ProductReviews({ reviews: initialReviews = [] }: ProductReviewsP
         </button>
       </div>
 
-      <div className="mt-3 space-y-2">
+      <div
+        aria-label="قائمة مراجعات العملاء"
+        className="no-scrollbar mt-3 max-h-[360px] space-y-2 overflow-y-auto overscroll-contain lg:max-h-[515px]"
+      >
         {displayReviews.map((review) => (
           <article
             key={review.id}
             className="rounded-2xl border border-gray-light-2 bg-background px-4 py-2"
           >
             <div className="flex items-center justify-between gap-3">
-              <h3 className="text-[14px] font-bold text-gray-dark-2">
+              <h3 className="font-sans text-right text-[24px] font-light leading-[120%] tracking-[-0.02em] text-gray-dark-2">
                 {review.author}
               </h3>
               <div className="flex items-center gap-1 text-[14px] font-bold text-gray-dark-2">
@@ -94,7 +97,7 @@ export function ProductReviews({ reviews: initialReviews = [] }: ProductReviewsP
                 <span>{review.rating.toFixed(1)}</span>
               </div>
             </div>
-            <p className="mt-1 text-start text-[14px] leading-[100%] text-gray-dark-1">
+            <p className="mt-1 text-right font-sans text-[24px] font-normal leading-[120%] tracking-[-0.02em] text-gray-dark-1">
               {review.comment}
             </p>
           </article>

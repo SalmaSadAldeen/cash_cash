@@ -39,12 +39,12 @@ export function ProductDetailsInfo({
         <h1 className="text-[32px] font-bold leading-[100%] text-gray-dark-2">
           {product.title}
         </h1>
-        <span className="rounded-full bg-amber px-3 py-1 text-[12px] font-bold text-primary-foreground">
-          {product.kind === "single" ? "قطعة" : product.kind === "package" ? "بكج" : "ثيم"}
+        <span className="rounded-full bg-background px-3 py-1 text-[12px] font-bold text-amber-dark-1">
+          {product.kind === "single" ? "قطعة" : "بكج"}
         </span>
       </div>
 
-      <p className="mt-3 border-b border-gray-light-2 pb-3 text-[20px] leading-[1.5] text-gray-dark-1">
+      <p className="mt-3 border-b border-white pb-3 text-[20px] leading-[1.5] text-gray-dark-1">
         {product.subtitle}
       </p>
 
@@ -52,24 +52,24 @@ export function ProductDetailsInfo({
       <div className="mt-5 flex items-center gap-6">
         <label
           htmlFor="product-date"
-          className="text-[16px] font-bold text-gray-dark-2"
+          className="shrink-0 text-[20px] font-bold text-gray-dark-2"
         >
-          التاريخ
+          تاريخ الحجز
         </label>
-        <div className="relative flex items-center">
+        <div className="relative flex min-w-0 flex-1 items-center">
           <input
             id="product-date"
             type="date"
             value={selectedDate}
             onChange={(event) => setSelectedDate(event.target.value)}
-            className="h-10 rounded-full border border-berry bg-background px-4 text-[16px] text-gray-dark-1 outline-none transition-colors duration-200 hover:border-berry-dark-1 focus:border-berry"
+            className="h-12 w-full max-w-[308px] rounded-full border border-gray-light-1 bg-background px-4 text-[16px] text-gray-dark-1 outline-none transition-colors duration-200 hover:border-berry focus:border-berry"
           />
         </div>
       </div>
 
       {/* الألوان */}
       <div className="mt-5">
-        <h2 className="text-[16px] font-bold text-gray-dark-2">الألوان</h2>
+        <h2 className="text-[20px] font-bold text-gray-dark-2">الألوان</h2>
         <div className="mt-4 flex gap-3">
           {product.colors.map((color) => {
             const isSelected = selectedColor?.name === color.name;
@@ -79,7 +79,7 @@ export function ProductDetailsInfo({
                 key={color.name}
                 type="button"
                 onClick={() => setSelectedColor(color)}
-                className="relative h-6 w-6 rounded-full border border-gray-light-2 transition-transform duration-200 hover:scale-110"
+                className="relative h-10 w-10 rounded-full border border-gray-light-2 transition-transform duration-200 hover:scale-110"
                 style={{ backgroundColor: color.value }}
                 aria-label={color.label}
                 aria-pressed={isSelected}
@@ -95,7 +95,7 @@ export function ProductDetailsInfo({
 
       {/* عدد الأشخاص */}
       <div className="mt-5">
-        <h2 className="text-[16px] font-bold text-gray-dark-2">
+        <h2 className="text-[20px] font-bold text-gray-dark-2">
           {product.kind === "single" ? "العدد" : "عدد الاشخاص"}
         </h2>
         {product.kind === "single" ? (
@@ -108,7 +108,7 @@ export function ProductDetailsInfo({
             >
               <Minus className="h-4 w-4" />
             </button>
-            <span className="min-w-10 text-center text-[16px] font-bold text-gray-dark-2">
+            <span className="min-w-10 text-center text-[20px] font-bold text-gray-dark-2">
               {quantity}
             </span>
             <button
@@ -129,10 +129,10 @@ export function ProductDetailsInfo({
                   key={capacity}
                   type="button"
                   onClick={() => setSelectedCapacity(capacity)}
-                  className={`rounded-full border px-4 py-2 text-[16px] transition-colors duration-150 ${
+                  className={`rounded-full border px-4 py-2 text-[20px] transition-colors duration-150 ${
                     isSelected
-                      ? "border-berry bg-berry text-primary-foreground"
-                      : "border-gray-light-2 bg-background text-gray-dark-1 hover:border-berry"
+                      ? "border-amber-dark-1 bg-background text-amber-dark-1"
+                      : "border-gray-light-2 bg-background text-amber-dark-1 hover:border-amber-dark-1"
                   }`}
                   aria-pressed={isSelected}
                 >
@@ -146,14 +146,14 @@ export function ProductDetailsInfo({
 
       {product.kind !== "single" && (
         <div className="mt-5">
-          <h2 className="text-[16px] font-bold text-gray-dark-2">
+          <h2 className="text-[20px] font-bold text-gray-dark-2">
             محتويات البكج
           </h2>
           <dl className="mt-4 grid grid-cols-2 gap-x-8 gap-y-4">
             {product.packageItems.map((item) => (
               <div
                 key={item.name}
-                className="flex items-center justify-start gap-3 text-right text-[16px] leading-[1.5]"
+                className="flex items-center justify-start gap-3 text-right text-[20px] leading-[1.5]"
               >
                 <dt className="text-gray-dark-1">{item.name}</dt>
                 <dd className="font-bold text-gray-dark-2">
@@ -167,9 +167,9 @@ export function ProductDetailsInfo({
 
       {/* ملاحظات (اختياري) */}
       <div className="mt-5">
-        <h2 className="text-[16px] font-bold text-gray-dark-2">
+        <h2 className="text-[20px] font-bold text-gray-dark-2">
           ملاحظات{" "}
-          <span className="text-[12px] font-normal text-gray">(اختياري)</span>
+          <span className="text-[14px] font-normal text-gray">(اختياري)</span>
         </h2>
         <input
           value={notes}
@@ -181,28 +181,16 @@ export function ProductDetailsInfo({
 
       {/* السعر والتأمين في سطر واحد */}
       <div className="mt-5">
-        <div className="flex flex-wrap items-center justify-between gap-4 text-[16px] font-bold leading-[1.5]">
+        <div className="flex flex-wrap items-center justify-between gap-4 text-[20px] font-bold leading-[1.5]">
           <p className="text-gray-dark-2">
             السعر :{" "}
-            <span
-              className={
-                product.kind === "single"
-                  ? "font-bold text-blue-600"
-                  : "text-amber"
-              }
-            >
+            <span className="text-[26px] font-bold text-berry">
               {product.price} {product.currency}
             </span>
           </p>
           <p className="text-gray-dark-2">
             التأمين :{" "}
-            <span
-              className={
-                product.kind === "single"
-                  ? "font-bold text-blue-600"
-                  : "text-berry"
-              }
-            >
+            <span className="text-[26px] font-bold text-amber-dark-1">
               {product.deposit} {product.currency}
             </span>
           </p>

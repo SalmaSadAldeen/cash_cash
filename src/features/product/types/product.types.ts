@@ -15,7 +15,8 @@ export type Product = {
   subtitle: string;
   description: string;
   images: string[];
-  kind?: "theme" | "package" | "single";
+  cardImage?: string;
+  kind?: "package" | "single";
   colors: ProductColor[];
   capacities: string[];
   packageItems: ProductPackageItem[];

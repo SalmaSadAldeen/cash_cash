@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+
 import { ProductDetailsInfo } from "@/features/product/components/ProductDetailsInfo";
 import { ProductGallery } from "@/features/product/components/ProductGallery";
 import { ProductReviews } from "@/features/product/components/ProductReviews";
@@ -6,20 +8,19 @@ import { mockReviews } from "@/features/product/api/mockReviews";
 import {
   mockProducts,
   mockProduct,
-  relatedProducts,
+  packageRelatedProducts,
+  singleRelatedProducts,
 } from "@/features/product/api/mockProducts";
 
 type ProductDetailsPageProps = {
   params: Promise<{ id: string }>;
 };
 
-export default async function ProductDetailsPage({
-  params,
-}: ProductDetailsPageProps) {
+async function ProductDetailsContent({ params }: ProductDetailsPageProps) {
   const { id } = await params;
 
   const currentProduct =
-    mockProducts.find((item) => item.id === id) ?? mockProduct;
+    mockProducts.find((item) => String(item.id) === id) ?? mockProduct;
 
   return (
     <main className="min-h-screen bg-surface-bg">
@@ -41,16 +42,32 @@ export default async function ProductDetailsPage({
           />
           <ProductDetailsInfo
             product={currentProduct}
-            className={currentProduct.kind === "theme" ? "lg:translate-y-1" : ""}
+            className={currentProduct.kind === "package" ? "lg:translate-y-1" : ""}
           />
         </div>
 
         {/* الصف السفلي: مراجعات العملاء يميناً وقد يناسبك يساراً */}
         <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-2 lg:items-stretch lg:gap-16">
           <ProductReviews reviews={mockReviews} />
-          <RelatedProducts products={relatedProducts} />
+          <RelatedProducts
+            products={
+              currentProduct.kind === "single"
+                ? singleRelatedProducts
+                : packageRelatedProducts
+            }
+          />
         </div>
       </section>
     </main>
+  );
+}
+
+export default function ProductDetailsPage({
+  params,
+}: ProductDetailsPageProps) {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-surface-bg" />}>
+      <ProductDetailsContent params={params} />
+    </Suspense>
   );
 }
