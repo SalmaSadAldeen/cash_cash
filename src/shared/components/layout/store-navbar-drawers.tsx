@@ -60,12 +60,12 @@ export function StoreNavbarDrawers({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="ابحث عن زينة، بكج، أو ثيم..."
-              className="h-10 w-full rounded-[20px] border border-gray-light-2 bg-background px-4 text-xs text-gray-dark-2 outline-none focus:border-berry-dark-2"
+              className="h-11 w-full rounded-[20px] border border-gray-light-2 bg-background px-4 text-sm font-light text-gray-dark-2 outline-none focus:border-berry-dark-2"
             />
             <div className="w-24 shrink-0">
               <AppButton
                 type="submit"
-                className="h-10 bg-berry-dark-2 px-4 text-xs"
+                className="h-11 bg-berry-dark-2 px-4 text-sm font-medium"
               >
                 بحث
               </AppButton>
@@ -77,13 +77,13 @@ export function StoreNavbarDrawers({
       {/* قائمة الموبايل */}
       {mobileMenuOpen && (
         <div className="border-t border-gray-light-2 bg-surface-bg px-4 py-4 lg:hidden">
-          <nav className="flex flex-col gap-3">
+          <nav className="flex flex-col gap-3.5">
             {navLinks.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
                 onClick={onCloseMobileMenu}
-                className="py-1 text-xs font-medium text-gray-dark-2 hover:text-berry-dark-2"
+                className="py-1 text-base leading-none font-light text-gray-dark-2 hover:text-berry-dark-2"
               >
                 {link.label}
               </Link>
@@ -95,17 +95,17 @@ export function StoreNavbarDrawers({
                   <Link
                     href="/profile"
                     onClick={onCloseMobileMenu}
-                    className="text-xs font-medium text-berry-dark-2"
+                    className="text-sm font-light text-berry-dark-2"
                   >
                     الملف الشخصي ({user.name})
                   </Link>
-                  <div className="w-28">
+                  <div className="w-32">
                     <AppButton
                       type="button"
                       disabled={isLoggingOut}
                       isLoading={isLoggingOut}
                       onClick={onLogout}
-                      className="h-10 bg-berry-dark-2 px-3 text-xs"
+                      className="h-11 bg-berry-dark-2 px-3 text-sm font-medium"
                     >
                       تسجيل الخروج
                     </AppButton>
@@ -118,7 +118,7 @@ export function StoreNavbarDrawers({
                     onCloseMobileMenu();
                     router.push("/login");
                   }}
-                  className="h-10 bg-berry-dark-2 text-xs"
+                  className="h-11 bg-berry-dark-2 text-sm font-medium"
                 >
                   تسجيل الدخول
                 </AppButton>

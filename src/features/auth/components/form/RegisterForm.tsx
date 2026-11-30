@@ -8,10 +8,10 @@ import {
   type RegisterFormValues,
 } from "../../schemas/auth-schema";
 import { useRegister } from "../../hooks/use-register";
-import { AuthShell } from "../auth-shell";
-import { FormInput } from "../input/form-input";
-import { PasswordInput } from "../input/password-input";
-import { PhoneInput } from "../input/phone-input";
+import { AuthShell } from "../AuthShell";
+import { FormInput } from "../input/FormInput";
+import { PasswordInput } from "../input/PasswordInput";
+import { PhoneInput } from "../input/PhoneInput";
 import { AppButton } from "@/shared/components/ui/app-button";
 
 export function RegisterForm() {

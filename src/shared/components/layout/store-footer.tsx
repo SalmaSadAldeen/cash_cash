@@ -30,13 +30,13 @@ export function StoreFooter() {
   return (
     <footer
       dir="rtl"
-      className="w-full bg-[#391024] bg-berry-dark-2 font-sans text-background"
+      className="w-full bg-[#391024] text-right font-sans text-[#FFFFFF]"
     >
-      <div className="mx-auto flex max-w-[1440px] flex-col gap-8 px-6 py-12 sm:px-12 lg:px-32">
+      <div className="mx-auto flex max-w-[1440px] flex-col gap-10 px-6 py-12 sm:px-12 lg:px-32">
         <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
-          {/* العمود الأول: الشعار والشعار النصي */}
-          <div className="flex flex-col items-start gap-3">
-            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-surface-bg p-2 shadow-2xs">
+          {/* العمود الأول: الشعار والشعار النصي بالنص */}
+          <div className="flex w-fit flex-col items-center gap-4 text-center">
+            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#FEEBDD] p-2 shadow-2xs">
               <Image
                 src="/icons/logo-kashkash.svg"
                 alt="كشكش"
@@ -46,25 +46,38 @@ export function StoreFooter() {
                 className="h-auto w-auto object-contain"
               />
             </div>
-            <p className="text-xs text-background/85">مناسبتك من عنا بتبلش</p>
+            <p className="text-base leading-none font-light tracking-normal text-[#FFFFFF]">
+              مناسبتك من عنا بتبلش
+            </p>
           </div>
 
           {/* العمود الثاني: روابط سريعة */}
-          <div className="space-y-3">
-            <h3 className="text-sm font-bold text-background">روابط سريعة</h3>
-            <ul className="space-y-2 text-xs text-background/80">
+          <div className="space-y-4">
+            <h3 className="text-lg leading-none font-bold text-[#FFFFFF]">
+              روابط سريعة
+            </h3>
+            <ul className="space-y-3 text-base leading-none font-light tracking-normal text-[#FFFFFF]">
               <li>
-                <Link href="/home" className="hover:text-background">
+                <Link
+                  href="/home"
+                  className="transition-opacity hover:opacity-80"
+                >
                   الرئيسية
                 </Link>
               </li>
               <li>
-                <Link href="/products" className="hover:text-background">
+                <Link
+                  href="/products"
+                  className="transition-opacity hover:opacity-80"
+                >
                   المتجر
                 </Link>
               </li>
               <li>
-                <Link href="/about" className="hover:text-background">
+                <Link
+                  href="/about"
+                  className="transition-opacity hover:opacity-80"
+                >
                   من نحن
                 </Link>
               </li>
@@ -72,16 +85,24 @@ export function StoreFooter() {
           </div>
 
           {/* العمود الثالث: السياسات */}
-          <div className="space-y-3">
-            <h3 className="text-sm font-bold text-background">السياسات</h3>
-            <ul className="space-y-2 text-xs text-background/80">
+          <div className="space-y-4">
+            <h3 className="text-lg leading-none font-bold text-[#FFFFFF]">
+              السياسات
+            </h3>
+            <ul className="space-y-3 text-base leading-none font-light tracking-normal text-[#FFFFFF]">
               <li>
-                <Link href="/privacy-policy" className="hover:text-background">
+                <Link
+                  href="/privacy-policy"
+                  className="transition-opacity hover:opacity-80"
+                >
                   سياسة الخصوصية
                 </Link>
               </li>
               <li>
-                <Link href="/rental-policy" className="hover:text-background">
+                <Link
+                  href="/rental-policy"
+                  className="transition-opacity hover:opacity-80"
+                >
                   سياسة التأجير
                 </Link>
               </li>
@@ -89,9 +110,11 @@ export function StoreFooter() {
           </div>
 
           {/* العمود الرابع: تواصل معنا */}
-          <div className="space-y-3">
-            <h3 className="text-sm font-bold text-background">تواصل معنا</h3>
-            <ul className="space-y-2.5 text-xs text-background/80">
+          <div className="space-y-4">
+            <h3 className="text-lg leading-none font-bold text-[#FFFFFF]">
+              تواصل معنا
+            </h3>
+            <ul className="space-y-3 text-base leading-none font-light tracking-normal text-[#FFFFFF]">
               {CONTACT_ITEMS.map((item) => (
                 <li key={item.icon}>
                   <a
@@ -102,15 +125,15 @@ export function StoreFooter() {
                         ? "noopener noreferrer"
                         : undefined
                     }
-                    className="inline-flex items-center gap-2 hover:text-background"
+                    className="inline-flex items-center gap-2.5 transition-opacity hover:opacity-80"
                   >
                     <Image
                       src={item.icon}
                       alt=""
-                      width={16}
-                      height={16}
+                      width={20}
+                      height={20}
                       unoptimized
-                      className="h-4 w-4 shrink-0 object-contain"
+                      className="h-5 w-5 shrink-0 object-contain"
                     />
                     <span dir="ltr">{item.label}</span>
                   </a>
@@ -121,7 +144,7 @@ export function StoreFooter() {
         </div>
 
         {/* سطر حقوق النشر */}
-        <div className="border-t border-background/15 pt-6 text-center text-[11px] text-background/75">
+        <div className="border-t border-[#FFFFFF]/15 pt-6 text-center text-sm leading-none font-light text-[#FFFFFF]/80">
           © 2025 كشكش لتأجير ديكورات المناسبات — جميع الحقوق محفوظة
         </div>
       </div>

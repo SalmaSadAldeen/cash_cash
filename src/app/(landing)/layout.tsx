@@ -1,5 +1,4 @@
 import type * as React from "react";
-import { StoreNavbar } from "@/shared/components/layout/store-navbar";
 import { StoreFooter } from "@/shared/components/layout/store-footer";
 
 export default function LandingLayout({

@@ -5,9 +5,9 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { loginSchema, type LoginFormValues } from "../../schemas/auth-schema";
 import { useLogin } from "../../hooks/use-login";
-import { AuthShell } from "../auth-shell";
-import { FormInput } from "../input/form-input";
-import { PasswordInput } from "../input/password-input";
+import { AuthShell } from "../AuthShell";
+import { FormInput } from "../input/FormInput";
+import { PasswordInput } from "../input/PasswordInput";
 import { AppButton } from "@/shared/components/ui/app-button";
 import { ApiError } from "@/shared/lib/api-error";
 

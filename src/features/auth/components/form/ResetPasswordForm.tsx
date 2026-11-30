@@ -5,10 +5,10 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { AuthShell } from "../auth-shell";
-import { PasswordInput } from "../input/password-input";
+import { AuthShell } from "../AuthShell";
+import { PasswordInput } from "../input/PasswordInput";
 import { AppButton } from "@/shared/components/ui/app-button";
-import { SuccessModal } from "../success-modal";
+import { SuccessModal } from "../SuccessModal";
 
 const resetPasswordSchema = z
   .object({

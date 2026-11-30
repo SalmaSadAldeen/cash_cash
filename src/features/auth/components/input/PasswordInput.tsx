@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { Eye, EyeOff } from "lucide-react";
-import { FormInput, type FormInputProps } from "./form-input";
+import { FormInput, type FormInputProps } from "./FormInput";
 
 export type PasswordInputProps = Omit<FormInputProps, "type" | "leftElement">;
 

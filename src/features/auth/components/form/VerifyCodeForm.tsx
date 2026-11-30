@@ -8,10 +8,10 @@ import {
   verifyCodeSchema,
   type VerifyCodeFormValues,
 } from "../../schemas/auth-schema";
-import { AuthShell } from "../auth-shell";
-import { OtpInput } from "../../components/input/otp-input";
+import { AuthShell } from "../AuthShell";
+import { OtpInput } from "../input/OtpInput";
 import { AppButton } from "@/shared/components/ui/app-button";
-import { SuccessModal } from "../success-modal";
+import { SuccessModal } from "../SuccessModal";
 
 const OTP_LENGTH = 5;
 const INITIAL_SECONDS = 60;

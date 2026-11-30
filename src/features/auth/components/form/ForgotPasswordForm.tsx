@@ -9,8 +9,8 @@ import {
   forgotPasswordSchema,
   type ForgotPasswordFormValues,
 } from "../../schemas/auth-schema";
-import { AuthShell } from "../auth-shell";
-import { FormInput } from "../input/form-input";
+import { AuthShell } from "../AuthShell";
+import { FormInput } from "../input/FormInput";
 import { AppButton } from "@/shared/components/ui/app-button";
 
 export function ForgotPasswordForm() {

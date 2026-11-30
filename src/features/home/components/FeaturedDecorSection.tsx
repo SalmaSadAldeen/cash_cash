@@ -6,7 +6,7 @@ import { ArrowLeft } from "lucide-react";
 import {
   LandingProductCard,
   type LandingCardItem,
-} from "./landing-product-card";
+} from "./LandingProductCard";
 
 const DEFAULT_COLORS = [
   "#c8a2a6",

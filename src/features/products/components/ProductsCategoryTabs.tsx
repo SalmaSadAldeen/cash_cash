@@ -43,8 +43,8 @@ export function ProductsCategoryTabs({
             onClick={() => onSelectCategory(category)}
             className={`shrink-0 rounded-full px-4 py-1.5 text-xs font-medium transition-colors duration-150 ${
               isActive
-                ? "bg-berry-dark-2 text-background"
-                : "bg-background text-gray hover:text-berry-dark-2"
+                ? "bg-[#5F123A] text-white"
+                : "bg-background text-gray hover:text-[#5F123A]"
             }`}
           >
             {category}

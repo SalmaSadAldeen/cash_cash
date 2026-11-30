@@ -1,6 +1,6 @@
 "use client";
 
-import { ForgotPasswordForm } from "../../../features/auth/components/form/forgot-password-form";
+import { ForgotPasswordForm } from "../../../features/auth/components/form/ForgotPasswordForm";
 
 export default function ForgotPasswordPage() {
   return <ForgotPasswordForm />;

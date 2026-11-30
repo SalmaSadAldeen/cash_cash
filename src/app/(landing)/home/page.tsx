@@ -1,4 +1,4 @@
-import { LandingPageView } from "@/features/home/components/landing-page-view";
+import { LandingPageView } from "@/features/home/components/LandingPageView";
 
 export default function HomePage() {
   return <LandingPageView />;

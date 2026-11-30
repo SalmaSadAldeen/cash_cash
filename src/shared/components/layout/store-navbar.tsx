@@ -42,26 +42,28 @@ export function StoreNavbar({
       dir="rtl"
       className="sticky top-0 z-40 w-full bg-surface-bg text-right font-sans"
     >
-      <div className="mx-auto flex h-20 max-w-[1440px] items-center justify-between gap-4 border-b border-gray-light-2/70 px-4 sm:px-8 lg:px-14">
+      <div className="mx-auto flex h-20 max-w-[1440px] items-center justify-between gap-4 border-b border-gray-light-2/70 px-4 sm:px-8 lg:grid lg:grid-cols-3 lg:px-14">
         {/* الشعار مع الكبسولة الخلفية (يمين) */}
-        <Link
-          href="/home"
-          className="flex min-h-[60px] w-fit shrink-0 items-center justify-center rounded-[100px] bg-white/50 px-7 py-3"
-        >
-          <Image
-            src="/icons/logo-kashkash.svg"
-            alt="كشكش"
-            width={72}
-            height={36}
-            priority
-            className="h-auto w-auto object-contain"
-          />
-        </Link>
+        <div className="flex items-center justify-start">
+          <Link
+            href="/home"
+            className="flex min-h-[56px] w-fit shrink-0 items-center justify-center rounded-[100px] bg-white/50 px-7 py-2.5"
+          >
+            <Image
+              src="/icons/logo-kashkash.svg"
+              alt="كشكش"
+              width={72}
+              height={36}
+              priority
+              className="h-auto w-auto object-contain"
+            />
+          </Link>
+        </div>
 
-        {/* روابط التنقل (وسط) */}
+        {/* روابط التنقل (وسط تماماً - نفس اللون #5F123A، بدون خط، والنشط أتقل شوي) */}
         <nav
           aria-label="التنقل الرئيسي"
-          className="hidden items-center gap-10 lg:flex"
+          className="hidden items-center justify-center gap-9 whitespace-nowrap lg:flex"
         >
           {NAV_LINKS.map((link) => {
             const isActive =
@@ -73,10 +75,10 @@ export function StoreNavbar({
               <Link
                 key={link.href}
                 href={link.href}
-                className={`text-xs transition-colors duration-150 ${
+                className={`text-base leading-none tracking-normal text-[#5F123A] transition-opacity duration-150 ${
                   isActive
-                    ? "border-b-2 border-berry-dark-2 pb-1 font-bold text-berry-dark-2"
-                    : "font-medium text-gray-dark-1 hover:text-berry-dark-2"
+                    ? "font-medium opacity-100"
+                    : "font-light opacity-85 hover:opacity-100"
                 }`}
               >
                 {link.label}
@@ -86,68 +88,68 @@ export function StoreNavbar({
         </nav>
 
         {/* الأيقونات وزر تسجيل الدخول (يسار) */}
-        <div className="flex items-center justify-end gap-2.5">
+        <div className="flex items-center justify-end gap-3">
           <button
             type="button"
             onClick={() => setSearchOpen((prev) => !prev)}
             aria-label="بحث"
-            className="flex h-9 w-9 items-center justify-center rounded-full text-berry-dark-2 transition-colors hover:bg-background/70"
+            className="flex h-10 w-10 items-center justify-center rounded-full text-[#5F123A] transition-colors hover:bg-background/70"
           >
             <Image
               src="/icons/search.svg"
               alt="بحث"
-              width={18}
-              height={18}
-              className="h-4 w-4 object-contain"
+              width={20}
+              height={20}
+              className="h-5 w-5 object-contain"
             />
           </button>
 
           <Link
             href="/cart"
             aria-label="سلة التسوق"
-            className="relative flex h-9 w-9 items-center justify-center rounded-full text-berry-dark-2 transition-colors hover:bg-background/70"
+            className="relative flex h-10 w-10 items-center justify-center rounded-full text-[#5F123A] transition-colors hover:bg-background/70"
           >
             <Image
               src="/icons/cart.svg"
               alt="سلة التسوق"
-              width={18}
-              height={18}
-              className="h-4 w-4 object-contain"
+              width={20}
+              height={20}
+              className="h-5 w-5 object-contain"
             />
             {cartCount > 0 && (
-              <span className="absolute -top-0.5 -left-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-berry-dark-2 px-1 text-[10px] font-bold text-background">
+              <span className="absolute -top-0.5 -left-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#5F123A] px-1 text-[10px] font-bold text-background">
                 {cartCount}
               </span>
             )}
           </Link>
 
           {user ? (
-            <div className="hidden items-center gap-2 sm:flex">
+            <div className="hidden items-center gap-2.5 sm:flex">
               <Link
                 href="/profile"
-                className="inline-flex items-center gap-2 rounded-full border border-gray-light-2 bg-background px-3.5 py-2 text-xs font-medium text-gray-dark-2 hover:border-berry-dark-2 hover:text-berry-dark-2"
+                className="inline-flex items-center gap-2 rounded-full border border-gray-light-2 bg-background px-4 py-2 text-sm font-light text-gray-dark-2 transition-colors hover:border-[#5F123A] hover:text-[#5F123A]"
               >
                 <span className="max-w-[110px] truncate">{user.name}</span>
               </Link>
-              <div className="w-28">
+              <div className="w-32">
                 <AppButton
                   type="button"
                   disabled={isLoggingOut}
                   isLoading={isLoggingOut}
                   loadingText="خروج..."
                   onClick={() => logout()}
-                  className="h-10 bg-berry-dark-2 px-4 text-xs"
+                  className="h-10 bg-[#5F123A] px-4 text-sm font-light hover:bg-[#5F123A]/90"
                 >
                   تسجيل الخروج
                 </AppButton>
               </div>
             </div>
           ) : (
-            <div className="hidden w-32 sm:block">
+            <div className="hidden w-36 sm:block">
               <AppButton
                 type="button"
                 onClick={() => router.push("/login")}
-                className="h-10 bg-berry-dark-2 px-5 text-xs"
+                className="h-10 bg-[#5F123A] px-5 text-sm font-light hover:bg-[#5F123A]/90"
               >
                 تسجيل الدخول
               </AppButton>
@@ -159,7 +161,7 @@ export function StoreNavbar({
             type="button"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             aria-label="القائمة"
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-gray-light-2 bg-background text-xs font-medium text-gray-dark-2 lg:hidden"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-gray-light-2 bg-background text-sm font-medium text-gray-dark-2 lg:hidden"
           >
             {mobileMenuOpen ? "✕" : "☰"}
           </button>

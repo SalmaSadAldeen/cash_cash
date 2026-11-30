@@ -8,13 +8,13 @@ import {
   X,
 } from "lucide-react";
 import { useProducts } from "../hooks/use-products";
-import { ProductCard } from "./product-card";
-import { ProductsCategoryTabs } from "./products-category-tabs";
-import { ProductsFiltersSidebar } from "./products-filters-sidebar";
+import { ProductCard } from "./ProductCard";
+import { ProductsCategoryTabs } from "./ProductsCategoryTabs";
+import { ProductsFiltersSidebar } from "./ProductsFiltersSidebar";
 import {
   ProductsSortDropdown,
   type SortOption,
-} from "./products-sort-dropdown";
+} from "./ProductsSortDropdown";
 
 export function ProductsCatalog() {
   const {

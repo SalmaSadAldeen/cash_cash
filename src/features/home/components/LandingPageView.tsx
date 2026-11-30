@@ -1,9 +1,9 @@
 "use client";
 
 import * as React from "react";
-import { OccasionsShowcase } from "./occasions-showcase";
-import { FeaturedDecorSection } from "./featured-decor-section";
-import { TestimonialsSection } from "./testimonials-section";
+import { OccasionsShowcase } from "./OccasionsShowcase";
+import { FeaturedDecorSection } from "./FeaturedDecorSection";
+import { TestimonialsSection } from "./TestimonialsSection";
 
 export function LandingPageView() {
   return (
