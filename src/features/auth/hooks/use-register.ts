@@ -30,14 +30,13 @@ export function useRegister(options?: UseRegisterOptions) {
         user: session.user,
         accessToken: session.accessToken,
         refreshToken: session.refreshToken,
+        expiresIn: session.expiresIn,
       });
 
       const onSuccess = callOptions?.onSuccess ?? options?.onSuccess;
       onSuccess?.(session);
 
-      router.push(
-        `/verify-code?flow=signup&email=${encodeURIComponent(values.email)}`
-      );
+      router.push("/");
       return session;
     } catch (err) {
       const normalized = normalizeApiError(err);

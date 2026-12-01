@@ -8,14 +8,25 @@ export interface AuthSessionInput {
   user: AuthUser;
   accessToken: string;
   refreshToken?: string;
+  expiresIn: number;
+}
+
+export interface AuthTokenInput {
+  accessToken: string;
+  refreshToken: string;
+  expiresIn: number;
 }
 
 interface AuthState {
   user: AuthUser | null;
   accessToken: string | null;
   refreshToken: string | null;
+  expiresIn: number | null;
+  accessTokenExpiresAt: number | null;
+  isAuthenticated: boolean;
   hasHydrated: boolean;
   setSession: (session: AuthSessionInput) => void;
+  setTokens: (tokens: AuthTokenInput) => void;
   setUser: (user: AuthUser | null) => void;
   clearSession: () => void;
   setHasHydrated: (hydrated: boolean) => void;
@@ -27,22 +38,41 @@ export const useAuthStore = create<AuthState>()(
       user: null,
       accessToken: null,
       refreshToken: null,
+      expiresIn: null,
+      accessTokenExpiresAt: null,
+      isAuthenticated: false,
       hasHydrated: false,
 
-      setSession: ({ user, accessToken, refreshToken }) =>
+      setSession: ({ user, accessToken, refreshToken, expiresIn }) =>
         set({
           user,
           accessToken,
           refreshToken: refreshToken ?? null,
+          expiresIn,
+          accessTokenExpiresAt: Date.now() + expiresIn * 1000,
+          isAuthenticated: Boolean(user && accessToken),
         }),
 
-      setUser: (user) => set({ user }),
+      setTokens: ({ accessToken, refreshToken, expiresIn }) =>
+        set((state) => ({
+          accessToken,
+          refreshToken,
+          expiresIn,
+          accessTokenExpiresAt: Date.now() + expiresIn * 1000,
+          isAuthenticated: Boolean(state.user && accessToken),
+        })),
+
+      setUser: (user) =>
+        set((state) => ({ user, isAuthenticated: Boolean(user && state.accessToken) })),
 
       clearSession: () =>
         set({
           user: null,
           accessToken: null,
           refreshToken: null,
+          expiresIn: null,
+          accessTokenExpiresAt: null,
+          isAuthenticated: false,
         }),
 
       setHasHydrated: (hydrated) => set({ hasHydrated: hydrated }),
@@ -54,8 +84,22 @@ export const useAuthStore = create<AuthState>()(
         user: state.user,
         accessToken: state.accessToken,
         refreshToken: state.refreshToken,
+        expiresIn: state.expiresIn,
+        accessTokenExpiresAt: state.accessTokenExpiresAt,
+        isAuthenticated: state.isAuthenticated,
       }),
       onRehydrateStorage: () => (state) => {
+        if (
+          state?.accessTokenExpiresAt &&
+          state.accessTokenExpiresAt <= Date.now() &&
+          !state.refreshToken
+        ) {
+          state.clearSession();
+        } else if (state) {
+          useAuthStore.setState({
+            isAuthenticated: Boolean(state.user && (state.accessToken || state.refreshToken)),
+          });
+        }
         state?.setHasHydrated(true);
       },
     }

@@ -31,11 +31,11 @@ export const FormInput = React.forwardRef<HTMLInputElement, FormInputProps>(
     const inputId = id ?? generatedId;
 
     const stateClass = error
-      ? "border-danger bg-surface-tint text-gray-dark-2 placeholder:text-gray focus-within:border-danger"
+      ? "border-danger bg-background text-gray-dark-2 placeholder:text-gray focus-within:border-danger"
       : disabled
         ? "border-gray-light-2 bg-gray-light-2/40 text-gray cursor-not-allowed"
         : tinted
-          ? "border-berry bg-surface-tint text-gray-dark-2 placeholder:text-gray"
+          ? "border-gray-light-2 bg-background text-gray-dark-2 placeholder:text-gray-light-1 focus-within:border-berry"
           : "border-gray-light-2 bg-background text-gray-dark-2 placeholder:text-gray-light-1 focus-within:border-berry";
 
     return (
@@ -59,7 +59,7 @@ export const FormInput = React.forwardRef<HTMLInputElement, FormInputProps>(
             id={inputId}
             disabled={disabled}
             aria-invalid={Boolean(error)}
-            className="h-full w-full bg-transparent font-sans text-sm outline-none disabled:cursor-not-allowed"
+className="h-full w-full bg-transparent font-sans text-sm outline-none disabled:cursor-not-allowed"
             {...props}
           />
 

@@ -93,17 +93,18 @@
     border-color: var(--color-border);
     outline-color: color-mix(in srgb, var(--color-ring) 50%, transparent);
   }
-}
 
-input:-webkit-autofill,
+  input:-webkit-autofill,
   input:-webkit-autofill:hover,
   input:-webkit-autofill:focus,
   input:-webkit-autofill:active {
-    -webkit-box-shadow: 0 0 0 1000px var(--color-surface-tint) inset !important;
+    -webkit-box-shadow: 0 0 0 1000px var(--color-background) inset !important;
     -webkit-text-fill-color: var(--color-gray-dark-2) !important;
     caret-color: var(--color-gray-dark-2);
     transition: background-color 5000s ease-in-out 0s;
-  }/* إخفاء زر إظهار كلمة المرور الافتراضي في المتصفحات */
+  }
+
+  /* إخفاء زر إظهار كلمة المرور الافتراضي في المتصفحات */
   input[type="password"]::-ms-reveal,
   input[type="password"]::-ms-clear {
     display: none !important;
@@ -115,8 +116,9 @@ input:-webkit-autofill,
     display: none !important;
     pointer-events: none;
   }
+}
 
-  @layer utilities {
+@layer utilities {
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }

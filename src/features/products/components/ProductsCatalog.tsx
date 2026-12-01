@@ -10,7 +10,7 @@ import {
 import { useProducts } from "../hooks/use-products";
 import { ProductCard } from "./ProductCard";
 import { ProductsCategoryTabs } from "./ProductsCategoryTabs";
-import { ProductsFiltersSidebar } from "./ProductsFiltersSidebar";
+import { ProductsFiltersSidebar } from "./productsFiltersSidebar";
 import {
   ProductsSortDropdown,
   type SortOption,

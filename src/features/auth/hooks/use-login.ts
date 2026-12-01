@@ -31,6 +31,7 @@ export function useLogin(options?: UseLoginOptions) {
         user: session.user,
         accessToken: session.accessToken,
         refreshToken: session.refreshToken,
+        expiresIn: session.expiresIn,
       });
 
       const onSuccess = callOptions?.onSuccess ?? options?.onSuccess;

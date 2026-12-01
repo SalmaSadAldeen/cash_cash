@@ -24,6 +24,13 @@ export interface AuthSessionResponse {
   refreshToken?: string;
 }
 
+export interface AuthRefreshResponse {
+  accessToken: string;
+  tokenType: string;
+  expiresIn: number;
+  refreshToken: string;
+}
+
 interface ApiSuccessEnvelope<T> {
   data: T;
 }
@@ -67,9 +74,28 @@ export async function loginApi(
   return data.data;
 }
 
-export async function logoutApi(refreshToken?: string): Promise<void> {
-  await apiClient.post(
-    "/auth/logout",
-    refreshToken ? { refreshToken } : undefined
+export async function logoutApi(
+  refreshToken?: string,
+  accessToken?: string,
+  allDevices = false
+): Promise<void> {
+  const body = allDevices
+    ? { allDevices: true }
+    : refreshToken
+      ? { refreshToken }
+      : undefined;
+  await apiClient.post("/auth/logout", body, {
+    headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : undefined,
+  });
+}
+
+export async function refreshApi(
+  refreshToken: string
+): Promise<AuthRefreshResponse> {
+  const { data } = await apiClient.post<ApiSuccessEnvelope<AuthRefreshResponse>>(
+    "/auth/refresh",
+    { refreshToken }
   );
+
+  return data.data;
 }

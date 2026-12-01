@@ -8,6 +8,7 @@ import { useAuthStore } from "../store/use-auth-store";
 
 interface UseLogoutOptions {
   redirectTo?: string;
+  allDevices?: boolean;
   onSuccess?: () => void;
   onError?: (error: ApiError) => void;
 }
@@ -22,8 +23,12 @@ export function useLogout(options?: UseLogoutOptions) {
     setError(null);
 
     try {
-      const refreshToken = useAuthStore.getState().refreshToken ?? undefined;
-      await logoutApi(refreshToken);
+      const { refreshToken, accessToken } = useAuthStore.getState();
+      await logoutApi(
+        refreshToken ?? undefined,
+        accessToken ?? undefined,
+        callOptions?.allDevices ?? options?.allDevices
+      );
 
       const onSuccess = callOptions?.onSuccess ?? options?.onSuccess;
       onSuccess?.();
