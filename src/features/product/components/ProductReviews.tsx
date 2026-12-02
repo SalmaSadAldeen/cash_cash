@@ -7,12 +7,16 @@ import type { ProductReview } from "@/features/product/types/product.types";
 import { AppButton } from "@/shared/components/ui/app-button";
 
 type ProductReviewsProps = {
+  productId?: string;
   reviews?: ProductReview[];
 };
 
-export function ProductReviews({ reviews: initialReviews = [] }: ProductReviewsProps) {
+export function ProductReviews({
+  productId = "1",
+  reviews: initialReviews = [],
+}: ProductReviewsProps) {
   const { reviews, newComment, setNewComment, addComment } =
-    useProductReviews(initialReviews);
+    useProductReviews(initialReviews, productId);
 
   const displayReviews =
     reviews.length > 0
@@ -62,7 +66,7 @@ export function ProductReviews({ reviews: initialReviews = [] }: ProductReviewsP
           onChange={(event) => setNewComment(event.target.value)}
           onKeyDown={(event) => {
             if (event.key === "Enter") {
-              addComment();
+              void addComment();
             }
           }}
           placeholder="اضافة تعليق..."
@@ -70,7 +74,9 @@ export function ProductReviews({ reviews: initialReviews = [] }: ProductReviewsP
         />
         <AppButton
           type="button"
-          onClick={addComment}
+          onClick={() => {
+            void addComment();
+          }}
           className="!h-12 !w-auto !min-w-0 !shrink-0 !rounded-full !bg-amber !px-6 !text-[14px] !font-bold !text-gray-dark-2 hover:!bg-amber-dark-1 active:!bg-amber-dark-2"
         >
           ارسال
