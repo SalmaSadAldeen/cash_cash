@@ -20,7 +20,14 @@ export function useAuthGuard(redirectTo = "/login") {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
   React.useEffect(() => {
-    if (!hasHydrated || isAuthenticated) return;
+    const isPublicAuthRoute =
+      pathname === "/login" ||
+      pathname === "/register" ||
+      pathname === "/verify-code" ||
+      pathname === "/forgot-password" ||
+      pathname === "/reset-password";
+
+    if (isPublicAuthRoute || !hasHydrated || isAuthenticated) return;
 
     const queryString = searchParams.toString();
     const currentPath = queryString ? `${pathname}?${queryString}` : pathname;

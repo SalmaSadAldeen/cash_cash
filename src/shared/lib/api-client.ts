@@ -97,6 +97,11 @@ apiClient.interceptors.response.use(
     const shouldRefresh =
       (normalized.status === 401 || normalized.code === "UNAUTHENTICATED") &&
       !url.includes("/auth/login") &&
+      !url.includes("/auth/register") &&
+      !url.includes("/auth/verify-email") &&
+      !url.includes("/auth/resend-verification") &&
+      !url.includes("/auth/forgot-password") &&
+      !url.includes("/auth/reset-password") &&
       !url.includes("/auth/refresh") &&
       !config?._retry;
 

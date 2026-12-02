@@ -112,7 +112,6 @@ export function VerifyCodeForm() {
     try {
       if (isSignupFlow) {
         await verifyEmailApi(email, values.code);
-        toast.success("تم التحقق من بريدك الإلكتروني بنجاح.");
         setIsSignupSuccessOpen(true);
         return;
       }

@@ -41,35 +41,29 @@ export function SuccessModal({
           onClose();
         }
       }}
-      className="fixed inset-0 z-50 grid place-items-center bg-black/25 px-4"
+      className="fixed inset-0 z-50 grid place-items-center bg-black/15 px-4 font-sans"
     >
       <section
         role="dialog"
         aria-modal="true"
-        className="relative w-full max-w-[460px] overflow-hidden rounded-[30px] border border-border bg-[#F6EBE5] px-7 py-10 text-center shadow-2xl sm:px-10"
+        className="relative w-full max-w-[460px] overflow-hidden rounded-[30px] border border-border/60 bg-[#FAF4F1] px-7 py-10 text-center font-sans shadow-xl sm:px-10"
       >
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[url('/images/checkout-bg.png')] bg-cover bg-center bg-no-repeat opacity-85"
+          className="pointer-events-none absolute inset-0 bg-[url('/images/checkout-bg.png')] bg-cover bg-center bg-no-repeat opacity-75"
         />
 
-        <div className="relative z-10 flex flex-col items-center gap-8">
+        <div className="relative z-10 flex flex-col items-center gap-7">
           <div className="flex items-center justify-center">
             {icon ?? defaultIcon}
           </div>
 
           <div className="flex max-w-[368px] flex-col items-center gap-3">
-            <h2
-              style={{ fontFamily: '"Nizar Cocon Kurdish", sans-serif' }}
-              className="w-full text-center text-[24px] font-bold leading-none tracking-normal text-berry-dark-2"
-            >
+            <h2 className="w-full text-center font-sans text-[24px] font-bold leading-[1.25] tracking-normal text-berry-dark-2">
               {title}
             </h2>
 
-            <p
-              style={{ fontFamily: '"Nizar Cocon Kurdish", sans-serif' }}
-              className="w-full text-center text-[16px] font-light leading-snug tracking-normal text-gray-dark-1"
-            >
+            <p className="w-full text-center font-sans text-[15px] font-normal leading-[1.5] tracking-normal text-gray-dark-1">
               {description}
             </p>
           </div>
@@ -77,7 +71,7 @@ export function SuccessModal({
           {actionHref && actionLabel && (
             <Link
               href={actionHref}
-              className="inline-flex min-w-48 justify-center rounded-[100px] bg-berry px-7 py-3 text-sm font-bold text-white transition hover:bg-berry-dark-1"
+              className="inline-flex min-w-48 justify-center rounded-[100px] bg-berry px-7 py-3 font-sans text-sm font-bold text-white transition hover:bg-berry-dark-1"
             >
               {actionLabel}
             </Link>

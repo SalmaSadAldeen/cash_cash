@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { loginApi, type AuthSessionResponse } from "../api/auth-api";
 import type { LoginFormValues } from "../schemas/auth-schema";
 import { normalizeApiError, type ApiError } from "@/shared/lib/api-error";
@@ -15,6 +15,7 @@ interface UseLoginOptions {
 
 export function useLogin(options?: UseLoginOptions) {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [isPending, setIsPending] = React.useState(false);
   const [error, setError] = React.useState<ApiError | null>(null);
 
@@ -37,7 +38,13 @@ export function useLogin(options?: UseLoginOptions) {
       const onSuccess = callOptions?.onSuccess ?? options?.onSuccess;
       await onSuccess?.(session);
 
-      router.push(options?.redirectTo ?? "/");
+      const nextParam = searchParams.get("next");
+      const redirectTo =
+        options?.redirectTo ??
+        (nextParam && nextParam.startsWith("/") && !nextParam.startsWith("//")
+          ? nextParam
+          : "/");
+      router.replace(redirectTo);
       return session;
     } catch (err) {
       const normalized = normalizeApiError(err);
