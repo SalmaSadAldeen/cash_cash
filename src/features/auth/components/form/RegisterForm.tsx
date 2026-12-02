@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useForm, Controller } from "react-hook-form";
+import { useForm, Controller, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   registerSchema,
@@ -13,18 +13,15 @@ import { FormInput } from "../input/FormInput";
 import { PasswordInput } from "../input/PasswordInput";
 import { PhoneInput } from "../input/PhoneInput";
 import { AppButton } from "@/shared/components/ui/app-button";
-import { useCartMerge } from "@/features/cart/hooks/use-cart-merge";
 
 export function RegisterForm() {
   const { mutate: submitRegister, isPending } = useRegister();
-  const { mergeGuestCart } = useCartMerge();
 
   const {
     register,
     control,
     handleSubmit,
     setError,
-    watch,
     formState: { errors },
   } = useForm<RegisterFormValues>({
     resolver: zodResolver(registerSchema),
@@ -39,11 +36,12 @@ export function RegisterForm() {
     },
   });
 
-  const nameVal = watch("name");
-  const emailVal = watch("email");
-  const phoneVal = watch("phone");
-  const passwordVal = watch("password");
-  const confirmPasswordVal = watch("confirmPassword");
+  const watchedValues = useWatch({ control });
+  const nameVal = watchedValues.name ?? "";
+  const emailVal = watchedValues.email ?? "";
+  const phoneVal = watchedValues.phone ?? "";
+  const passwordVal = watchedValues.password ?? "";
+  const confirmPasswordVal = watchedValues.confirmPassword ?? "";
 
   const isFilled = Boolean(
     nameVal.trim() &&
@@ -56,9 +54,6 @@ export function RegisterForm() {
   const onSubmit = async (values: RegisterFormValues) => {
     try {
       await submitRegister(values, {
-        onSuccess: async () => {
-          await mergeGuestCart();
-        },
         onError: (err) => {
           const fieldErrors = err.getFieldErrors();
           if (fieldErrors.name) setError("name", { message: fieldErrors.name });
@@ -112,6 +107,7 @@ export function RegisterForm() {
           control={control}
           render={({ field }) => (
             <PhoneInput
+              ref={field.ref}
               label="رقم الهاتف"
               value={field.value}
               onChange={field.onChange}

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Image from "next/image";
 
 interface AuthShellProps {
   title: string;
@@ -11,10 +12,39 @@ interface AuthShellProps {
 
 export function AuthShell({ title, subtitle, icon, children }: AuthShellProps) {
   return (
-    <div dir="ltr" className="grid min-h-screen w-full grid-cols-1 bg-background font-sans lg:grid-cols-2">
+    <div
+      dir="ltr"
+      className="grid min-h-screen w-full grid-cols-1 bg-checkout-bg font-sans lg:grid-cols-2"
+    >
+      {/* اللوحة التوتية على اليسار مع الزينة بكامل وضوحها واللوغو */}
+      <div className="relative hidden overflow-hidden bg-berry lg:flex lg:items-center lg:justify-center">
+        <Image
+          src="/images/bg-log.png"
+          alt=""
+          fill
+          priority
+          unoptimized
+          className="pointer-events-none object-cover select-none"
+        />
+
+        <div className="relative z-10 flex flex-col items-center justify-center px-8">
+          <Image
+            src="/images/logo-light.png"
+            alt="كش كش"
+            width={260}
+            height={300}
+            priority
+            unoptimized
+            style={{ width: "auto", height: "auto" }}
+            className="w-[220px] object-contain mix-blend-screen select-none xl:w-[260px]"
+          />
+        </div>
+      </div>
+
+      {/* قسم الفورم على اليمين */}
       <div
         dir="rtl"
-        className="flex flex-col items-center justify-center px-6 py-10 sm:px-12"
+        className="flex flex-col items-center justify-center bg-checkout-bg px-6 py-10 sm:px-12"
       >
         <div className="w-full max-w-[400px]">
           <div className="mb-7 flex flex-col items-center text-center">
@@ -34,8 +64,6 @@ export function AuthShell({ title, subtitle, icon, children }: AuthShellProps) {
           {children}
         </div>
       </div>
-
-      <div className="hidden bg-berry lg:block" />
     </div>
   );
 }

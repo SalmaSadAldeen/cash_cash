@@ -20,21 +20,25 @@ function createIdempotencyKey(): string {
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
 
+function getMinimumDeliveryDate(): string {
+  const minDate = new Date(Date.now() + 24 * 60 * 60 * 1000);
+  const isAfterNoon =
+    minDate.getHours() > 12 ||
+    (minDate.getHours() === 12 &&
+      (minDate.getMinutes() > 0 ||
+        minDate.getSeconds() > 0 ||
+        minDate.getMilliseconds() > 0));
+  if (isAfterNoon) minDate.setDate(minDate.getDate() + 1);
+  const localDate = new Date(
+    minDate.getTime() - minDate.getTimezoneOffset() * 60_000
+  );
+  const [year, month, day] = localDate.toISOString().slice(0, 10).split("-");
+  return `${day}/${month}/${year}`;
+}
+
 export function useCheckout() {
   const requestRef = React.useRef<{ body: string; key: string } | null>(null);
-  const [minimumDeliveryDate, setMinimumDeliveryDate] = React.useState("");
-
-  React.useEffect(() => {
-    const minDate = new Date(Date.now() + 24 * 60 * 60 * 1000);
-    const isAfterNoon = minDate.getHours() > 12 || (
-      minDate.getHours() === 12 &&
-      (minDate.getMinutes() > 0 || minDate.getSeconds() > 0 || minDate.getMilliseconds() > 0)
-    );
-    if (isAfterNoon) minDate.setDate(minDate.getDate() + 1);
-    const localDate = new Date(minDate.getTime() - minDate.getTimezoneOffset() * 60_000);
-    const [year, month, day] = localDate.toISOString().slice(0, 10).split("-");
-    setMinimumDeliveryDate(`${day}/${month}/${year}`);
-  }, []);
+  const minimumDeliveryDate = React.useMemo(() => getMinimumDeliveryDate(), []);
 
   const mockMode = process.env.NEXT_PUBLIC_CHECKOUT_MOCK_MODE === "true";
   const cartQuery = useQuery({
@@ -64,7 +68,13 @@ export function useCheckout() {
     cartQuery.data.previewOnly;
 
   const mutation = useMutation({
-    mutationFn: async ({ payload, previewTotal }: { payload: CheckoutRequest; previewTotal: number }) => {
+    mutationFn: async ({
+      payload,
+      previewTotal,
+    }: {
+      payload: CheckoutRequest;
+      previewTotal: number;
+    }) => {
       if (isPreviewCart || mockMode) {
         return createMockCheckoutResponse(payload, previewTotal);
       }
@@ -76,7 +86,9 @@ export function useCheckout() {
       const key = requestRef.current.key;
       return checkoutApi(payload, key);
     },
-    onSuccess: () => { requestRef.current = null; },
+    onSuccess: () => {
+      requestRef.current = null;
+    },
   });
 
   return { cartQuery, mutation, minimumDeliveryDate, mockMode };

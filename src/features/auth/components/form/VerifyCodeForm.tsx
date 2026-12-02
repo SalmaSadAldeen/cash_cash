@@ -1,19 +1,23 @@
 "use client";
 
 import * as React from "react";
+import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useForm, Controller } from "react-hook-form";
+import { useForm, Controller, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { toast } from "sonner";
 import {
   verifyCodeSchema,
   type VerifyCodeFormValues,
 } from "../../schemas/auth-schema";
+import { resendVerificationApi, verifyEmailApi } from "../../api/auth-api";
+import { normalizeApiError } from "@/shared/lib/api-error";
 import { AuthShell } from "../AuthShell";
 import { OtpInput } from "../input/OtpInput";
 import { AppButton } from "@/shared/components/ui/app-button";
-import { SuccessModal } from "../SuccessModal";
+import { SuccessModal } from "../../../../shared/components/ui/SuccessModal";
 
-const OTP_LENGTH = 5;
+const OTP_LENGTH = 6;
 const INITIAL_SECONDS = 60;
 
 function formatTimer(totalSeconds: number): string {
@@ -31,13 +35,13 @@ export function VerifyCodeForm() {
 
   const [secondsLeft, setSecondsLeft] = React.useState<number>(INITIAL_SECONDS);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
+  const [isResending, setIsResending] = React.useState(false);
   const [isSignupSuccessOpen, setIsSignupSuccessOpen] = React.useState(false);
 
   const {
     control,
     handleSubmit,
     setError,
-    watch,
     formState: { errors },
   } = useForm<VerifyCodeFormValues>({
     resolver: zodResolver(verifyCodeSchema),
@@ -67,12 +71,28 @@ export function VerifyCodeForm() {
     return () => window.clearTimeout(redirectTimer);
   }, [isSignupSuccessOpen, router]);
 
-  const codeValue = watch("code");
+  const codeValue = useWatch({ control, name: "code" }) ?? "";
   const isComplete = codeValue.length === OTP_LENGTH;
 
-  const handleResend = () => {
-    if (secondsLeft > 0) return;
-    setSecondsLeft(INITIAL_SECONDS);
+  const handleResend = async () => {
+    if (secondsLeft > 0 || isResending) return;
+    if (!email) {
+      setError("code", { message: "البريد الإلكتروني غير متوفر لإعادة إرسال الرمز." });
+      return;
+    }
+
+    setIsResending(true);
+    try {
+      await resendVerificationApi(email);
+      setSecondsLeft(INITIAL_SECONDS);
+      toast.success("تم إرسال رمز تحقق جديد إلى بريدك الإلكتروني.");
+    } catch (cause) {
+      const error = normalizeApiError(cause);
+      setSecondsLeft(error.retryAfterSeconds ?? INITIAL_SECONDS);
+      setError("code", { message: error.userMessage });
+    } finally {
+      setIsResending(false);
+    }
   };
 
   const onSubmit = async (values: VerifyCodeFormValues) => {
@@ -83,23 +103,25 @@ export function VerifyCodeForm() {
       return;
     }
 
+    if (!email) {
+      setError("code", { message: "البريد الإلكتروني غير متوفر للتحقق." });
+      return;
+    }
+
     setIsSubmitting(true);
     try {
-      // هنا نربط endpoint التحقق من الرمز عند جاهزية الباك
-      if (values.code === "00000") {
-        setError("code", { message: "رمز التحقق غير صحيح أو منتهي الصلاحية." });
-        return;
-      }
-
       if (isSignupFlow) {
+        await verifyEmailApi(email, values.code);
+        toast.success("تم التحقق من بريدك الإلكتروني بنجاح.");
         setIsSignupSuccessOpen(true);
         return;
       }
 
-      const query = email
-        ? `?email=${encodeURIComponent(email)}&code=${encodeURIComponent(values.code)}`
-        : `?code=${encodeURIComponent(values.code)}`;
+      const query = `?email=${encodeURIComponent(email)}&code=${encodeURIComponent(values.code)}`;
       router.push(`/reset-password${query}`);
+    } catch (cause) {
+      const error = normalizeApiError(cause);
+      setError("code", { message: error.userMessage });
     } finally {
       setIsSubmitting(false);
     }
@@ -111,11 +133,17 @@ export function VerifyCodeForm() {
         title="التحقق من الرمز"
         subtitle="تحقق من بريدك الإلكتروني لإدخال رمز التحقق."
         icon={
-          <img
-            src="/icons/Icons (1).svg"
-            alt=""
-            className="h-5 w-5 object-contain"
-          />
+          <span className="flex h-12 w-12 items-center justify-center rounded-full border border-berry-light-2 bg-berry-light-2/10 p-[10px] text-berry">
+            <Image
+              src="/icons/Icons (1).svg"
+              alt=""
+              width={20}
+              height={20}
+              unoptimized
+              style={{ width: "auto", height: "auto" }}
+              className="h-5 w-5 object-contain"
+            />
+          </span>
         }
       >
         <form
@@ -132,7 +160,7 @@ export function VerifyCodeForm() {
                 value={field.value}
                 onChange={field.onChange}
                 error={errors.code?.message}
-                disabled={isSubmitting}
+                disabled={isSubmitting || isResending}
               />
             )}
           />
@@ -140,7 +168,7 @@ export function VerifyCodeForm() {
           <div className="space-y-3">
             <AppButton
               type="submit"
-              disabled={!isComplete || isSubmitting}
+              disabled={!isComplete || isSubmitting || isResending}
               isLoading={isSubmitting}
               loadingText="جاري التحقق..."
             >
@@ -161,9 +189,10 @@ export function VerifyCodeForm() {
                   <button
                     type="button"
                     onClick={handleResend}
-                    className="font-bold text-berry hover:underline"
+                    disabled={isResending}
+                    className="font-bold text-berry hover:underline disabled:opacity-60"
                   >
-                    إعادة إرسال الرمز
+                    {isResending ? "جاري الإرسال..." : "إعادة إرسال الرمز"}
                   </button>
                 </p>
               )}
@@ -174,15 +203,8 @@ export function VerifyCodeForm() {
 
       <SuccessModal
         open={isSignupSuccessOpen}
-        title="تم إنشاء الحساب بنجاح!"
+        title="أُنشئ حسابك بنجاح!"
         description="سيتم تحويلك تلقائياً لصفحة الدخول خلال لحظات..."
-        icon={
-          <img
-            src="/icons/Vector.svg"
-            alt=""
-            className="h-11 w-11 object-contain"
-          />
-        }
       />
     </>
   );

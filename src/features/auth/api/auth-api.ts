@@ -19,16 +19,28 @@ export interface AuthUser {
 export interface AuthSessionResponse {
   user: AuthUser;
   accessToken: string;
-  tokenType: string;
+  tokenType: "Bearer";
   expiresIn: number;
-  refreshToken?: string;
+  refreshToken: string;
 }
 
 export interface AuthRefreshResponse {
   accessToken: string;
-  tokenType: string;
+  tokenType: "Bearer";
   expiresIn: number;
   refreshToken: string;
+}
+
+export interface RegisterVerification {
+  email: string;
+  expiresIn?: number;
+  codeExpiresIn?: number;
+  [key: string]: unknown;
+}
+
+export interface RegisterApiResponse {
+  user: AuthUser;
+  verification: RegisterVerification;
 }
 
 interface ApiSuccessEnvelope<T> {
@@ -44,7 +56,7 @@ export interface RegisterApiPayload {
 
 export async function registerApi(
   values: RegisterFormValues
-): Promise<AuthSessionResponse> {
+): Promise<RegisterApiResponse> {
   const payload: RegisterApiPayload = {
     name: values.name.trim(),
     email: values.email.trim().toLowerCase(),
@@ -52,9 +64,10 @@ export async function registerApi(
     password: values.password,
   };
 
-  const { data } = await apiClient.post<
-    ApiSuccessEnvelope<AuthSessionResponse>
-  >("/auth/register", payload);
+  const { data } = await apiClient.post<ApiSuccessEnvelope<RegisterApiResponse>>(
+    "/auth/register",
+    payload
+  );
 
   return data.data;
 }
@@ -67,9 +80,33 @@ export async function loginApi(
     password: values.password,
   };
 
-  const { data } = await apiClient.post<
-    ApiSuccessEnvelope<AuthSessionResponse>
-  >("/auth/login", payload);
+  const { data } = await apiClient.post<ApiSuccessEnvelope<AuthSessionResponse>>(
+    "/auth/login",
+    payload
+  );
+
+  return data.data;
+}
+
+export interface VerifyEmailResponse {
+  message?: string;
+  [key: string]: unknown;
+}
+
+export async function verifyEmailApi(email: string, code: string): Promise<VerifyEmailResponse> {
+  const { data } = await apiClient.post<ApiSuccessEnvelope<VerifyEmailResponse>>(
+    "/auth/verify-email",
+    { email: email.trim().toLowerCase(), code: code.trim() }
+  );
+
+  return data.data;
+}
+
+export async function resendVerificationApi(email: string): Promise<VerifyEmailResponse> {
+  const { data } = await apiClient.post<ApiSuccessEnvelope<VerifyEmailResponse>>(
+    "/auth/resend-verification",
+    { email: email.trim().toLowerCase() }
+  );
 
   return data.data;
 }
@@ -84,6 +121,7 @@ export async function logoutApi(
     : refreshToken
       ? { refreshToken }
       : undefined;
+
   await apiClient.post("/auth/logout", body, {
     headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : undefined,
   });

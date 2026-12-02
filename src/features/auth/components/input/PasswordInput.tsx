@@ -1,33 +1,51 @@
 "use client";
 
 import * as React from "react";
-import { Eye, EyeOff } from "lucide-react";
+import Image from "next/image";
 import { FormInput, type FormInputProps } from "./FormInput";
 
 export type PasswordInputProps = Omit<FormInputProps, "type" | "leftElement">;
 
 export const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputProps>(
-  ({ placeholder = "كلمة المرور", ...props }, ref) => {
+  ({ placeholder = "كلمة المرور", disabled, ...props }, ref) => {
     const [visible, setVisible] = React.useState(false);
+
+    const toggleVisibility = (e: React.MouseEvent<HTMLButtonElement>) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (disabled) return;
+      setVisible((prev) => !prev);
+    };
+
+    const iconSrc = visible
+      ? "/icons/password-icon.svg"
+      : "/icons/password-hide-icon.svg";
 
     return (
       <FormInput
         ref={ref}
         type={visible ? "text" : "password"}
         placeholder={placeholder}
+        disabled={disabled}
         leftElement={
           <button
             type="button"
-            tabIndex={-1}
-            onClick={() => setVisible((prev) => !prev)}
+            disabled={disabled}
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={toggleVisibility}
+            aria-pressed={visible}
             aria-label={visible ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
-            className="flex items-center justify-center text-[var(--color-gray)] hover:text-[var(--color-gray-dark-2)] cursor-pointer"
+            className="relative z-10 flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-40"
           >
-            {visible ? (
-              <EyeOff className="h-4 w-4" />
-            ) : (
-              <Eye className="h-4 w-4" />
-            )}
+            <Image
+              src={iconSrc}
+              alt=""
+              width={18}
+              height={18}
+              unoptimized
+              style={{ width: "auto", height: "auto" }}
+              className="pointer-events-none h-4 w-4 select-none object-contain"
+            />
           </button>
         }
         {...props}

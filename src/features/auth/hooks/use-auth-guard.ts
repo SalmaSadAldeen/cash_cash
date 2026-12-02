@@ -1,17 +1,82 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useAuthStore } from "../store/use-auth-store";
+
+function getSafeRedirectPath(target: string | null): string {
+  if (!target || !target.startsWith("/") || target.startsWith("//")) {
+    return "/";
+  }
+  return target;
+}
 
 export function useAuthGuard(redirectTo = "/login") {
   const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
   const hasHydrated = useAuthStore((state) => state.hasHydrated);
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
   React.useEffect(() => {
-    if (hasHydrated && !isAuthenticated) router.replace(redirectTo);
-  }, [hasHydrated, isAuthenticated, redirectTo, router]);
+    if (!hasHydrated || isAuthenticated) return;
 
-  return { hasHydrated, isAuthenticated, isChecking: !hasHydrated };
+    const queryString = searchParams.toString();
+    const currentPath = queryString ? `${pathname}?${queryString}` : pathname;
+    const separator = redirectTo.includes("?") ? "&" : "?";
+    const destination = `${redirectTo}${separator}next=${encodeURIComponent(
+      currentPath || "/checkout"
+    )}`;
+
+    router.replace(destination);
+  }, [hasHydrated, isAuthenticated, pathname, redirectTo, router, searchParams]);
+
+  return {
+    hasHydrated,
+    isAuthenticated,
+    isChecking: !hasHydrated,
+  };
+}
+
+export function useRequireAuthForAction() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const hasHydrated = useAuthStore((state) => state.hasHydrated);
+
+  const requireAuth = React.useCallback(
+    (fallbackPath?: string) => {
+      if (isAuthenticated) return true;
+
+      const queryString = searchParams.toString();
+      const currentPath =
+        fallbackPath ?? (queryString ? `${pathname}?${queryString}` : pathname);
+
+      router.push(`/login?next=${encodeURIComponent(currentPath || "/checkout")}`);
+      return false;
+    },
+    [isAuthenticated, pathname, router, searchParams]
+  );
+
+  return {
+    isAuthenticated,
+    hasHydrated,
+    requireAuth,
+  };
+}
+
+export function usePostLoginRedirect(defaultPath = "/") {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+
+  const redirectAfterLogin = React.useCallback(() => {
+    const nextParam = searchParams.get("next");
+    const safeTarget = getSafeRedirectPath(nextParam);
+    router.replace(safeTarget || defaultPath);
+  }, [defaultPath, router, searchParams]);
+
+  return { redirectAfterLogin };
 }

@@ -1,14 +1,15 @@
 "use client";
 
 import * as React from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { AuthShell } from "../AuthShell";
 import { PasswordInput } from "../input/PasswordInput";
 import { AppButton } from "@/shared/components/ui/app-button";
-import { SuccessModal } from "../SuccessModal";
+import { SuccessModal } from "../../../../shared/components/ui/SuccessModal";
 
 const resetPasswordSchema = z
   .object({
@@ -32,8 +33,8 @@ export function ResetPasswordForm() {
 
   const {
     register,
+    control,
     handleSubmit,
-    watch,
     formState: { errors },
   } = useForm<ResetPasswordFormValues>({
     resolver: zodResolver(resetPasswordSchema),
@@ -45,8 +46,9 @@ export function ResetPasswordForm() {
     },
   });
 
-  const passwordVal = watch("password");
-  const confirmPasswordVal = watch("confirmPassword");
+  const watchedValues = useWatch({ control });
+  const passwordVal = watchedValues.password ?? "";
+  const confirmPasswordVal = watchedValues.confirmPassword ?? "";
   const isReady =
     passwordVal.length >= 8 &&
     confirmPasswordVal.length > 0 &&
@@ -77,11 +79,17 @@ export function ResetPasswordForm() {
         title="تعيين كلمة مرور جديدة"
         subtitle="أدخل كلمة المرور الجديدة لإتمام عملية الاستعادة."
         icon={
-          <img
-            src="/icons/Icons.svg"
-            alt=""
-            className="h-5 w-5 object-contain"
-          />
+          <span className="flex h-12 w-12 items-center justify-center rounded-full border border-berry-light-2 bg-berry-light-2/10 p-[10px] text-berry">
+            <Image
+              src="/icons/Icons.svg"
+              alt=""
+              width={20}
+              height={20}
+              unoptimized
+              style={{ width: "auto", height: "auto" }}
+              className="h-5 w-5 object-contain"
+            />
+          </span>
         }
       >
         <form
@@ -118,14 +126,8 @@ export function ResetPasswordForm() {
 
       <SuccessModal
         open={isSuccessOpen}
-      title="تم تغيير كلمة المرور بنجاح!"
-  description="سيتم تحويلك تلقائياً لصفحة الدخول خلال لحظات..."
-  icon={
-    <img
-      src="/icons/Vector.svg"
-      alt=""
-      className="h-11 w-11 object-contain"    />
-        }
+        title="تغيّرت كلمة المرور بنجاح!"
+        description="سيتم تحويلك تلقائياً لصفحة الدخول خلال لحظات..."
       />
     </>
   );

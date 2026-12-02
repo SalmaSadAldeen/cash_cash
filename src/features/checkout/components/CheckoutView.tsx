@@ -53,7 +53,14 @@ export function CheckoutView() {
   });
 
   const error = mutation.error ? normalizeApiError(mutation.error) : null;
-  const cart: CheckoutCartView = mockMode ? mockCart : cartQuery.data ?? mockCart;
+  const rawCart = mockMode ? mockCart : cartQuery.data ?? mockCart;
+  const items = Array.isArray(rawCart?.items) ? rawCart.items : [];
+  const cart: CheckoutCartView = {
+    ...mockCart,
+    ...rawCart,
+    items,
+  };
+
   const cartError =
     !mockMode && cartQuery.isError
       ? normalizeApiError(cartQuery.error).userMessage
@@ -124,7 +131,7 @@ export function CheckoutView() {
       />
 
       <div className="relative z-10 mx-auto max-w-6xl">
-        {!cart.items.length ? (
+        {!items.length ? (
           <div className="rounded-2xl bg-white/95 p-8 text-center">
             <p className="font-bold text-berry-dark-2">سلتك فارغة</p>
             <Link

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { loginSchema, type LoginFormValues } from "../../schemas/auth-schema";
 import { useLogin } from "../../hooks/use-login";
@@ -16,9 +16,9 @@ export function LoginForm() {
 
   const {
     register,
+    control,
     handleSubmit,
     setError,
-    watch,
     formState: { errors },
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -27,7 +27,11 @@ export function LoginForm() {
     defaultValues: { email: "", password: "" },
   });
 
-  const emailVal = watch("email");
+  const watchedValues = useWatch({ control });
+  const emailVal = watchedValues.email ?? "";
+  const passwordVal = watchedValues.password ?? "";
+
+  const isFilled = Boolean(emailVal.trim() && passwordVal.length > 0);
 
   const onSubmit = async (values: LoginFormValues) => {
     try {
@@ -94,6 +98,7 @@ export function LoginForm() {
             disabled={isPending}
             isLoading={isPending}
             loadingText="جاري تسجيل الدخول..."
+            className={!isFilled ? "bg-gray hover:bg-gray" : ""}
           >
             تسجيل الدخول
           </AppButton>

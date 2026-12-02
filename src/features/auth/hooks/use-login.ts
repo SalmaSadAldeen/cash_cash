@@ -45,6 +45,10 @@ export function useLogin(options?: UseLoginOptions) {
 
       const onError = callOptions?.onError ?? options?.onError;
       onError?.(normalized);
+      if (normalized.code === "ACCOUNT_INACTIVE") {
+        const email = values.email.trim().toLowerCase();
+        router.push(`/verify-code?flow=signup&email=${encodeURIComponent(email)}`);
+      }
       throw normalized;
     } finally {
       setIsPending(false);

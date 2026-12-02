@@ -2,13 +2,12 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { registerApi, type AuthSessionResponse } from "../api/auth-api";
+import { registerApi, type RegisterApiResponse } from "../api/auth-api";
 import type { RegisterFormValues } from "../schemas/auth-schema";
 import { normalizeApiError, type ApiError } from "@/shared/lib/api-error";
-import { useAuthStore } from "../store/use-auth-store";
 
 interface UseRegisterOptions {
-  onSuccess?: (data: AuthSessionResponse) => void | Promise<void>;
+  onSuccess?: (data: RegisterApiResponse) => void | Promise<void>;
   onError?: (error: ApiError) => void;
 }
 
@@ -25,19 +24,16 @@ export function useRegister(options?: UseRegisterOptions) {
     setError(null);
 
     try {
-      const session = await registerApi(values);
-      useAuthStore.getState().setSession?.({
-        user: session.user,
-        accessToken: session.accessToken,
-        refreshToken: session.refreshToken,
-        expiresIn: session.expiresIn,
-      });
+      const registration = await registerApi(values);
 
       const onSuccess = callOptions?.onSuccess ?? options?.onSuccess;
-      await onSuccess?.(session);
+      await onSuccess?.(registration);
 
-      router.push("/");
-      return session;
+      const verificationEmail = registration.verification?.email ?? values.email;
+      router.push(
+        `/verify-code?flow=signup&email=${encodeURIComponent(verificationEmail.trim().toLowerCase())}`
+      );
+      return registration;
     } catch (err) {
       const normalized = normalizeApiError(err);
       setError(normalized);

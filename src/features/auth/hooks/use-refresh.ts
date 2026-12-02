@@ -25,9 +25,7 @@ export function useRefresh() {
     } catch (cause) {
       const normalized = normalizeApiError(cause);
       setError(normalized);
-      if (normalized.status === 401 || normalized.code === "UNAUTHENTICATED") {
-        clearSession();
-      }
+      clearSession();
       throw normalized;
     } finally {
       setIsPending(false);

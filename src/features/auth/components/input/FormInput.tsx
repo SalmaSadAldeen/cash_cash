@@ -31,12 +31,12 @@ export const FormInput = React.forwardRef<HTMLInputElement, FormInputProps>(
     const inputId = id ?? generatedId;
 
     const stateClass = error
-      ? "border-danger bg-background text-gray-dark-2 placeholder:text-gray focus-within:border-danger"
+      ? "border-danger bg-danger/10 text-gray-dark-2 placeholder:text-gray focus-within:border-danger"
       : disabled
-        ? "border-gray-light-2 bg-gray-light-2/40 text-gray cursor-not-allowed"
+        ? "border-gray-light-2 bg-transparent text-gray opacity-60 cursor-not-allowed"
         : tinted
-          ? "border-gray-light-2 bg-background text-gray-dark-2 placeholder:text-gray-light-1 focus-within:border-berry"
-          : "border-gray-light-2 bg-background text-gray-dark-2 placeholder:text-gray-light-1 focus-within:border-berry";
+          ? "border-berry/50 bg-transparent text-gray-dark-2 placeholder:text-gray-light-1 focus-within:border-berry/50"
+          : "border-gray-light-2 bg-transparent text-gray-dark-2 placeholder:text-gray-light-1 focus-within:border-berry/50";
 
     return (
       <div className="w-full space-y-1.5 font-sans">
@@ -50,7 +50,7 @@ export const FormInput = React.forwardRef<HTMLInputElement, FormInputProps>(
         )}
 
         <div
-          className={`flex h-12 w-full items-center gap-2.5 overflow-hidden rounded-[24px] border px-4 transition-colors duration-150 ${stateClass} ${className}`}
+          className={`flex h-12 w-full items-center gap-2.5 overflow-hidden rounded-[24px] border px-3 py-2 transition-colors duration-150 ${stateClass} ${className}`}
         >
           {rightElement && <div className="shrink-0">{rightElement}</div>}
 
@@ -59,7 +59,7 @@ export const FormInput = React.forwardRef<HTMLInputElement, FormInputProps>(
             id={inputId}
             disabled={disabled}
             aria-invalid={Boolean(error)}
-className="h-full w-full bg-transparent font-sans text-sm outline-none disabled:cursor-not-allowed"
+            className="h-full w-full bg-transparent text-sm font-light outline-none placeholder:font-light disabled:cursor-not-allowed"
             {...props}
           />
 

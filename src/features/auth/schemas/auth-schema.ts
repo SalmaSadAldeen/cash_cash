@@ -1,13 +1,12 @@
 import { z } from "zod";
 
-
 const emailSchema = z
   .string()
   .trim()
+  .toLowerCase()
   .min(1, "البريد الإلكتروني مطلوب.")
   .max(254, "البريد الإلكتروني يجب ألا يتجاوز 254 حرفاً.")
-  .email("يرجى إدخال بريد إلكتروني صحيح.")
-  .transform((val) => val.toLowerCase());
+  .email("يرجى إدخال بريد إلكتروني صحيح.");
 
 const passwordSchema = z
   .string()
@@ -16,29 +15,25 @@ const passwordSchema = z
   .regex(/[A-Za-z]/, "يجب أن تحتوي كلمة المرور على حرف واحد على الأقل.")
   .regex(/\d/, "يجب أن تحتوي كلمة المرور على رقم واحد على الأقل.");
 
-
 const nameSchema = z
   .string()
   .trim()
   .min(2, "الاسم يجب أن يكون حرفين على الأقل.")
   .max(100, "الاسم يجب ألا يتجاوز 100 حرف.");
 
-
 const phoneSchema = z
   .string()
   .trim()
   .min(1, "رقم الهاتف مطلوب.")
   .regex(
-    /^\+[1-9]\d{1,14}$/,
-    "يرجى إدخال رقم هاتف صحيح بصيغة دولية مثل +963912345678."
+    /^\+9639\d{8}$/,
+    "يرجى إدخال رقم هاتف سوري صحيح من 9 أرقام مثل 9XX XXX XXX."
   );
-
 
 export const loginSchema = z.object({
   email: emailSchema,
   password: z.string().min(1, "كلمة المرور مطلوبة."),
 });
-
 
 export const registerSchema = z
   .object({
@@ -57,14 +52,12 @@ export const forgotPasswordSchema = z.object({
   email: emailSchema,
 });
 
-
 export const verifyCodeSchema = z.object({
   code: z
     .string()
     .trim()
-    .min(4, "يرجى إدخال رمز التحقق كاملاً.")
-    .max(8, "رمز التحقق غير صحيح.")
-    .regex(/^\d+$/, "يجب أن يحتوي الرمز على أرقام فقط."),
+    .length(6, "يرجى إدخال رمز التحقق المكوّن من 6 أرقام.")
+    .regex(/^\d{6}$/, "يجب أن يحتوي الرمز على 6 أرقام فقط."),
 });
 
 export type LoginFormValues = z.infer<typeof loginSchema>;

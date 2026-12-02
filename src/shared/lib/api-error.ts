@@ -34,7 +34,10 @@ export type ApiErrorCode =
 
 export interface ApiErrorDetail {
   field?: string;
+  property?: string;
   issue?: string;
+  message?: string;
+  constraints?: Record<string, string>;
   productId?: number;
   available?: number;
   requested?: number;
@@ -47,8 +50,12 @@ export interface ApiErrorPayload {
     message?: string;
     details?: ApiErrorDetail[];
     requestId?: string;
-  };
-  message?: string;
+  } | string;
+  code?: string;
+  statusCode?: number;
+  message?: string | string[];
+  details?: ApiErrorDetail[];
+  requestId?: string;
 }
 
 const KNOWN_ERROR_CODES = new Set<ApiErrorCode>([
@@ -149,8 +156,12 @@ export class ApiError extends Error {
   public getFieldErrors(): Record<string, string> {
     const map: Record<string, string> = {};
     for (const item of this.details) {
-      if (item.field) {
-        map[item.field] = item.issue || this.userMessage;
+      const field = item.field || item.property;
+      if (field) {
+        const constraintIssue = item.constraints
+          ? Object.values(item.constraints)[0]
+          : undefined;
+        map[field] = item.issue || item.message || constraintIssue || this.userMessage;
       }
     }
     return map;
@@ -272,9 +283,18 @@ export function normalizeApiError(error: unknown): ApiError {
         : {}
     ) as ApiErrorPayload;
 
-    const apiErr = payload.error;
-    const details = Array.isArray(apiErr?.details) ? apiErr.details : [];
-    const mergedDetails: ApiErrorDetail[] = details.length > 0 ? details : [];
+    const apiErr = typeof payload.error === "object" && payload.error !== null
+      ? payload.error
+      : undefined;
+
+    const rawDetails = Array.isArray(apiErr?.details)
+      ? apiErr.details
+      : Array.isArray(payload.details)
+        ? payload.details
+        : [];
+    const mergedDetails: ApiErrorDetail[] = rawDetails.length > 0
+      ? rawDetails
+      : [];
 
     // دعم تضمين productId / available مباشرة في مستوى error عند خطأ OUT_OF_STOCK
     if (apiErr && ("productId" in apiErr || "available" in apiErr)) {
@@ -288,13 +308,18 @@ export function normalizeApiError(error: unknown): ApiError {
       }
     }
 
-    const code = normalizeErrorCode(apiErr?.code, status);
-    const requestId = apiErr?.requestId ?? headerRequestId;
+    const rawCode = apiErr?.code ?? payload.code ??
+      (typeof payload.error === "string" ? payload.error : undefined);
+    const code = normalizeErrorCode(rawCode, status);
+    const requestId = apiErr?.requestId ?? payload.requestId ?? headerRequestId;
+    const payloadMessage = Array.isArray(payload.message)
+      ? payload.message.join("، ")
+      : payload.message;
 
     return new ApiError({
       status,
       code,
-      message: apiErr?.message ?? payload.message ?? err.message,
+      message: apiErr?.message ?? payloadMessage ?? err.message,
       details: mergedDetails,
       requestId,
       retryAfterSeconds,

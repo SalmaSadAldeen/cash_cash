@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import {
@@ -19,6 +19,7 @@ export function ForgotPasswordForm() {
 
   const {
     register,
+    control,
     handleSubmit,
     watch,
     formState: { errors },
@@ -30,7 +31,8 @@ export function ForgotPasswordForm() {
     },
   });
 
-  const emailValue = watch("email");
+  const watchedEmail = useWatch({ control, name: "email" });
+  const emailValue = watchedEmail ?? watch("email");
   const hasEmail = Boolean(emailValue.trim());
 
   const onSubmit = async (values: ForgotPasswordFormValues) => {
@@ -47,7 +49,8 @@ export function ForgotPasswordForm() {
     <AuthShell
       title="نسيت كلمة المرور؟"
       subtitle="أدخل بريدك الإلكتروني ليصلك رمز إعادة تعيين كلمة المرور."
-      icon={<img src="/icons/Icons.svg" alt="" className="h-5 w-5 object-contain" />}    >
+      icon={<img src="/icons/Icons.svg" alt="" className="h-5 w-5 object-contain" />}
+    >
       <form
         onSubmit={handleSubmit(onSubmit)}
         noValidate
