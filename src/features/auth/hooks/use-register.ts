@@ -8,7 +8,7 @@ import { normalizeApiError, type ApiError } from "@/shared/lib/api-error";
 import { useAuthStore } from "../store/use-auth-store";
 
 interface UseRegisterOptions {
-  onSuccess?: (data: AuthSessionResponse) => void;
+  onSuccess?: (data: AuthSessionResponse) => void | Promise<void>;
   onError?: (error: ApiError) => void;
 }
 
@@ -34,7 +34,7 @@ export function useRegister(options?: UseRegisterOptions) {
       });
 
       const onSuccess = callOptions?.onSuccess ?? options?.onSuccess;
-      onSuccess?.(session);
+      await onSuccess?.(session);
 
       router.push("/");
       return session;

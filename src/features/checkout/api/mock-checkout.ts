@@ -1,10 +1,10 @@
 import type {
-  CartResponse,
+  CheckoutCartView,
   CheckoutRequest,
   CheckoutResponse,
 } from "../types/checkout.types";
 
-export const mockCart: CartResponse = {
+export const mockCart: CheckoutCartView = {
   id: 0,
   totalItems: 2,
   totalAmount: "400.00",

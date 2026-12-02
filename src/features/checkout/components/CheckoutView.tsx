@@ -16,7 +16,10 @@ import {
   checkoutSchema,
   type CheckoutSchemaValues,
 } from "../schemas/checkout.schema";
-import type { CheckoutRequest } from "../types/checkout.types";
+import type {
+  CheckoutCartView,
+  CheckoutRequest,
+} from "../types/checkout.types";
 
 const initialValues: CheckoutSchemaValues = {
   deliveryAt: "",
@@ -50,7 +53,7 @@ export function CheckoutView() {
   });
 
   const error = mutation.error ? normalizeApiError(mutation.error) : null;
-  const cart = mockMode ? mockCart : cartQuery.data ?? mockCart;
+  const cart: CheckoutCartView = mockMode ? mockCart : cartQuery.data ?? mockCart;
   const cartError =
     !mockMode && cartQuery.isError
       ? normalizeApiError(cartQuery.error).userMessage

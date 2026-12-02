@@ -4,6 +4,7 @@ import { Star } from "lucide-react";
 
 import { useProductReviews } from "@/features/product/hooks/useProductReviews";
 import type { ProductReview } from "@/features/product/types/product.types";
+import { AppButton } from "@/shared/components/ui/app-button";
 
 type ProductReviewsProps = {
   reviews?: ProductReview[];
@@ -67,13 +68,13 @@ export function ProductReviews({ reviews: initialReviews = [] }: ProductReviewsP
           placeholder="اضافة تعليق..."
           className="h-12 min-w-0 flex-1 rounded-full border border-gray-light-2 bg-background px-5 text-[14px] text-gray-dark-2 outline-none transition-colors duration-200 placeholder:text-gray focus:border-berry"
         />
-        <button
+        <AppButton
           type="button"
           onClick={addComment}
-          className="h-12 shrink-0 cursor-pointer rounded-full bg-amber px-6 text-[14px] font-bold text-gray-dark-2 transition-colors duration-150 hover:bg-amber-dark-1"
+          className="!h-12 !w-auto !min-w-0 !shrink-0 !rounded-full !bg-amber !px-6 !text-[14px] !font-bold !text-gray-dark-2 hover:!bg-amber-dark-1 active:!bg-amber-dark-2"
         >
           ارسال
-        </button>
+        </AppButton>
       </div>
 
       <div

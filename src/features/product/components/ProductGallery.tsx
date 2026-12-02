@@ -3,6 +3,7 @@
 import Image from "next/image";
 
 import { useProductGallery } from "@/features/product/hooks/useProductGallery";
+import { AppButton } from "@/shared/components/ui/app-button";
 
 type ProductGalleryProps = {
   images: string[];
@@ -42,11 +43,12 @@ export function ProductGallery({
           const productType = layout === "single" ? "القطعة" : "البكج";
 
           return (
-            <button
+            <AppButton
               key={`${image}-${index}`}
               type="button"
+              variant="outline"
               onClick={() => selectImage(imageIndex)}
-              className="group aspect-[4/3] overflow-hidden rounded-xl bg-background"
+              className="group !h-auto !min-h-0 !w-full !min-w-0 !aspect-[4/3] !rounded-xl !border-0 !bg-background !p-0 hover:!bg-background active:!bg-background [&>span]:block [&>span]:h-full [&>span]:w-full"
               aria-label={`عرض صورة ${productType} ${imageIndex}`}
             >
               <Image
@@ -57,7 +59,7 @@ export function ProductGallery({
                 className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-105"
                 unoptimized
               />
-            </button>
+            </AppButton>
           );
         })}
       </div>

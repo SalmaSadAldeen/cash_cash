@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { Check, LoaderCircle, ShoppingBag, Star } from "lucide-react";
 import { useFormContext, useWatch } from "react-hook-form";
-import type { CartResponse } from "../types/checkout.types";
+import type { CheckoutCartView } from "../types/checkout.types";
 import type { CheckoutSchemaValues } from "../schemas/checkout.schema";
 
 function money(value: number | string, currency: string) {
@@ -19,7 +19,7 @@ export function BookingSummaryCard({
   errorMessage,
   orderTotal,
 }: {
-  cart: CartResponse;
+  cart: CheckoutCartView;
   isSubmitting: boolean;
   isDisabled?: boolean;
   errorMessage?: string;

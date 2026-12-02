@@ -9,7 +9,7 @@ import { useAuthStore } from "../store/use-auth-store";
 
 interface UseLoginOptions {
   redirectTo?: string;
-  onSuccess?: (data: AuthSessionResponse) => void;
+  onSuccess?: (data: AuthSessionResponse) => void | Promise<void>;
   onError?: (error: ApiError) => void;
 }
 
@@ -35,7 +35,7 @@ export function useLogin(options?: UseLoginOptions) {
       });
 
       const onSuccess = callOptions?.onSuccess ?? options?.onSuccess;
-      onSuccess?.(session);
+      await onSuccess?.(session);
 
       router.push(options?.redirectTo ?? "/");
       return session;

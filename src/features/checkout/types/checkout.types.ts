@@ -1,3 +1,5 @@
+import type { CartItem, CartResponse } from "@/features/cart/types/cart";
+
 export type CheckoutPaymentMethod = "CARD" | "CASH_ON_DELIVERY";
 export type DeliveryService = "EVENT_DELIVERY" | "SELF_PICKUP";
 
@@ -9,33 +11,18 @@ export interface CheckoutPreviewPricing {
   refundableDeposit: string;
 }
 
-export interface CartItem {
-  id: number;
-  productId: number;
-  name: string;
-  imageUrl: string | null;
-  unitPrice: string;
-  quantity: number;
-  subtotal: string;
-  stock: number;
-  isAvailable: boolean;
+export interface CheckoutCartItemView extends CartItem {
   kind?: "package" | "single";
   rating?: number;
   colors?: string[];
   refundableDeposit?: string;
 }
 
-export interface CartResponse {
-  id: number | null;
-  items: CartItem[];
-  totalItems: number;
-  totalAmount: string;
-  currency: string;
-  updatedAt?: string | null;
-  /** Local preview-only data; never sent to the checkout endpoint. */
+export type CheckoutCartView = Omit<CartResponse, "items"> & {
+  items: CheckoutCartItemView[];
   previewOnly?: boolean;
   previewPricing?: CheckoutPreviewPricing;
-}
+};
 
 export interface CheckoutFormValues {
   deliveryAt: string;

@@ -423,7 +423,11 @@ Read-only catalog. Only `is_active = 1` products are visible.
       "category": "عيد ميلاد",
       "price": "125.00",
       "stock": 18,
-      "imageUrl": "https://cdn.example.com/products/42.jpg",
+      "images": [
+        "https://cdn.example.com/products/42-1.jpg",
+        "https://cdn.example.com/products/42-2.jpg"
+      ],
+      "imageUrl": "https://cdn.example.com/products/42-1.jpg",
       "isActive": true,
       "createdAt": "2026-11-01T09:00:00Z",
       "updatedAt": "2026-11-20T12:30:00Z"
@@ -432,6 +436,8 @@ Read-only catalog. Only `is_active = 1` products are visible.
   "meta": { "page": 1, "limit": 20, "total": 1, "totalPages": 1 }
 }
 ```
+
+`images` is an ordered array of full image URLs; the first image is the primary image. `imageUrl` is a read-only compatibility alias equal to `images[0]`, or `null` when the array is empty.
 
 **Errors:** `422 VALIDATION_ERROR` (invalid price range, page, sort).
 
@@ -482,7 +488,7 @@ Cart totals are **always** recomputed server-side from `cart_items.quantity × p
 }
 ```
 
-`isAvailable` is `false` when the product was deactivated or stock dropped below the stored quantity. Such items block checkout until adjusted.
+`items[].imageUrl` is the product's primary image (`images[0]`) or `null` when the product has no images. `isAvailable` is `false` when the product was deactivated or stock dropped below the stored quantity. Such items block checkout until adjusted.
 
 ---
 
@@ -600,7 +606,7 @@ Idempotent: deleting an already-deleted item returns `404` (documented behavior;
 }
 ```
 
-`items[].unitPrice` and `subtotal` are immutable snapshots taken at checkout. `name`/`imageUrl` are joined for display and may reflect later catalog edits.
+`items[].unitPrice` and `subtotal` are immutable snapshots taken at checkout. `name`/`imageUrl` are joined for display and may reflect later catalog edits. `items[].imageUrl` is the product's primary image (`images[0]`) or `null`.
 
 ---
 
@@ -1099,7 +1105,10 @@ Returns **all** products including inactive ones.
   "category": "Wedding & Engagement",
   "price": "340.00",
   "stock": 10,
-  "imageUrl": "https://cdn.example.com/products/88.jpg",
+  "images": [
+    "https://cdn.example.com/products/88-1.jpg",
+    "https://cdn.example.com/products/88-2.jpg"
+  ],
   "isActive": true
 }
 ```
@@ -1111,7 +1120,7 @@ Returns **all** products including inactive ones.
 | `category` | string | yes | 2–100 chars; free-form but normalized (trimmed, stored as given). |
 | `price` | decimal string | yes | `>= 0`, max 2 decimals, `DECIMAL(12,2)`. |
 | `stock` | integer | yes | `>= 0`. |
-| `imageUrl` | string \| null | no | Valid `http`/`https` URL, max 2,048. |
+| `images` | string[] | no | Ordered list of valid `http`/`https` URLs, max 2,048 chars each, max 10 images. Defaults to `[]`. First image is primary. `imageUrl` in responses is a read-only alias of `images[0]`. |
 | `isActive` | boolean | no | Default `true`. |
 
 **Response `201`** — product object.
@@ -1140,6 +1149,7 @@ Returns **all** products including inactive ones.
 
 - Setting `isActive = false` hides the product from the public catalog and blocks adding it to carts. Existing cart items become `isAvailable: false`; checkout rejects them.
 - Reducing `stock` below quantities already in carts is allowed; affected carts fail the checkout stock recheck.
+- Sending `images` replaces the entire ordered image list. Sending `[]` clears all images. Omitting `images` leaves the existing list unchanged. `imageUrl` is read-only and is not accepted in update requests.
 
 **Errors:** `401`, `403`, `404`, `422`.
 

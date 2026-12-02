@@ -13,9 +13,11 @@ import { FormInput } from "../input/FormInput";
 import { PasswordInput } from "../input/PasswordInput";
 import { PhoneInput } from "../input/PhoneInput";
 import { AppButton } from "@/shared/components/ui/app-button";
+import { useCartMerge } from "@/features/cart/hooks/use-cart-merge";
 
 export function RegisterForm() {
   const { mutate: submitRegister, isPending } = useRegister();
+  const { mergeGuestCart } = useCartMerge();
 
   const {
     register,
@@ -54,6 +56,9 @@ export function RegisterForm() {
   const onSubmit = async (values: RegisterFormValues) => {
     try {
       await submitRegister(values, {
+        onSuccess: async () => {
+          await mergeGuestCart();
+        },
         onError: (err) => {
           const fieldErrors = err.getFieldErrors();
           if (fieldErrors.name) setError("name", { message: fieldErrors.name });

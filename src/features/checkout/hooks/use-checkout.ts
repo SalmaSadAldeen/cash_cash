@@ -58,9 +58,14 @@ export function useCheckout() {
     },
   });
 
+  const isPreviewCart =
+    cartQuery.data !== undefined &&
+    "previewOnly" in cartQuery.data &&
+    cartQuery.data.previewOnly;
+
   const mutation = useMutation({
     mutationFn: async ({ payload, previewTotal }: { payload: CheckoutRequest; previewTotal: number }) => {
-      if (cartQuery.data?.previewOnly || mockMode) {
+      if (isPreviewCart || mockMode) {
         return createMockCheckoutResponse(payload, previewTotal);
       }
       // Reuse the key when the exact request is retried after a transient failure.

@@ -2,8 +2,10 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 import { logoutApi } from "../../auth/api/auth-api";
 import { normalizeApiError, type ApiError } from "@/shared/lib/api-error";
+import { useCartStore } from "@/features/cart/store/use-cart-store";
 import { useAuthStore } from "../store/use-auth-store";
 
 interface UseLogoutOptions {
@@ -15,6 +17,7 @@ interface UseLogoutOptions {
 
 export function useLogout(options?: UseLogoutOptions) {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [isPending, setIsPending] = React.useState(false);
   const [error, setError] = React.useState<ApiError | null>(null);
 
@@ -39,6 +42,8 @@ export function useLogout(options?: UseLogoutOptions) {
       const onError = callOptions?.onError ?? options?.onError;
       onError?.(normalized);
     } finally {
+      useCartStore.getState().clearCart();
+      queryClient.removeQueries({ queryKey: ["cart"] });
       useAuthStore.getState().clearSession();
       setIsPending(false);
       router.replace(options?.redirectTo ?? "/login");
