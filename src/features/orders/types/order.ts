@@ -62,3 +62,9 @@ export interface Order {
   items: OrderItem[];
   services?: string[];
 }
+export interface OrdersListResponse {
+  data: Order[];
+  total?: number;
+  page?: number;
+  limit?: number;
+}

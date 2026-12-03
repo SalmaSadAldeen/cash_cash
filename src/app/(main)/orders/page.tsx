@@ -1,10 +1,12 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { OrdersList } from "@/features/orders/components/OrdersList";
 import { OrdersTabs } from "@/features/orders/components/OrdersTabs";
 import { useOrders } from "@/features/orders/hooks/use-orders";
 
 export default function OrdersPage() {
+  const router = useRouter();
   const {
     filteredOrders,
     activeTab,
@@ -15,6 +17,10 @@ export default function OrdersPage() {
     error,
     refetch,
   } = useOrders("current");
+
+  const handleSelectOrder = (orderId: number) => {
+    router.push(`/orders/${orderId}`);
+  };
 
   return (
     <main className="relative overflow-hidden bg-[#F6EBE5]">
@@ -43,6 +49,7 @@ export default function OrdersPage() {
             isLoading={isLoading}
             isCancellingId={isCancellingId}
             error={error}
+            onSelectOrder={handleSelectOrder}
             onRetry={() => {
               void refetch();
             }}

@@ -1,7 +1,7 @@
 import type { Order, OrderStatus, OrderTabKey } from "../types/order";
 
-export function mapOrderStatusToTab(status: OrderStatus): OrderTabKey {
-  if (status === "delivered") {
+export function mapOrderStatusToTab(status: OrderStatus | string): OrderTabKey {
+  if (status === "completed") {
     return "completed";
   }
   if (status === "cancelled") {
@@ -9,16 +9,17 @@ export function mapOrderStatusToTab(status: OrderStatus): OrderTabKey {
   }
   return "current";
 }
-
-export function getOrderStatusLabel(status: OrderStatus): string {
+export function getOrderStatusLabel(status: OrderStatus | string): string {
   switch (status) {
     case "delivered":
       return "تم التسليم";
+    case "completed":
+      return "مكتمل";
     case "cancelled":
       return "ملغى";
     case "confirmed":
       return "مؤكد";
-    case "out_for_delivery":
+    case "shipped":
       return "قيد التوصيل";
     case "preparing":
     case "pending":
@@ -43,8 +44,5 @@ export function formatOrderMoney(
 }
 
 export function getOrderItemsCount(order: Order): number {
-  if (typeof order.itemsCount === "number") {
-    return order.itemsCount;
-  }
   return order.items.reduce((sum, item) => sum + item.quantity, 0);
 }
