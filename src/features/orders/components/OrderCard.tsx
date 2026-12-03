@@ -14,8 +14,7 @@ import {
   getOrderItemsCount,
 } from "../hooks/order-helpers";
 import type { Order } from "../types/order";
-import { OrderStatusBadge } from "./OrderStatusBadge";
-
+import { OrderStatusBadge } from "@/shared/components/ui/order-status-badge";
 export interface OrderCardProps {
   order: Order;
   isCancelling?: boolean;

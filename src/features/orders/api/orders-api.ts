@@ -37,3 +37,29 @@ export async function fetchOrderById(orderId: number | string): Promise<Order> {
   );
   return unwrapOrderPayload(response.data);
 }
+
+export async function cancelOrderById(
+  orderId: number | string
+): Promise<Partial<Order>> {
+  const response = await apiClient.patch<
+    { data?: Partial<Order> } | Partial<Order>
+  >(`/orders/${orderId}/cancel`);
+
+  const payload = response.data;
+
+  if (
+    payload &&
+    typeof payload === "object" &&
+    "data" in payload &&
+    payload.data &&
+    typeof payload.data === "object"
+  ) {
+    return payload.data as Partial<Order>;
+  }
+
+  return (payload as Partial<Order>) ?? {
+    id: Number(orderId),
+    status: "cancelled",
+    canCancel: false,
+  };
+}

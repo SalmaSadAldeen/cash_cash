@@ -8,6 +8,7 @@ import type { Order, OrderTabCounts, OrderTabKey } from "../types/order";
 import { mapOrderStatusToTab } from "./order-helpers";
 
 export const ORDERS_QUERY_KEY = ["orders"] as const;
+const MOCK_ORDERS_STORAGE_KEY = "cash_cash_mock_orders_v1";
 
 // اجعليه false فور تشغيل الباك إند الحقيقي
 const USE_MOCK_ORDERS = true;
@@ -117,7 +118,58 @@ const INITIAL_MOCK_ORDERS: Order[] = [
       },
     ],
   },
+  {
+    id: 105,
+    orderNumber: "#ORD-105",
+    status: "completed",
+    totalAmount: 1850000,
+    currency: "ل.س.ج",
+    createdAt: "2026-11-10T11:00:00.000Z",
+    fulfillmentKind: "delivery",
+    fulfillmentLabel: "توصيل للعنوان",
+    canCancel: false,
+    delivery: {
+      address: "دمشق - أبو رمانة - شارع الجلاء",
+      deliveryAt: "2026-11-12T17:00:00.000Z",
+    },
+    items: [
+      {
+        id: 6,
+        name: "باقة ضيافة وحفلات متكاملة",
+        quantity: 1,
+        unitPrice: 1850000,
+        subtotal: 1850000,
+      },
+    ],
+  },
 ];
+
+function readMockOrdersFromStorage(): Order[] {
+  if (typeof window === "undefined") {
+    return INITIAL_MOCK_ORDERS;
+  }
+
+  try {
+    const raw = window.localStorage.getItem(MOCK_ORDERS_STORAGE_KEY);
+    if (!raw) return INITIAL_MOCK_ORDERS;
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) && parsed.length > 0
+      ? (parsed as Order[])
+      : INITIAL_MOCK_ORDERS;
+  } catch {
+    return INITIAL_MOCK_ORDERS;
+  }
+}
+
+export function writeMockOrdersToStorage(orders: Order[]): void {
+  if (typeof window === "undefined") return;
+
+  try {
+    window.localStorage.setItem(MOCK_ORDERS_STORAGE_KEY, JSON.stringify(orders));
+  } catch {
+    // تجاهل أخطاء التخزين المحلي
+  }
+}
 
 export interface UseOrdersResult {
   orders: Order[];
@@ -141,7 +193,7 @@ export function useOrders(initialTab: OrderTabKey = "current"): UseOrdersResult 
     queryKey: ORDERS_QUERY_KEY,
     queryFn: async () => {
       if (USE_MOCK_ORDERS) {
-        return { data: INITIAL_MOCK_ORDERS };
+        return { data: readMockOrdersFromStorage() };
       }
       return fetchOrders({
         limit: 50,
@@ -160,13 +212,16 @@ export function useOrders(initialTab: OrderTabKey = "current"): UseOrdersResult 
       return cancelOrderById(orderId);
     },
     onSuccess: (updatedOrder, orderId) => {
-      queryClient.setQueryData(ORDERS_QUERY_KEY, (old: typeof ordersQuery.data) => {
-        if (!old || !Array.isArray(old.data)) {
-          return old;
-        }
-        return {
-          ...old,
-          data: old.data.map((item) =>
+      queryClient.setQueryData(
+        ORDERS_QUERY_KEY,
+        (old: typeof ordersQuery.data) => {
+          const baseList = Array.isArray(old?.data)
+            ? old.data
+            : USE_MOCK_ORDERS
+              ? readMockOrdersFromStorage()
+              : [];
+
+          const nextList = baseList.map((item) =>
             item.id === orderId
               ? {
                   ...item,
@@ -175,9 +230,18 @@ export function useOrders(initialTab: OrderTabKey = "current"): UseOrdersResult 
                   canCancel: false,
                 }
               : item
-          ),
-        };
-      });
+          );
+
+          if (USE_MOCK_ORDERS) {
+            writeMockOrdersToStorage(nextList);
+          }
+
+          return {
+            ...old,
+            data: nextList,
+          };
+        }
+      );
 
       if (!USE_MOCK_ORDERS) {
         void queryClient.invalidateQueries({ queryKey: ORDERS_QUERY_KEY });
@@ -201,7 +265,9 @@ export function useOrders(initialTab: OrderTabKey = "current"): UseOrdersResult 
   }, [orders]);
 
   const filteredOrders = useMemo<Order[]>(() => {
-    return orders.filter((order) => mapOrderStatusToTab(order.status) === activeTab);
+    return orders.filter(
+      (order) => mapOrderStatusToTab(order.status) === activeTab
+    );
   }, [orders, activeTab]);
 
   const cancelOrder = async (orderId: number): Promise<boolean> => {
@@ -227,7 +293,9 @@ export function useOrders(initialTab: OrderTabKey = "current"): UseOrdersResult 
     counts,
     isLoading: ordersQuery.isLoading,
     isRefetching: ordersQuery.isRefetching,
-    isCancellingId: cancelMutation.isPending ? (cancelMutation.variables ?? null) : null,
+    isCancellingId: cancelMutation.isPending
+      ? (cancelMutation.variables ?? null)
+      : null,
     error: combinedError,
     refetch: ordersQuery.refetch,
     cancelOrder,
