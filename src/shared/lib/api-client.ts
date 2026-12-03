@@ -9,9 +9,17 @@ import axios, {
 import { normalizeApiError } from "./api-error";
 import { useAuthStore } from "../../features/auth/store/use-auth-store";
 
-const BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL?.trim() ||
-  "http://localhost:3001/api/v1";
+const configuredBaseUrl =
+  process.env.NEXT_PUBLIC_API_URL?.trim() || "http://localhost:3001";
+
+function resolveApiBaseUrl(url: string): string {
+  const normalized = url.replace(/\/+$/, "");
+  if (/\/api\/v1$/.test(normalized)) return normalized;
+  if (/\/api$/.test(normalized)) return `${normalized}/v1`;
+  return `${normalized}/api/v1`;
+}
+
+const BASE_URL = resolveApiBaseUrl(configuredBaseUrl);
 
 export const apiClient = axios.create({
   baseURL: BASE_URL,
@@ -35,12 +43,7 @@ interface RefreshEnvelope {
   };
 }
 
-let refreshPromise: Promise<{
-  accessToken: string;
-  tokenType: "Bearer";
-  expiresIn: number;
-  refreshToken: string;
-}> | null = null;
+let refreshPromise: Promise<RefreshEnvelope["data"]> | null = null;
 
 function generateClientRequestId(): string {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
@@ -69,14 +72,27 @@ apiClient.interceptors.request.use(
 
 async function refreshSession(): Promise<RefreshEnvelope["data"]> {
   if (!refreshPromise) {
-    const refreshToken = useAuthStore.getState().refreshToken;
-    if (!refreshToken) {
-      throw normalizeApiError(new Error("Refresh token is missing"));
-    }
+    refreshPromise = (async () => {
+      // مزامنة الستور مع localStorage أولاً تحسباً لتجديد التوكن من تبويب آخر
+      if (typeof window !== "undefined") {
+        await useAuthStore.persist?.rehydrate();
+      }
 
-    refreshPromise = axios
-      .post<RefreshEnvelope>(`${BASE_URL}/auth/refresh`, { refreshToken })
-      .then((response) => response.data.data);
+      const refreshToken = useAuthStore.getState().refreshToken;
+      if (!refreshToken) {
+        throw normalizeApiError(new Error("Refresh token is missing"));
+      }
+
+      const response = await axios.post<RefreshEnvelope>(
+        `${BASE_URL}/auth/refresh`,
+        { refreshToken }
+      );
+      const tokens = response.data.data;
+
+      // حفظ التوكنات الجديدة فوراً قبل حل الوعد لأي طلبات منتظرة
+      useAuthStore.getState().setTokens(tokens);
+      return tokens;
+    })();
   }
 
   try {
@@ -109,13 +125,7 @@ apiClient.interceptors.response.use(
       config._retry = true;
 
       try {
-        const refreshToken = useAuthStore.getState().refreshToken;
-        if (!refreshToken) {
-          throw normalizeApiError(new Error("Refresh token is missing"));
-        }
-
         const tokens = await refreshSession();
-        useAuthStore.getState().setTokens(tokens);
 
         config.headers = config.headers ?? {};
         config.headers.Authorization = `Bearer ${tokens.accessToken}`;
@@ -123,7 +133,10 @@ apiClient.interceptors.response.use(
       } catch {
         useAuthStore.getState().clearSession();
         if (typeof window !== "undefined") {
-          window.location.replace("/login");
+          const returnUrl = `${window.location.pathname}${window.location.search}`;
+          window.location.replace(
+            `/login?next=${encodeURIComponent(returnUrl || "/")}`
+          );
         }
       }
     }

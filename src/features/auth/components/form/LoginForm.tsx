@@ -64,35 +64,37 @@ export function LoginForm() {
       <form
         onSubmit={handleSubmit(onSubmit)}
         noValidate
-        className="space-y-4 font-sans"
+        className="flex w-full max-w-[400px] flex-col gap-[32px] font-sans"
       >
-        <FormInput
-          label="البريد الإلكتروني"
-          type="email"
-          placeholder="البريد الإلكتروني"
-          tinted={Boolean(emailVal && !errors.email)}
-          error={errors.email?.message}
-          {...register("email")}
-        />
-
-        <div className="space-y-2">
-          <PasswordInput
-            label="كلمة المرور"
-            placeholder="كلمة المرور"
-            error={errors.password?.message}
-            {...register("password")}
+        <div className="flex flex-col gap-4">
+          <FormInput
+            label="البريد الإلكتروني"
+            type="email"
+            placeholder="البريد الإلكتروني"
+            tinted={Boolean(emailVal && !errors.email)}
+            error={errors.email?.message}
+            {...register("email")}
           />
-          <div className="flex justify-end px-1">
-            <Link
-              href="/forgot-password"
-              className="text-xs font-normal text-berry hover:underline"
-            >
-              نسيان كلمة المرور؟
-            </Link>
+
+          <div className="space-y-2">
+            <PasswordInput
+              label="كلمة المرور"
+              placeholder="كلمة المرور"
+              error={errors.password?.message}
+              {...register("password")}
+            />
+            <div className="flex justify-end px-1">
+              <Link
+                href="/forgot-password"
+                className="text-xs font-normal text-berry hover:underline"
+              >
+                نسيان كلمة المرور؟
+              </Link>
+            </div>
           </div>
         </div>
 
-        <div className="pt-4">
+        <div className="flex flex-col gap-2">
           <AppButton
             type="submit"
             disabled={isPending}
@@ -102,17 +104,17 @@ export function LoginForm() {
           >
             تسجيل الدخول
           </AppButton>
-        </div>
 
-        <p className="pt-2 text-center text-xs text-gray">
-          ليس لديك حساب؟{" "}
-          <Link
-            href="/register"
-            className="font-bold text-berry hover:underline"
-          >
-            أنشئ حساباً
-          </Link>
-        </p>
+          <p className="pt-1 text-center text-xs text-gray">
+            ليس لديك حساب؟{" "}
+            <Link
+              href="/register"
+              className="font-bold text-berry hover:underline"
+            >
+              أنشئ حساباً
+            </Link>
+          </p>
+        </div>
       </form>
     </AuthShell>
   );

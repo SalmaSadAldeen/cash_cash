@@ -31,10 +31,11 @@ export function useAuthGuard(redirectTo = "/login") {
 
     const queryString = searchParams.toString();
     const currentPath = queryString ? `${pathname}?${queryString}` : pathname;
-    const separator = redirectTo.includes("?") ? "&" : "?";
-    const destination = `${redirectTo}${separator}next=${encodeURIComponent(
-      currentPath || "/checkout"
-    )}`;
+    const destination = redirectTo.includes("next=")
+      ? redirectTo
+      : `${redirectTo}${redirectTo.includes("?") ? "&" : "?"}next=${encodeURIComponent(
+          currentPath || "/checkout"
+        )}`;
 
     router.replace(destination);
   }, [hasHydrated, isAuthenticated, pathname, redirectTo, router, searchParams]);

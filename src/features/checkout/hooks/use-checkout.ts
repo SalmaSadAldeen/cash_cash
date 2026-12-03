@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { normalizeApiError } from "@/shared/lib/api-error";
-import { checkoutApi, getCartApi } from "../api/checkout.api";
+import { checkoutApi, getCartApi } from "../api/checkout-api";
 import { createMockCheckoutResponse, mockCart } from "../api/mock-checkout";
 import type { CheckoutRequest } from "../types/checkout.types";
 

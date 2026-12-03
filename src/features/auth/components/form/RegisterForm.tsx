@@ -82,58 +82,60 @@ export function RegisterForm() {
       <form
         onSubmit={handleSubmit(onSubmit)}
         noValidate
-        className="space-y-3.5 font-sans"
+        className="flex w-full max-w-[400px] flex-col gap-[32px] font-sans"
       >
-        <FormInput
-          label="الاسم"
-          type="text"
-          placeholder="الاسم"
-          tinted={Boolean(nameVal && !errors.name)}
-          error={errors.name?.message}
-          {...register("name")}
-        />
+        <div className="space-y-3.5">
+          <FormInput
+            label="الاسم"
+            type="text"
+            placeholder="الاسم"
+            tinted={Boolean(nameVal && !errors.name)}
+            error={errors.name?.message}
+            {...register("name")}
+          />
 
-        <FormInput
-          label="البريد الإلكتروني"
-          type="email"
-          placeholder="البريد الإلكتروني"
-          tinted={Boolean(emailVal && !errors.email)}
-          error={errors.email?.message}
-          {...register("email")}
-        />
+          <FormInput
+            label="البريد الإلكتروني"
+            type="email"
+            placeholder="البريد الإلكتروني"
+            tinted={Boolean(emailVal && !errors.email)}
+            error={errors.email?.message}
+            {...register("email")}
+          />
 
-        <Controller
-          name="phone"
-          control={control}
-          render={({ field }) => (
-            <PhoneInput
-              ref={field.ref}
-              label="رقم الهاتف"
-              value={field.value}
-              onChange={field.onChange}
-              onBlur={field.onBlur}
-              tinted={Boolean(field.value && !errors.phone)}
-              error={errors.phone?.message}
-              disabled={isPending}
-            />
-          )}
-        />
+          <Controller
+            name="phone"
+            control={control}
+            render={({ field }) => (
+              <PhoneInput
+                ref={field.ref}
+                label="رقم الهاتف"
+                value={field.value}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+                tinted={Boolean(field.value && !errors.phone)}
+                error={errors.phone?.message}
+                disabled={isPending}
+              />
+            )}
+          />
 
-        <PasswordInput
-          label="كلمة المرور"
-          placeholder="كلمة المرور"
-          error={errors.password?.message}
-          {...register("password")}
-        />
+          <PasswordInput
+            label="كلمة المرور"
+            placeholder="كلمة المرور"
+            error={errors.password?.message}
+            {...register("password")}
+          />
 
-        <PasswordInput
-          label="تأكيد كلمة المرور"
-          placeholder="تأكيد كلمة المرور"
-          error={errors.confirmPassword?.message}
-          {...register("confirmPassword")}
-        />
+          <PasswordInput
+            label="تأكيد كلمة المرور"
+            placeholder="تأكيد كلمة المرور"
+            error={errors.confirmPassword?.message}
+            {...register("confirmPassword")}
+          />
+        </div>
 
-        <div className="pt-2">
+        <div className="flex flex-col gap-2">
           <AppButton
             type="submit"
             disabled={isPending}
@@ -143,14 +145,14 @@ export function RegisterForm() {
           >
             إنشاء الحساب
           </AppButton>
-        </div>
 
-        <p className="pt-1 text-center text-xs text-gray">
-          لديك حساب بالفعل؟{" "}
-          <Link href="/login" className="font-bold text-berry hover:underline">
-            تسجيل الدخول
-          </Link>
-        </p>
+          <p className="pt-1 text-center text-xs text-gray">
+            لديك حساب بالفعل؟{" "}
+            <Link href="/login" className="font-bold text-berry hover:underline">
+              تسجيل الدخول
+            </Link>
+          </p>
+        </div>
       </form>
     </AuthShell>
   );

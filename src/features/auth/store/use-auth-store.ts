@@ -92,26 +92,21 @@ export const useAuthStore = create<AuthState>()(
         isAuthenticated: state.isAuthenticated,
       }),
       onRehydrateStorage: () => (state) => {
+        if (!state) return;
+
         const isExpiredWithoutRefresh =
-          state?.accessTokenExpiresAt &&
+          state.accessTokenExpiresAt &&
           state.accessTokenExpiresAt <= Date.now() &&
           !state.refreshToken;
 
         if (isExpiredWithoutRefresh) {
-          useAuthStore.setState({
-            user: null,
-            accessToken: null,
-            refreshToken: null,
-            expiresIn: null,
-            accessTokenExpiresAt: null,
-            isAuthenticated: false,
-            hasHydrated: true,
-          });
+          state.clearSession();
+          state.setHasHydrated(true);
           return;
         }
 
         const hasValidAuth = Boolean(
-          state?.user && (state?.accessToken || state?.refreshToken)
+          state.user && (state.accessToken || state.refreshToken)
         );
 
         useAuthStore.setState({
@@ -122,3 +117,13 @@ export const useAuthStore = create<AuthState>()(
     }
   )
 );
+
+if (typeof window !== "undefined") {
+  useAuthStore.persist?.onFinishHydration(() => {
+    useAuthStore.setState({ hasHydrated: true });
+  });
+
+  if (useAuthStore.persist?.hasHydrated()) {
+    useAuthStore.setState({ hasHydrated: true });
+  }
+}
