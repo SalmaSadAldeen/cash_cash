@@ -1,30 +1,56 @@
+"use client";
+
+import { useQuery } from "@tanstack/react-query";
+import { ProductDetailsSkeleton } from "@/features/product/components/ProductDetailsSkeleton";
 import { ProductDetailsInfo } from "@/features/product/components/ProductDetailsInfo";
 import { ProductGallery } from "@/features/product/components/ProductGallery";
 import { ProductReviews } from "@/features/product/components/ProductReviews";
 import { RelatedProducts } from "@/features/product/components/RelatedProducts";
 import {
   fetchProductDetails,
-  fetchProductReviews,
+  fetchRelatedProducts,
 } from "@/features/product/api/product.api";
-import { mockReviews } from "@/features/product/api/mockReviews";
-import {
-  packageRelatedProducts,
-  singleRelatedProducts,
-} from "@/features/product/api/mockProducts";
+import { getErrorMessage } from "@/shared/lib/api-error";
 
 type ProductDetailsContentProps = {
-  params: Promise<{ id: string }>;
+  id: string;
 };
 
-export async function ProductDetailsContent({
-  params,
-}: ProductDetailsContentProps) {
-  const { id } = await params;
+export function ProductDetailsContent({ id }: ProductDetailsContentProps) {
+  const productQuery = useQuery({
+    queryKey: ["product-details", id],
+    queryFn: ({ signal }) => fetchProductDetails(id, signal),
+    retry: false,
+  });
 
-  const [currentProduct, reviews] = await Promise.all([
-    fetchProductDetails(id),
-    fetchProductReviews(id, mockReviews),
-  ]);
+  const currentProduct = productQuery.data;
+  const relatedProductsQuery = useQuery({
+    queryKey: ["related-products", id, currentProduct?.category],
+    queryFn: ({ signal }) =>
+      fetchRelatedProducts(id, currentProduct?.category, signal),
+    enabled: currentProduct !== undefined,
+    retry: false,
+  });
+
+  if (productQuery.isPending) {
+    return <ProductDetailsSkeleton />;
+  }
+
+  if (!currentProduct) {
+    return (
+      <main className="min-h-screen bg-surface-bg">
+        <section
+          dir="rtl"
+          role="alert"
+          className="mx-auto w-full max-w-[1280px] px-4 py-8 text-center text-red-600 sm:px-6 lg:px-10"
+        >
+          {productQuery.error
+            ? getErrorMessage(productQuery.error)
+            : "تعذر تحميل بيانات المنتج."}
+        </section>
+      </main>
+    );
+  }
 
   return (
     <main className="min-h-screen bg-surface-bg">
@@ -45,19 +71,23 @@ export async function ProductDetailsContent({
           />
           <ProductDetailsInfo
             product={currentProduct}
-            className={currentProduct.kind === "package" ? "lg:translate-y-1" : ""}
+            className={
+              currentProduct.kind === "package" ? "lg:translate-y-1" : ""
+            }
           />
         </div>
 
         <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-2 lg:items-stretch lg:gap-16">
-          <ProductReviews productId={currentProduct.id} reviews={reviews} />
-          <RelatedProducts
-            products={
-              currentProduct.kind === "single"
-                ? singleRelatedProducts
-                : packageRelatedProducts
-            }
-          />
+          <ProductReviews productId={id} />
+          <div>
+            {relatedProductsQuery.isError ? (
+              <p role="alert" className="text-right text-red-600">
+                تعذر تحميل المنتجات المقترحة.
+              </p>
+            ) : (
+              <RelatedProducts products={relatedProductsQuery.data ?? []} />
+            )}
+          </div>
         </div>
       </section>
     </main>

@@ -10,7 +10,7 @@ import { normalizeApiError } from "./api-error";
 import { useAuthStore } from "../../features/auth/store/use-auth-store";
 
 const configuredBaseUrl =
-  process.env.NEXT_PUBLIC_API_URL?.trim() || "http://localhost:3001";
+  process.env.NEXT_PUBLIC_API_URL?.trim() || "http://localhost:3000";
 
 function resolveApiBaseUrl(url: string): string {
   const normalized = url.replace(/\/+$/, "");
