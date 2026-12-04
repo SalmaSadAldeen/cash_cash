@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "@/features/auth/hooks/use-auth";
-import type { AddCartItemRequest } from "@/features/cart/types/cart";
 
 const GUEST_CART_STORAGE_KEY = "kashe:guest-cart:v1";
 const GUEST_CART_CHANGE_EVENT = "kashe:guest-cart:change";
@@ -10,6 +9,17 @@ const GUEST_CART_CHANGE_EVENT = "kashe:guest-cart:change";
 export interface GuestCartItem {
   productId: number;
   quantity: number;
+  name?: string;
+  imageUrl?: string;
+  unitPrice?: number | string;
+}
+
+export interface AddGuestCartStorageInput {
+  productId: number;
+  quantity: number;
+  name?: string;
+  imageUrl?: string;
+  unitPrice?: number | string;
 }
 
 export function readGuestCartItems(): GuestCartItem[] {
@@ -46,7 +56,25 @@ function normalizeItems(value: unknown): GuestCartItem[] {
       return [];
     }
 
-    return [{ productId: item.productId, quantity: item.quantity }];
+    const normalized: GuestCartItem = {
+      productId: item.productId,
+      quantity: item.quantity,
+    };
+
+    if (typeof item.name === "string" && item.name.trim()) {
+      normalized.name = item.name;
+    }
+    if (typeof item.imageUrl === "string" && item.imageUrl.trim()) {
+      normalized.imageUrl = item.imageUrl;
+    }
+    if (
+      (typeof item.unitPrice === "number" && Number.isFinite(item.unitPrice)) ||
+      (typeof item.unitPrice === "string" && item.unitPrice.trim())
+    ) {
+      normalized.unitPrice = item.unitPrice;
+    }
+
+    return [normalized];
   });
 }
 
@@ -64,7 +92,11 @@ function loadGuestCart(): GuestCartItem[] {
     if (!raw) return [];
 
     const parsed: unknown = JSON.parse(raw);
-    if (!isRecord(parsed) || parsed.version !== 1 || !Array.isArray(parsed.items)) {
+    if (
+      !isRecord(parsed) ||
+      parsed.version !== 1 ||
+      !Array.isArray(parsed.items)
+    ) {
       return [];
     }
 
@@ -155,7 +187,13 @@ export function useGuestCart() {
   );
 
   const addItem = useCallback(
-    ({ productId, quantity }: AddCartItemRequest) => {
+    ({
+      productId,
+      quantity,
+      name,
+      imageUrl,
+      unitPrice,
+    }: AddGuestCartStorageInput) => {
       if (
         !isPositiveSafeInteger(productId) ||
         !isPositiveSafeInteger(quantity)
@@ -168,14 +206,22 @@ export function useGuestCart() {
           (item) => item.productId === productId,
         );
 
-        if (!existingItem) return [...current, { productId, quantity }];
+        if (!existingItem) {
+          return [...current, { productId, quantity, name, imageUrl, unitPrice }];
+        }
 
         const nextQuantity = existingItem.quantity + quantity;
         if (!Number.isSafeInteger(nextQuantity)) return current;
 
         return current.map((item) =>
           item.productId === productId
-            ? { productId, quantity: nextQuantity }
+            ? {
+                productId,
+                quantity: nextQuantity,
+                name: name ?? existingItem.name,
+                imageUrl: imageUrl ?? existingItem.imageUrl,
+                unitPrice: unitPrice ?? existingItem.unitPrice,
+              }
             : item,
         );
       });
@@ -194,9 +240,7 @@ export function useGuestCart() {
         quantity <= 0
           ? current.filter((item) => item.productId !== productId)
           : current.map((item) =>
-              item.productId === productId
-                ? { productId, quantity }
-                : item,
+              item.productId === productId ? { ...item, quantity } : item,
             ),
       );
     },

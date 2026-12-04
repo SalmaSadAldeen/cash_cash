@@ -37,8 +37,19 @@ export function useProductSelection(product?: Product) {
       return;
     }
 
+    const name = product.title || product.name;
+    const imageUrl =
+      product.imageUrl ?? product.cardImage ?? product.images?.[0] ?? undefined;
+    const unitPrice = product.priceRaw ?? product.price;
+
     try {
-      const added = await addItem({ productId, quantity });
+      const added = await addItem({
+        productId,
+        quantity,
+        name,
+        imageUrl,
+        unitPrice,
+      });
       if (added) {
         toast.success("تمت إضافة المنتج إلى السلة.");
       } else {

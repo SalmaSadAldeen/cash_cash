@@ -9,9 +9,9 @@ export interface CartTableProps {
   isLoading?: boolean;
 }
 
-export function CartTable({
-  isLoading = false,
-}: CartTableProps) {
+const GRID_COLS =
+  "grid-cols-[minmax(0,1.65fr)_minmax(0,0.8fr)_minmax(0,1.1fr)_minmax(0,0.9fr)_20px] sm:grid-cols-[minmax(0,2fr)_minmax(0,0.85fr)_minmax(0,1.15fr)_minmax(0,0.95fr)_24px] lg:grid-cols-[minmax(412px,2fr)_minmax(85px,0.9fr)_151px_minmax(130px,1.1fr)_24px]";
+export function CartTable({ isLoading = false }: CartTableProps) {
   const {
     items,
     totalQuantity,
@@ -27,78 +27,86 @@ export function CartTable({
   }
 
   return (
-    <section className="w-full rounded-[24px] bg-background pb-6">
-      <div className="overflow-x-auto">
-        <div className="grid w-full min-w-[806px] grid-cols-[minmax(352px,2fr)_minmax(85px,0.9fr)_151px_minmax(130px,1.1fr)_24px] items-center gap-2 rounded-t-[24px] bg-berry px-4 py-3 text-background sm:min-w-[826px] sm:gap-3 sm:grid-cols-[minmax(356px,2fr)_minmax(85px,0.9fr)_151px_minmax(130px,1.1fr)_24px] lg:min-w-[882px] lg:grid-cols-[minmax(412px,2fr)_minmax(85px,0.9fr)_151px_minmax(130px,1.1fr)_24px]">
-          {["المنتج", "السعر", "الكمية", "السعر الإجمالي", ""].map(
-            (header, index) => (
-              <div
-                key={`${header}-${index}`}
-                className="w-full whitespace-nowrap text-center font-sans text-[28px] font-light leading-[100%]"
-              >
-                {header}
-              </div>
-            ),
-          )}
-        </div>
-
-        <div className="px-4">
-          {items.map((item) => (
-            <CartItemRow
-              key={
-                item.type === "server"
-                  ? `server-${item.item.id}`
-                  : `guest-${item.productId}`
-              }
-              item={item}
-              onQuantityChange={updateQuantity}
-              onRemove={removeItem}
-            />
-          ))}
-          {items.length === 0 && (
-            <p className="py-10 text-center font-sans text-[20px] text-gray">
-              سلتك فارغة
-            </p>
-          )}
+    <section className="w-full max-w-full rounded-[24px] bg-background pb-6">
+      {items.length === 0 ? (
+        <div className="px-4 py-12 text-center">
+          <p className="font-sans text-[20px] text-gray">سلتك فارغة</p>
           {error && (
-            <p role="alert" className="py-3 text-center text-danger">
+            <p role="alert" className="mt-3 text-center text-danger">
               {error}
             </p>
           )}
         </div>
-      </div>
+      ) : (
+        <>
+          <div className="w-full min-w-0">
+            <div
+              className={`grid w-full min-w-0 ${GRID_COLS} items-center gap-1 rounded-t-[24px] bg-berry px-2 py-3 text-background sm:gap-3 sm:px-4`}
+            >
+              {["المنتج", "السعر", "الكمية", "السعر الإجمالي", ""].map(
+                (header, index) => (
+                  <div
+                    key={`${header}-${index}`}
+                    className="min-w-0 truncate text-center font-sans text-[11px] font-medium leading-tight sm:text-[20px] sm:font-light lg:text-[28px] lg:leading-[100%]"
+                  >
+                    {header}
+                  </div>
+                ),
+              )}
+            </div>
 
-      {items.length > 0 && (
-        <div className="overflow-x-auto border-t border-gray-light-1">
-          <div className="min-w-[806px] px-4 sm:min-w-[826px] lg:min-w-[882px]">
-            <div className="grid grid-cols-[minmax(352px,2fr)_minmax(85px,0.9fr)_151px_minmax(130px,1.1fr)_24px] items-center gap-2 py-4 sm:gap-3 sm:grid-cols-[minmax(356px,2fr)_minmax(85px,0.9fr)_151px_minmax(130px,1.1fr)_24px] lg:grid-cols-[minmax(412px,2fr)_minmax(85px,0.9fr)_151px_minmax(130px,1.1fr)_24px]">
-              <p className="text-right font-sans text-[28px] font-light leading-[100%] text-gray-dark-1">
-                الإجمالي
-              </p>
-              <p className="text-center font-sans text-[28px] font-light leading-[100%] text-gray-dark-1">
-                {totalAmount ?? "—"}
-              </p>
-              <p className="text-center font-sans text-[28px] font-light leading-[100%] text-gray-dark-1">
-                {totalQuantity}
-              </p>
-              <p className="text-center font-sans text-[28px] font-light leading-[100%] text-gray-dark-1">
-                {totalAmount ?? "—"}
-              </p>
-              <span aria-hidden="true" />
+            <div className="min-w-0 px-1.5 sm:px-4">
+              {items.map((item) => (
+                <CartItemRow
+                  key={
+                    item.type === "server"
+                      ? `server-${item.item.id}`
+                      : `guest-${item.productId}`
+                  }
+                  item={item}
+                  onQuantityChange={updateQuantity}
+                  onRemove={removeItem}
+                />
+              ))}
+              {error && (
+                <p role="alert" className="py-3 text-center text-danger">
+                  {error}
+                </p>
+              )}
             </div>
           </div>
-        </div>
-      )}
 
-      {items.length > 0 && (
-        <div className="flex flex-col items-stretch gap-4 px-2 sm:flex-row sm:items-center sm:justify-end sm:gap-8 sm:ps-8 sm:pe-14">
-          <AppButton
-            type="button"
-            className="!h-[52px] !w-full !px-5 !text-[17px] !font-bold sm:!w-[280px]"
-          >
-            استأجر الآن
-          </AppButton>
-        </div>
+          <div className="w-full min-w-0 border-t border-gray-light-1">
+            <div className="w-full min-w-0 px-2 sm:px-4">
+              <div
+                className={`grid min-w-0 ${GRID_COLS} items-center gap-1 py-3.5 sm:gap-3 sm:py-4`}
+              >
+                <p className="min-w-0 truncate text-right font-sans text-[12px] font-medium text-gray-dark-1 sm:text-[20px] sm:font-light lg:text-[28px] lg:leading-[100%]">
+                  الإجمالي
+                </p>
+                <p className="min-w-0 truncate text-center font-sans text-[11px] text-gray-dark-1 sm:text-[20px] sm:font-light lg:text-[28px] lg:leading-[100%]">
+                  {totalAmount ?? "—"}
+                </p>
+                <p className="min-w-0 truncate text-center font-sans text-[11px] text-gray-dark-1 sm:text-[20px] sm:font-light lg:text-[28px] lg:leading-[100%]">
+                  {totalQuantity}
+                </p>
+                <p className="min-w-0 truncate text-center font-sans text-[11px] text-gray-dark-1 sm:text-[20px] sm:font-light lg:text-[28px] lg:leading-[100%]">
+                  {totalAmount ?? "—"}
+                </p>
+                <span aria-hidden="true" />
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-col items-stretch gap-4 px-3 pt-2 sm:flex-row sm:items-center sm:justify-end sm:gap-8 sm:ps-8 sm:pe-14">
+            <AppButton
+              type="button"
+              className="!h-[52px] !w-full !px-5 !text-[17px] !font-bold sm:!w-[280px]"
+            >
+              استأجر الآن
+            </AppButton>
+          </div>
+        </>
       )}
     </section>
   );

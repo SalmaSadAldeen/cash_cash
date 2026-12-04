@@ -80,6 +80,7 @@ function mapApiProductToProduct(
     cardImage: images[0],
     kind: "single",
     isActive: raw.isActive ?? true,
+    stock: typeof raw.stock === "number" ? raw.stock : 0,
     colors: [],
     capacities: [],
     packageItems: [],

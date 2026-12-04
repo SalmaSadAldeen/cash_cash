@@ -14,6 +14,12 @@ import { getErrorMessage, normalizeApiError } from "@/shared/lib/api-error";
 
 const CART_QUERY_KEY = ["cart"] as const;
 
+type CartApiResponse = CartResponse | { data: CartResponse };
+
+function unwrapCartResponse(response: CartApiResponse): CartResponse {
+  return "data" in response ? response.data : response;
+}
+
 function assertPositiveSafeInteger(value: number, field: string) {
   if (!Number.isSafeInteger(value) || value < 1) {
     throw new TypeError(`${field} must be a positive safe integer.`);
@@ -27,8 +33,8 @@ function assertAuthenticated() {
 }
 
 async function getCart(signal?: AbortSignal): Promise<CartResponse> {
-  const { data } = await apiClient.get<CartResponse>("/cart", { signal });
-  return data;
+  const { data } = await apiClient.get<CartApiResponse>("/cart", { signal });
+  return unwrapCartResponse(data);
 }
 
 export function useCartApi() {
@@ -42,6 +48,7 @@ export function useCartApi() {
     queryFn: ({ signal }) => getCart(signal),
   });
 
+
   useEffect(() => {
     if (hasHydrated && !isAuthenticated) {
       queryClient.removeQueries({ queryKey: CART_QUERY_KEY });
@@ -54,8 +61,11 @@ export function useCartApi() {
       assertPositiveSafeInteger(item.productId, "productId");
       assertPositiveSafeInteger(item.quantity, "quantity");
 
-      const { data } = await apiClient.post<CartResponse>("/cart/items", item);
-      return data;
+      const { data } = await apiClient.post<CartApiResponse>(
+        "/cart/items",
+        item,
+      );
+      return unwrapCartResponse(data);
     },
     onSuccess: (cart) => {
       if (useAuthStore.getState().isAuthenticated) {
@@ -76,11 +86,11 @@ export function useCartApi() {
       assertPositiveSafeInteger(cartItemId, "cartItemId");
       assertPositiveSafeInteger(payload.quantity, "quantity");
 
-      const { data } = await apiClient.patch<CartResponse>(
+      const { data } = await apiClient.patch<CartApiResponse>(
         `/cart/items/${cartItemId}`,
         payload,
       );
-      return data;
+      return unwrapCartResponse(data);
     },
     onSuccess: (cart) => {
       if (useAuthStore.getState().isAuthenticated) {

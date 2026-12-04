@@ -1,14 +1,22 @@
 "use client";
 
 import { create } from "zustand";
-import type {
-  AddCartItemRequest,
-  CartResponse,
-} from "@/features/cart/types/cart";
+import type { CartResponse } from "@/features/cart/types/cart";
 
 export interface GuestCartLine {
   productId: number;
   quantity: number;
+  name?: string;
+  imageUrl?: string;
+  unitPrice?: number | string;
+}
+
+export interface AddGuestCartItemInput {
+  productId: number;
+  quantity: number;
+  name?: string;
+  imageUrl?: string;
+  unitPrice?: number | string;
 }
 
 export type CartMode = "guest" | "server" | null;
@@ -22,7 +30,7 @@ interface CartState {
   setMode: (mode: CartMode) => void;
   setServerCart: (cart: CartResponse | null) => void;
   setGuestItems: (items: GuestCartLine[]) => void;
-  addGuestItem: (item: AddCartItemRequest) => void;
+  addGuestItem: (item: AddGuestCartItemInput) => void;
   updateGuestQuantity: (productId: number, quantity: number) => void;
   removeGuestItem: (productId: number) => void;
   clearCart: () => void;
@@ -47,16 +55,13 @@ export const useCartStore = create<CartState>((set) => ({
         ? state
         : {
             mode,
-            serverCart: null,
-            isLoading: true,
             error: null,
           },
     ),
-
   setServerCart: (serverCart) => set({ serverCart }),
   setGuestItems: (guestItems) => set({ guestItems }),
 
-  addGuestItem: ({ productId, quantity }) => {
+  addGuestItem: ({ productId, quantity, name, imageUrl, unitPrice }) => {
     if (
       !isPositiveSafeInteger(productId) ||
       !isPositiveSafeInteger(quantity)
@@ -75,14 +80,20 @@ export const useCartStore = create<CartState>((set) => ({
         return { error: "The requested quantity is too large." };
       }
 
+      const nextLine: GuestCartLine = {
+        productId,
+        quantity: nextQuantity,
+        name: name ?? current?.name,
+        imageUrl: imageUrl ?? current?.imageUrl,
+        unitPrice: unitPrice ?? current?.unitPrice,
+      };
+
       return {
         guestItems: current
           ? state.guestItems.map((item) =>
-              item.productId === productId
-                ? { productId, quantity: nextQuantity }
-                : item,
+              item.productId === productId ? nextLine : item,
             )
-          : [...state.guestItems, { productId, quantity }],
+          : [...state.guestItems, nextLine],
         error: null,
       };
     });
@@ -103,9 +114,7 @@ export const useCartStore = create<CartState>((set) => ({
         quantity <= 0
           ? state.guestItems.filter((item) => item.productId !== productId)
           : state.guestItems.map((item) =>
-              item.productId === productId
-                ? { productId, quantity }
-                : item,
+              item.productId === productId ? { ...item, quantity } : item,
             ),
       error: null,
     }));
