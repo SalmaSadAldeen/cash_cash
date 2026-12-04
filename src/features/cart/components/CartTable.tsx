@@ -11,6 +11,7 @@ export interface CartTableProps {
 
 const GRID_COLS =
   "grid-cols-[minmax(0,1.65fr)_minmax(0,0.8fr)_minmax(0,1.1fr)_minmax(0,0.9fr)_20px] sm:grid-cols-[minmax(0,2fr)_minmax(0,0.85fr)_minmax(0,1.15fr)_minmax(0,0.95fr)_24px] lg:grid-cols-[minmax(412px,2fr)_minmax(85px,0.9fr)_151px_minmax(130px,1.1fr)_24px]";
+
 export function CartTable({ isLoading = false }: CartTableProps) {
   const {
     items,
@@ -27,7 +28,7 @@ export function CartTable({ isLoading = false }: CartTableProps) {
   }
 
   return (
-    <section className="w-full max-w-full rounded-[24px] bg-background pb-6">
+    <section className="w-full max-w-full overflow-hidden rounded-[24px] bg-background pb-6">
       {items.length === 0 ? (
         <div className="px-4 py-12 text-center">
           <p className="font-sans text-[20px] text-gray">سلتك فارغة</p>
@@ -55,7 +56,7 @@ export function CartTable({ isLoading = false }: CartTableProps) {
               )}
             </div>
 
-            <div className="min-w-0 px-1.5 sm:px-4">
+            <div className="w-full min-w-0">
               {items.map((item) => (
                 <CartItemRow
                   key={
@@ -69,7 +70,7 @@ export function CartTable({ isLoading = false }: CartTableProps) {
                 />
               ))}
               {error && (
-                <p role="alert" className="py-3 text-center text-danger">
+                <p role="alert" className="px-4 py-3 text-center text-danger">
                   {error}
                 </p>
               )}
@@ -82,7 +83,7 @@ export function CartTable({ isLoading = false }: CartTableProps) {
                 className={`grid min-w-0 ${GRID_COLS} items-center gap-1 py-3.5 sm:gap-3 sm:py-4`}
               >
                 <p className="min-w-0 truncate text-right font-sans text-[12px] font-medium text-gray-dark-1 sm:text-[20px] sm:font-light lg:text-[28px] lg:leading-[100%]">
-                  الإجمالي
+                  السعر
                 </p>
                 <p className="min-w-0 truncate text-center font-sans text-[11px] text-gray-dark-1 sm:text-[20px] sm:font-light lg:text-[28px] lg:leading-[100%]">
                   {totalAmount ?? "—"}
@@ -98,10 +99,16 @@ export function CartTable({ isLoading = false }: CartTableProps) {
             </div>
           </div>
 
-          <div className="flex flex-col items-stretch gap-4 px-3 pt-2 sm:flex-row sm:items-center sm:justify-end sm:gap-8 sm:ps-8 sm:pe-14">
+    <div className="flex flex-col items-stretch justify-between gap-4 px-3 pt-2 sm:flex-row sm:items-center sm:px-4">
+            <div className="box-border flex h-[49px] w-full max-w-[525px] items-center justify-center rounded-[44px] border border-gray-light-1 bg-background px-5">
+              <p className="text-center font-sans text-[16px] font-light leading-normal tracking-normal text-[#2E7D32] sm:text-[20px]">
+                يتم دفع الدفعة الثانية عند تسليم المنتجات .
+              </p>
+            </div>
+
             <AppButton
               type="button"
-              className="!h-[52px] !w-full !px-5 !text-[17px] !font-bold sm:!w-[280px]"
+              className="!ms-[10px] !h-[52px] !w-full !px-5 !text-[17px] !font-bold sm:!w-[280px]"
             >
               استأجر الآن
             </AppButton>

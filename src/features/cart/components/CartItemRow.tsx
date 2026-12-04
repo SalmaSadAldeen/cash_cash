@@ -58,7 +58,7 @@ export function CartItemRow({
       : "—";
 
   return (
-    <div className="grid w-full min-w-0 grid-cols-[minmax(0,1.65fr)_minmax(0,0.8fr)_minmax(0,1.15fr)_minmax(0,0.95fr)_22px] items-center gap-1 py-3 transition-colors duration-200 hover:bg-surface-bg sm:gap-2 sm:py-4 sm:grid-cols-[minmax(0,1.8fr)_minmax(0,0.85fr)_minmax(0,1.15fr)_minmax(0,1fr)_24px] lg:gap-3 lg:grid-cols-[minmax(412px,2fr)_minmax(85px,0.9fr)_151px_minmax(130px,1.1fr)_24px]">
+    <div className="grid w-full min-w-0 grid-cols-[minmax(0,1.65fr)_minmax(0,0.8fr)_minmax(0,1.15fr)_minmax(0,0.95fr)_22px] items-center gap-1 px-1.5 py-3 transition-colors duration-200 hover:bg-surface-bg sm:grid-cols-[minmax(0,1.8fr)_minmax(0,0.85fr)_minmax(0,1.15fr)_minmax(0,1fr)_24px] sm:gap-2 sm:px-4 sm:py-4 lg:grid-cols-[minmax(412px,2fr)_minmax(85px,0.9fr)_151px_minmax(130px,1.1fr)_24px] lg:gap-3">
       <div className="flex min-w-0 items-center gap-1.5 sm:gap-2.5 lg:gap-3">
         <div className="relative h-10 w-11 shrink-0 overflow-hidden rounded-[10px] bg-surface-tint sm:h-14 sm:w-16 sm:rounded-[12px] lg:h-[112px] lg:w-[144px] lg:rounded-[16px]">
           {imageUrl ? (
