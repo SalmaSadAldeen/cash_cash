@@ -1,12 +1,7 @@
 "use client";
 
 import * as React from "react";
-import {
-  ChevronLeft,
-  ChevronRight,
-  SlidersHorizontal,
-  X,
-} from "lucide-react";
+import { ChevronLeft, ChevronRight, Search, SlidersHorizontal, X } from "lucide-react";
 import { useProducts } from "../hooks/use-products";
 import { ProductCard } from "./ProductCard";
 import { ProductsCategoryTabs } from "./ProductsCategoryTabs";
@@ -57,7 +52,7 @@ export function ProductsCatalog() {
 
         {/* قسم المنتجات + قائمة ترتيب حسب يتحركان معاً */}
         <div className="min-w-0 flex-1">
-          <div className="mb-5 flex items-center justify-start gap-3">
+          <div className="mb-5 flex flex-wrap items-center justify-start gap-3">
             <button
               type="button"
               onClick={() => setMobileFiltersOpen(true)}
@@ -73,6 +68,21 @@ export function ProductsCatalog() {
               order={filters.order}
               onSelectSort={handleSelectSort}
             />
+          </div>
+
+          {/* حقل البحث */}
+          <div className="mb-5">
+            <label className="relative w-full sm:w-64">
+              <Search className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray" />
+              <input
+                type="search"
+                value={filters.q}
+                onChange={(event) => updateFilter("q", event.target.value)}
+                placeholder="ابحث عن منتج"
+                aria-label="البحث عن منتج"
+                className="h-9 w-full rounded-[14px] border border-gray-light-2 bg-surface-bg pr-9 pl-3 text-xs text-gray-dark-2 outline-none placeholder:text-gray focus:border-berry-dark-2"
+              />
+            </label>
           </div>
 
           {isLoading && (

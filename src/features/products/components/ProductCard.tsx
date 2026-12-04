@@ -29,6 +29,7 @@ export function ProductCard({ product, className = "" }: ProductCardProps) {
 
   const visibleColors = (product.colors ?? []).slice(0, 4);
   const extraColorsCount = Math.max(0, (product.colors?.length ?? 0) - 4);
+  const imageSource = product.imageUrl || product.images?.[0] || null;
 
   return (
     <Link
@@ -37,9 +38,9 @@ export function ProductCard({ product, className = "" }: ProductCardProps) {
     >
       {/* صورة المنتج ملاصقة لأعلى وجوانب الكارت */}
       <div className="relative aspect-[4/3] w-full overflow-hidden bg-surface-tint">
-        {product.imageUrl ? (
+        {imageSource ? (
           <Image
-            src={product.imageUrl}
+            src={imageSource}
             alt={product.name}
             fill
             unoptimized
@@ -120,6 +121,19 @@ export function ProductCard({ product, className = "" }: ProductCardProps) {
         <div className="mt-auto pt-0.5 text-xs font-bold text-berry-dark-2">
           {formatPriceLabel(product.price)}
         </div>
+
+        {/* وصف المنتج و معلومات المخزون */}
+        {product.description && (
+          <p className="line-clamp-2 text-[11px] leading-5 text-gray">
+            {product.description}
+          </p>
+        )}
+
+        {product.stock <= 0 || product.isActive === false ? (
+          <span className="text-[11px] font-medium text-danger">غير متوفر حالياً</span>
+        ) : (
+          <span className="text-[11px] text-gray">متوفر: {product.stock}</span>
+        )}
       </div>
     </Link>
   );

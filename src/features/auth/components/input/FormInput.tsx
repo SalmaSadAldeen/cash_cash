@@ -59,7 +59,7 @@ export const FormInput = React.forwardRef<HTMLInputElement, FormInputProps>(
             id={inputId}
             disabled={disabled}
             aria-invalid={Boolean(error)}
-            className="h-full w-full bg-transparent text-sm font-light outline-none placeholder:font-light disabled:cursor-not-allowed"
+            className="h-full w-full  bg-transparent text-sm font-sans outline-none placeholder:font-light disabled:cursor-not-allowed"
             {...props}
           />
 

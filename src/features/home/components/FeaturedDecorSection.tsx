@@ -3,80 +3,60 @@
 import * as React from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import {
-  LandingProductCard,
-  type LandingCardItem,
-} from "./LandingProductCard";
+import { ProductCard } from "@/features/products/components/ProductCard";
+import type { ProductCardProps } from "../../products/types/product-card.types.ts";
+import { getProductsApi } from "@/features/products/api/products.api";
+import { normalizeApiError } from "@/shared/lib/api-error";
 
-const DEFAULT_COLORS = [
-  "#c8a2a6",
-  "#f9dbad",
-  "#fcb43e",
-  "#803e5a",
-  "#5f123a",
-  "#391024",
-];
-
-const LANDING_FEATURED_ITEMS: LandingCardItem[] = [
-  {
-    id: 1,
-    name: "اسم الزينة هنا",
-    imageUrl: "/images/featured-decor.svg",
-    price: "200.00",
-    rating: 4.7,
-    kind: "single",
-    colors: DEFAULT_COLORS,
-  },
-  {
-    id: 2,
-    name: "اسم الزينة هنا",
-    imageUrl: "/images/featured-decor.svg",
-    price: "200.00",
-    rating: 4.7,
-    kind: "single",
-    colors: DEFAULT_COLORS,
-  },
-  {
-    id: 3,
-    name: "اسم الزينة هنا",
-    imageUrl: "/images/featured-decor.svg",
-    price: "200.00",
-    rating: 4.7,
-    kind: "package",
-    maxGuests: 40,
-    colors: DEFAULT_COLORS,
-  },
-  {
-    id: 4,
-    name: "اسم الزينة هنا",
-    imageUrl: "/images/featured-decor.svg",
-    price: "200.00",
-    rating: 4.7,
-    kind: "single",
-    colors: DEFAULT_COLORS,
-  },
-  {
-    id: 5,
-    name: "اسم الزينة هنا",
-    imageUrl: "/images/featured-decor.svg",
-    price: "200.00",
-    rating: 4.7,
-    kind: "single",
-    colors: DEFAULT_COLORS,
-  },
-  {
-    id: 6,
-    name: "اسم الزينة هنا",
-    imageUrl: "/images/featured-decor.svg",
-    price: "200.00",
-    rating: 4.7,
-    kind: "package",
-    maxGuests: 40,
-    colors: DEFAULT_COLORS,
-  },
-];
+type ProductItem = ProductCardProps["product"];
 
 export function FeaturedDecorSection() {
+  const [products, setProducts] = React.useState<ProductItem[]>([]);
+  const [isLoading, setIsLoading] = React.useState(true);
+  const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
+
+  React.useEffect(() => {
+    const controller = new AbortController();
+    let isMounted = true;
+
+    async function fetchFeaturedProducts() {
+      try {
+        setIsLoading(true);
+        setErrorMessage(null);
+
+        const res = await getProductsApi(
+          {
+            page: 1,
+            limit: 6,
+            sort: "createdAt",
+            order: "desc",
+          },
+          controller.signal
+        );
+
+        if (!isMounted || controller.signal.aborted) return;
+        const items = Array.isArray(res?.data) ? res.data.slice(0, 6) : [];
+        setProducts(items as ProductItem[]);
+      } catch (err) {
+        if (!isMounted || controller.signal.aborted) return;
+        const normalized = normalizeApiError(err);
+        setErrorMessage(
+          normalized?.message ||
+            "تعذّر تحميل المنتجات حالياً، يرجى المحاولة لاحقاً."
+        );
+      } finally {
+        if (isMounted) setIsLoading(false);
+      }
+    }
+
+    fetchFeaturedProducts();
+
+    return () => {
+      isMounted = false;
+      controller.abort();
+    };
+  }, []);
+
   return (
     <section
       dir="rtl"
@@ -103,12 +83,47 @@ export function FeaturedDecorSection() {
           </Link>
         </div>
 
-        {/* شبكة الكروت الست */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6">
-          {LANDING_FEATURED_ITEMS.map((item) => (
-            <LandingProductCard key={item.id} item={item} />
-          ))}
-        </div>
+        {/* حالة التحميل */}
+        {isLoading && (
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6">
+            {Array.from({ length: 6 }).map((_, index) => (
+              <div
+                key={`featured-skeleton-${index}`}
+                className="flex flex-col overflow-hidden rounded-[24px] border border-gray-light-2 bg-background"
+              >
+                <div className="aspect-[4/3] w-full animate-pulse bg-surface-tint" />
+                <div className="space-y-3 p-4">
+                  <div className="h-4 w-3/4 animate-pulse rounded bg-gray-light-2/60" />
+                  <div className="h-3 w-1/2 animate-pulse rounded bg-gray-light-2/50" />
+                  <div className="h-4 w-2/3 animate-pulse rounded bg-gray-light-2/60" />
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* حالة الخطأ */}
+        {!isLoading && errorMessage && (
+          <div className="rounded-[24px] border border-danger/30 bg-danger/5 px-6 py-8 text-center text-sm text-danger">
+            {errorMessage}
+          </div>
+        )}
+
+        {/* حالة عدم وجود منتجات */}
+        {!isLoading && !errorMessage && products.length === 0 && (
+          <div className="rounded-[24px] border border-gray-light-2 bg-background px-6 py-8 text-center text-sm text-gray">
+            لا توجد قطع زينة متاحة حالياً.
+          </div>
+        )}
+
+        {/* شبكة الكروت الست الحقيقية من الباك */}
+        {!isLoading && !errorMessage && products.length > 0 && (
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6">
+            {products.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );
