@@ -1,11 +1,125 @@
 "use client";
 
-import { useState } from "react";
-import { Minus, Plus, ShoppingCart } from "lucide-react";
+import * as React from "react";
+import { CalendarDays, Minus, Plus, ShoppingCart } from "lucide-react";
 
 import { useProductSelection } from "@/features/product/hooks/useProductSelection";
 import type { Product } from "@/features/product/types/product.types";
 import { AppButton } from "@/shared/components/ui/app-button";
+
+interface ProductDatePickerInputProps {
+  value: string;
+  onChange: (value: string) => void;
+  minDate?: string; // YYYY-MM-DD
+  placeholder?: string;
+  hasError?: boolean;
+  ariaInvalid?: boolean;
+  ariaDescribedBy?: string;
+  className?: string;
+}
+
+function toIsoDate(ddMmYyyy: string): string {
+  const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(ddMmYyyy.trim());
+  if (!match) return "";
+  const [, day, month, year] = match;
+  return `${year}-${month}-${day}`;
+}
+
+function toDisplayDate(isoDate: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate.trim());
+  if (!match) return "";
+  const [, year, month, day] = match;
+  return `${day}/${month}/${year}`;
+}
+
+function getLocalTodayIso(): string {
+  const now = new Date();
+  const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
+  return local.toISOString().slice(0, 10);
+}
+
+function ProductDatePickerInput({
+  value,
+  onChange,
+  minDate,
+  placeholder = "dd/mm/yyyy",
+  hasError = false,
+  ariaInvalid,
+  ariaDescribedBy,
+  className = "",
+}: ProductDatePickerInputProps) {
+  const nativeDateRef = React.useRef<HTMLInputElement | null>(null);
+  const todayIso = React.useMemo(() => getLocalTodayIso(), []);
+
+  const effectiveMin =
+    minDate && todayIso
+      ? minDate > todayIso
+        ? minDate
+        : todayIso
+      : minDate || todayIso;
+
+  function openCalendar() {
+    const input = nativeDateRef.current;
+    if (!input) return;
+
+    try {
+      if (typeof input.showPicker === "function") {
+        input.showPicker();
+        return;
+      }
+    } catch {
+      // Fallback if showPicker is blocked by browser/state
+    }
+
+    input.focus({ preventScroll: true });
+    input.click();
+  }
+
+  function handleNativeChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const selected = e.target.value;
+    if (!selected) return;
+    if (effectiveMin && selected < effectiveMin) return;
+    onChange(toDisplayDate(selected));
+  }
+
+  return (
+    <div className="relative block w-full">
+      <button
+        type="button"
+        onClick={openCalendar}
+        aria-label="فتح التقويم"
+        className="absolute top-1/2 right-4 z-10 -translate-y-1/2 cursor-pointer text-gray transition-colors hover:text-berry"
+      >
+        <CalendarDays className="h-4 w-4" aria-hidden="true" />
+      </button>
+
+      <input
+        type="text"
+        inputMode="numeric"
+        autoComplete="off"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+        className={`flex h-12 w-full items-center rounded-full border bg-background pr-11 pl-4 text-right text-[16px] text-gray-dark-2 outline-none ring-0 shadow-none transition-colors duration-200 placeholder:text-gray focus:border-berry-light-2 ${
+          hasError ? "border-danger" : "border-gray-light-2"
+        } ${className}`}
+        aria-invalid={ariaInvalid}
+        aria-describedby={ariaDescribedBy}
+      />
+
+      <input
+        ref={nativeDateRef}
+        type="date"
+        autoComplete="off"
+        tabIndex={-1}
+        min={effectiveMin || undefined}
+        value={toIsoDate(value)}
+        onChange={handleNativeChange}
+        className="pointer-events-none absolute top-1/2 right-3 h-8 w-8 -translate-y-1/2 opacity-0"
+      />
+    </div>
+  );
+}
 
 type ProductDetailsInfoProps = {
   product: Product;
@@ -16,7 +130,7 @@ export function ProductDetailsInfo({
   product,
   className = "",
 }: ProductDetailsInfoProps) {
-  const [selectedDate, setSelectedDate] = useState("2025-06-19");
+  const [selectedDate, setSelectedDate] = React.useState("");
 
   const {
     selectedColor,
@@ -27,100 +141,105 @@ export function ProductDetailsInfo({
     setNotes,
     quantity,
     setQuantity,
+    maxStock,
     handleAddToCart,
     handleRentNow,
   } = useProductSelection(product);
 
   const orderedCapacities = [...product.capacities].reverse();
+  const isOutOfStock = product.stock === 0 || product.isActive === false;
+  const todayIso = new Date().toLocaleDateString("en-CA");
 
   return (
     <section className={`min-w-0 text-right ${className}`} dir="rtl">
-      {/* العنوان وبادج التصنيف */}
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-[32px] font-bold leading-[100%] text-gray-dark-2">
           {product.title}
         </h1>
-        <span className="rounded-full bg-background px-3 py-1 text-[12px] font-bold text-amber-dark-1">
-          {product.kind === "single" ? "قطعة" : "بكج"}
-        </span>
+        {product.category ? (
+          <span className="rounded-full bg-background px-3 py-1 text-[12px] font-bold text-amber-dark-1">
+            {product.category}
+          </span>
+        ) : null}
       </div>
 
-      <p className="mt-3 border-b border-white pb-3 text-[20px] leading-[1.5] text-gray-dark-1">
-        {product.subtitle}
-      </p>
+      {product.description ? (
+        <p className="mt-3 border-b border-white pb-3 text-[20px] leading-[1.5] text-gray-dark-1">
+          {product.description}
+        </p>
+      ) : null}
 
-      {/* التاريخ */}
       <div className="mt-5 flex items-center gap-6">
-        <label
-          htmlFor="product-date"
-          className="shrink-0 text-[20px] font-bold text-gray-dark-2"
-        >
+        <label className="shrink-0 text-[20px] font-bold text-gray-dark-2">
           تاريخ الحجز
         </label>
-        <div className="relative flex min-w-0 flex-1 items-center">
-          <input
-            id="product-date"
-            type="date"
+        <div className="w-full max-w-[308px]">
+          <ProductDatePickerInput
             value={selectedDate}
-            onChange={(event) => setSelectedDate(event.target.value)}
-            className="h-12 w-full max-w-[308px] rounded-full border border-gray-light-1 bg-background px-4 text-[16px] text-gray-dark-1 outline-none transition-colors duration-200 hover:border-berry focus:border-berry"
+            onChange={setSelectedDate}
+            minDate={todayIso}
+            placeholder="dd/mm/yyyy"
           />
         </div>
       </div>
 
-      {/* الألوان */}
-      <div className="mt-5">
-        <h2 className="text-[20px] font-bold text-gray-dark-2">الألوان</h2>
-        <div className="mt-4 flex gap-3">
-          {product.colors.map((color) => {
-            const isSelected = selectedColor?.name === color.name;
+      {product.colors.length > 0 ? (
+        <div className="mt-5">
+          <h2 className="text-[20px] font-bold text-gray-dark-2">الألوان</h2>
+          <div className="mt-4 flex gap-3">
+            {product.colors.map((color) => {
+              const isSelected = selectedColor?.name === color.name;
 
-            return (
-              <AppButton
-                key={color.name}
-                type="button"
-                variant="outline"
-                onClick={() => setSelectedColor(color)}
-                className="!relative !h-10 !w-10 !min-w-0 !rounded-full !border-gray-light-2 !p-0 !text-transparent !transition-transform hover:!scale-110"
-                style={{ backgroundColor: color.value }}
-                aria-label={color.label}
-                aria-pressed={isSelected}
-              >
-                {isSelected ? (
-                  <span className="absolute inset-0 m-auto h-2 w-2 rounded-full bg-background shadow-[0_0_0_2px_var(--color-berry)]" />
-                ) : null}
-              </AppButton>
-            );
-          })}
+              return (
+                <AppButton
+                  key={color.name}
+                  type="button"
+                  variant="outline"
+                  onClick={() => setSelectedColor(color)}
+                  className="!relative !h-10 !w-10 !min-w-0 !rounded-full !border-gray-light-2 !p-0 !text-transparent !transition-transform hover:!scale-110"
+                  style={{ backgroundColor: color.value }}
+                  aria-label={color.label}
+                  aria-pressed={isSelected}
+                >
+                  {isSelected ? (
+                    <span className="absolute inset-0 m-auto h-2 w-2 rounded-full bg-background shadow-[0_0_0_2px_var(--color-berry)]" />
+                  ) : null}
+                </AppButton>
+              );
+            })}
+          </div>
         </div>
-      </div>
+      ) : null}
 
-      {/* عدد الأشخاص */}
       <div className="mt-5">
         <h2 className="text-[20px] font-bold text-gray-dark-2">
           {product.kind === "single" ? "العدد" : "عدد الاشخاص"}
         </h2>
         {product.kind === "single" ? (
-          <div className="mt-4 inline-flex h-10 items-center overflow-hidden rounded-full border border-gray-light-2 bg-background">
-            <AppButton
-              type="button"
-              onClick={() => setQuantity((current) => Math.max(1, current - 1))}
-              className="!h-full !w-10 !min-w-0 !shrink-0 !rounded-none !border-0 !bg-transparent !px-0 !text-gray-dark-2 hover:!bg-amber-light-2 active:!bg-amber-light-2"
-              aria-label="تقليل العدد"
-            >
-              <Minus className="h-4 w-4" />
-            </AppButton>
-            <span className="min-w-10 text-center text-[20px] font-bold text-gray-dark-2">
-              {quantity}
-            </span>
-            <AppButton
-              type="button"
-              onClick={() => setQuantity((current) => current + 1)}
-              className="!h-full !w-10 !min-w-0 !shrink-0 !rounded-none !border-0 !bg-transparent !px-0 !text-gray-dark-2 hover:!bg-amber-light-2 active:!bg-amber-light-2"
-              aria-label="زيادة العدد"
-            >
-              <Plus className="h-4 w-4" />
-            </AppButton>
+          <div className="mt-4 flex flex-wrap items-center gap-4">
+            <div className="inline-flex h-10 items-center overflow-hidden rounded-full border border-gray-light-2 bg-background">
+              <AppButton
+                type="button"
+                disabled={isOutOfStock || quantity <= 1}
+                onClick={() => setQuantity(quantity - 1)}
+                className="!h-full !w-10 !min-w-0 !shrink-0 !rounded-none !border-0 !bg-transparent !px-0 !text-gray-dark-2 hover:!bg-amber-light-2 active:!bg-amber-light-2"
+                aria-label="تقليل العدد"
+              >
+                <Minus className="h-4 w-4" />
+              </AppButton>
+              <span className="min-w-10 text-center text-[20px] font-bold text-gray-dark-2">
+                {quantity}
+              </span>
+              <AppButton
+                type="button"
+                disabled={isOutOfStock || quantity >= maxStock}
+                onClick={() => setQuantity(quantity + 1)}
+                className="!h-full !w-10 !min-w-0 !shrink-0 !rounded-none !border-0 !bg-transparent !px-0 !text-gray-dark-2 hover:!bg-amber-light-2 active:!bg-amber-light-2"
+                aria-label="زيادة العدد"
+              >
+                <Plus className="h-4 w-4" />
+              </AppButton>
+            </div>
           </div>
         ) : (
           <div className="mt-4 flex flex-wrap gap-3">
@@ -147,7 +266,7 @@ export function ProductDetailsInfo({
         )}
       </div>
 
-      {product.kind !== "single" && (
+      {product.kind !== "single" && product.packageItems.length > 0 && (
         <div className="mt-5">
           <h2 className="text-[20px] font-bold text-gray-dark-2">
             محتويات البكج
@@ -168,7 +287,6 @@ export function ProductDetailsInfo({
         </div>
       )}
 
-      {/* ملاحظات (اختياري) */}
       <div className="mt-5">
         <h2 className="text-[20px] font-bold text-gray-dark-2">
           ملاحظات{" "}
@@ -177,48 +295,37 @@ export function ProductDetailsInfo({
         <input
           value={notes}
           onChange={(event) => setNotes(event.target.value)}
-          placeholder="اريد اضافة حرف الباء والياء بطريقة مناسبة على الكوشة"
-          className="mt-4 h-12 w-full rounded-full border border-gray-light-2 bg-background px-5 text-[16px] text-gray-dark-2 outline-none transition-colors duration-200 placeholder:text-gray focus:border-berry"
+          placeholder="اريد اضافة حرف الراء والباء بطريقة مناسبة على الكوشة"
+          className="mt-4 h-12 w-full rounded-full border border-gray-light-2 bg-background px-5 text-[16px] text-gray-dark-2 outline-none transition-colors duration-200 placeholder:text-gray focus:border-berry-light-2"
         />
       </div>
 
-      {/* السعر والتأمين في سطر واحد */}
       <div className="mt-5">
         <div className="flex flex-wrap items-center justify-between gap-4 text-[20px] font-bold leading-[1.5]">
           <p className="text-gray-dark-2">
-            السعر :{" "}
             <span className="text-[26px] font-bold text-berry">
-              {product.price} {product.currency}
+              {product.priceRaw ?? product.price} {product.currency}
             </span>
           </p>
-          <p className="text-gray-dark-2">
-            التأمين :{" "}
-            <span className="text-[26px] font-bold text-amber-dark-1">
-              {product.deposit} {product.currency}
-            </span>
-          </p>
-        </div>
-
-        <div className="mt-4 w-full rounded-full border border-gray-light-2 bg-background px-5 py-3 text-center text-[16px] font-bold leading-[1.5] text-success">
-          يتم استرداد المبلغ خلال 24 ساعة من إعادة البكج
         </div>
       </div>
 
-      {/* الأزرار: إضافة للسلة يميناً واستأجر الآن يساراً */}
       <div className="mt-5 flex gap-3">
         <AppButton
           type="button"
           variant="outline"
+          disabled={isOutOfStock}
           onClick={handleAddToCart}
           className="!h-12 !w-auto !min-w-0 !flex-1 !rounded-[24px] !border-berry !bg-transparent !px-4 !text-[16px] !font-bold !text-berry hover:!bg-berry/5 active:!bg-berry/10"
         >
           <span className="flex items-center justify-center gap-2">
             <ShoppingCart className="h-5 w-5" />
-            إضافة للسلة
+            {isOutOfStock ? "غير متوفر" : "إضافة للسلة"}
           </span>
         </AppButton>
         <AppButton
           type="button"
+          disabled={isOutOfStock}
           onClick={handleRentNow}
           className="!h-12 !w-auto !min-w-0 !flex-1 !rounded-[24px] !px-4 !text-[16px] !font-bold"
         >

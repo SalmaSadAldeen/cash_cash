@@ -16,6 +16,27 @@ export type CartLineView =
   | { type: "server"; item: CartItem }
   | ({ type: "guest" } & GuestCartLine);
 
+export interface AddCartLineInput {
+  productId: number;
+  quantity: number;
+  name?: string;
+  imageUrl?: string;
+  unitPrice?: number | string;
+}
+
+function parseNumericPrice(price: number | string | undefined): number | null {
+  if (typeof price === "number") {
+    return Number.isFinite(price) ? price : null;
+  }
+  if (typeof price === "string") {
+    const cleaned = price.replace(/[^0-9.-]/g, "");
+    if (!cleaned) return null;
+    const parsed = Number(cleaned);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+  return null;
+}
+
 export function useCart() {
   const { hasHydrated, isAuthenticated } = useAuth();
   const {
@@ -48,9 +69,7 @@ export function useCart() {
   const clearStore = useCartStore((state) => state.clearCart);
   const setLoading = useCartStore((state) => state.setLoading);
   const setError = useCartStore((state) => state.setError);
-  const queryErrorMessage = cartQuery.error
-    ? cartApiErrorMessage
-    : null;
+  const queryErrorMessage = cartQuery.error ? cartApiErrorMessage : null;
 
   useEffect(() => {
     if (!isGuestCartReady) {
@@ -76,7 +95,7 @@ export function useCart() {
       return;
     }
 
-    setLoading(cartQuery.isPending || cartQuery.isFetching);
+    setLoading(cartQuery.isFetching);
     if (cartQuery.data) {
       setServerCart(cartQuery.data);
       if (!cartQuery.error) setError(null);
@@ -101,8 +120,7 @@ export function useCart() {
   ]);
 
   const activeMode = isAuthenticated ? "server" : "guest";
-  const activeServerCart =
-    activeMode === "server" ? serverCart : null;
+  const activeServerCart = activeMode === "server" ? serverCart : null;
   const items: CartLineView[] =
     activeMode === "server"
       ? (activeServerCart?.items.map((item) => ({
@@ -134,20 +152,46 @@ export function useCart() {
   );
 
   const addItem = useCallback(
-    async ({ productId, quantity }: { productId: number; quantity: number }) => {
-      if (!hasHydrated) {
-        setError("انتظر حتى تكتمل قراءة حالة تسجيل الدخول.");
-        return false;
+    async ({
+      productId,
+      quantity,
+      name,
+      imageUrl,
+      unitPrice,
+    }: AddCartLineInput) => {
+      if (
+        typeof window !== "undefined" &&
+        !useAuthStore.getState().hasHydrated &&
+        !useAuthStore.persist?.hasHydrated()
+      ) {
+        await new Promise<void>((resolve) => {
+          const timer = window.setTimeout(() => {
+            unsubscribe();
+            resolve();
+          }, 800);
+
+          const unsubscribe = useAuthStore.subscribe((state) => {
+            if (state.hasHydrated) {
+              window.clearTimeout(timer);
+              unsubscribe();
+              resolve();
+            }
+          });
+        });
       }
 
-      if (activeMode === "server") {
+      const authState = useAuthStore.getState();
+      const currentMode = authState.isAuthenticated ? "server" : "guest";
+
+      if (currentMode === "server") {
         return runServerAction(() =>
           addServerItem({ productId, quantity }),
         );
       }
 
-      addGuestStorageItem({ productId, quantity });
-      addGuestItem({ productId, quantity });
+      const payload = { productId, quantity, name, imageUrl, unitPrice };
+      addGuestStorageItem(payload);
+      addGuestItem(payload);
       return (
         Number.isSafeInteger(productId) &&
         productId > 0 &&
@@ -156,13 +200,10 @@ export function useCart() {
       );
     },
     [
-      activeMode,
       addGuestItem,
       addGuestStorageItem,
       addServerItem,
-      hasHydrated,
       runServerAction,
-      setError,
     ],
   );
 
@@ -280,8 +321,26 @@ export function useCart() {
     activeMode === "server"
       ? (activeServerCart?.totalItems ?? 0)
       : guestCartItems.reduce((total, item) => total + item.quantity, 0);
+
+  const guestTotalAmount = (() => {
+    let sum = 0;
+    let hasAnyPrice = false;
+
+    for (const line of guestCartItems) {
+      const numericUnit = parseNumericPrice(line.unitPrice);
+      if (numericUnit !== null) {
+        sum += numericUnit * line.quantity;
+        hasAnyPrice = true;
+      }
+    }
+
+    return hasAnyPrice ? sum.toFixed(2) : null;
+  })();
+
   const totalAmount =
-    activeMode === "server" ? activeServerCart?.totalAmount ?? null : null;
+    activeMode === "server"
+      ? (activeServerCart?.totalAmount ?? null)
+      : guestTotalAmount;
 
   return {
     mode: activeMode,
@@ -290,11 +349,13 @@ export function useCart() {
     totalAmount,
     isLoading:
       !hasHydrated ||
-      (activeMode === "guest" ? !isGuestCartReady : isLoading || cartQuery.isFetching),
-    isInitialLoading:
       (activeMode === "guest"
         ? !isGuestCartReady
-        : !activeServerCart && (cartQuery.isPending || cartQuery.isFetching)),
+        : isLoading || cartQuery.isFetching),
+    isInitialLoading:
+      activeMode === "guest"
+        ? !isGuestCartReady
+        : !activeServerCart && cartQuery.isFetching,
     error: error ?? cartApiErrorMessage,
     addItem,
     updateQuantity,

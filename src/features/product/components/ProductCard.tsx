@@ -11,6 +11,8 @@ type ProductCardProps = {
 };
 
 export function ProductCard({ product }: ProductCardProps) {
+  const displayImage = product.cardImage ?? product.images[0] ?? "";
+
   return (
     <Link
       href={`/product/${product.id}`}
@@ -20,9 +22,9 @@ export function ProductCard({ product }: ProductCardProps) {
     >
       <article>
         <div className="relative aspect-[4/3] w-full overflow-hidden rounded-t-2xl bg-surface-bg">
-          {product.cardImage || product.images[0] ? (
+          {displayImage ? (
             <Image
-              src={product.cardImage ?? product.images[0]}
+              src={displayImage}
               alt={product.title}
               fill
               sizes="(max-width: 768px) 100vw, 25vw"
@@ -30,9 +32,11 @@ export function ProductCard({ product }: ProductCardProps) {
               unoptimized
             />
           ) : null}
-          <span className="absolute right-3 top-3 rounded-full bg-background px-3 py-1 text-[12px] font-bold text-amber-dark-1">
-            {product.kind === "single" ? "قطعة" : "بكج"}
-          </span>
+          {product.category ? (
+            <span className="absolute right-3 top-3 rounded-full bg-background px-3 py-1 text-[12px] font-bold text-amber-dark-1">
+              {product.category}
+            </span>
+          ) : null}
         </div>
 
         <div className="flex flex-col gap-2 px-4 py-3">
@@ -49,18 +53,25 @@ export function ProductCard({ product }: ProductCardProps) {
             </div>
           </div>
           <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-1.5" aria-label="ألوان المنتج">
-              {product.colors.map((color) => (
-                <span
-                  key={color.name}
-                  className="h-3 w-3 rounded-full border border-gray-light-2"
-                  style={{ backgroundColor: color.value }}
-                  title={color.label}
-                />
-              ))}
-            </div>
+            {product.colors.length > 0 ? (
+              <div
+                className="flex items-center gap-1.5"
+                aria-label="ألوان المنتج"
+              >
+                {product.colors.map((color) => (
+                  <span
+                    key={color.name}
+                    className="h-3 w-3 rounded-full border border-gray-light-2"
+                    style={{ backgroundColor: color.value }}
+                    title={color.label}
+                  />
+                ))}
+              </div>
+            ) : (
+              <span />
+            )}
             <p className="shrink-0 text-right font-sans text-[14px] font-bold leading-[100%] tracking-[0] text-amber">
-              {product.price} {product.currency}
+              {product.priceRaw ?? product.price} {product.currency}
             </p>
           </div>
         </div>
