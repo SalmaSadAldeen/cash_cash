@@ -25,13 +25,7 @@ export function StoreFooter() {
     <footer
       dir="rtl"
       id="footer"
-      className="
-        relative w-full scroll-mt-20
-        overflow-hidden
-        border-t-[0.5px] border-white
-        bg-[#5F123A]
-        font-sans text-white
-      "
+      className="relative w-full scroll-mt-20 overflow-hidden border-t-[0.5px] border-white bg-[#5F123A] font-sans text-white"
     >
       {/* Background decoration */}
       <div
@@ -46,42 +40,14 @@ export function StoreFooter() {
       />
 
       {/* Footer container: 1440 × 336.5 */}
-      <div
-        className="
-          relative z-10 mx-auto
-          flex w-full max-w-[1440px]
-          flex-col justify-between
-          gap-[32px]
-          px-6 py-7
-          sm:px-12
-          lg:h-[336.5px]
-          lg:box-border
-          lg:px-[128px]
-          lg:pt-[32px]
-          lg:pb-[24px]
-        "
-      >
+      <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-col justify-between gap-[32px] px-6 py-7 sm:px-12 lg:box-border lg:h-[336.5px] lg:px-[128px] lg:pt-[32px] lg:pb-[24px]">
         {/* Main Frame: 1184 × 212 */}
         <div
           dir="rtl"
-          className="
-            mx-auto flex w-full max-w-[1184px]
-            flex-col items-center
-            gap-8
-            sm:flex-row sm:items-start sm:justify-between
-            lg:h-[212px]
-            lg:shrink-0
-            lg:justify-between
-            lg:gap-0
-          "
+          className="mx-auto flex w-full max-w-[1184px] flex-col items-center gap-8 sm:flex-row sm:items-start sm:justify-between lg:h-[212px] lg:shrink-0 lg:justify-between lg:gap-0"
         >
           {/* 1. Logo - RIGHT */}
-          <div
-            className="
-              flex w-[212px] shrink-0
-              items-center justify-center
-            "
-          >
+          <div className="flex w-[212px] shrink-0 items-center justify-center">
             <Link
               href="/home"
               className="inline-flex items-center justify-center transition-opacity hover:opacity-90"
@@ -98,14 +64,7 @@ export function StoreFooter() {
           </div>
 
           {/* 2. Quick Links */}
-          <section
-            className="
-              flex w-[90px] shrink-0
-              flex-col items-end
-              gap-[24px]
-              lg:h-[177px]
-            "
-          >
+          <section className="flex w-[90px] shrink-0 flex-col items-end gap-[24px] lg:h-[177px]">
             <h3 className="h-[21px] w-full text-right text-[16px] leading-[21px] font-bold">
               روابط سريعة
             </h3>
@@ -125,14 +84,7 @@ export function StoreFooter() {
           </section>
 
           {/* 3. Policies */}
-          <section
-            className="
-              flex w-[103px] shrink-0
-              flex-col items-end
-              gap-[24px]
-              lg:h-[103px]
-            "
-          >
+          <section className="flex w-[103px] shrink-0 flex-col items-end gap-[24px] lg:h-[103px]">
             <h3 className="h-[21px] w-full text-right text-[16px] leading-[21px] font-bold">
               السياسات
             </h3>
@@ -152,14 +104,7 @@ export function StoreFooter() {
           </section>
 
           {/* 4. Contact Us - LEFT */}
-          <section
-            className="
-              flex w-[245px] shrink-0
-              flex-col items-start
-              gap-[24px]
-              lg:h-[167px]
-            "
-          >
+          <section className="flex w-[245px] shrink-0 flex-col items-start gap-[24px] lg:h-[167px]">
             <h3 className="h-[21px] w-full text-right text-[16px] leading-[21px] font-bold">
               تواصل معنا
             </h3>
@@ -168,11 +113,7 @@ export function StoreFooter() {
               {/* Address: icon on RIGHT */}
               <div
                 dir="rtl"
-                className="
-                  flex min-h-[42px] w-full
-                  flex-row items-start justify-start
-                  gap-[12px]
-                "
+                className="flex min-h-[42px] w-full flex-row items-start justify-start gap-[12px]"
               >
                 <Image
                   src="/icons/location-pin.svg"
@@ -183,14 +124,7 @@ export function StoreFooter() {
                   className={iconClass}
                 />
 
-                <span
-                  className="
-                    flex-1
-                    text-right text-[16px]
-                    leading-[21px] font-light
-                    text-white
-                  "
-                >
+                <span className="flex-1 text-right text-[16px] leading-[21px] font-light text-white">
                   دمشق - برامكة سانا مقابل كلية الهندسة المعمارية
                 </span>
               </div>
@@ -198,22 +132,13 @@ export function StoreFooter() {
               {/* Contact details: 2×2 grid so every 2 icons align vertically */}
               <div
                 dir="rtl"
-                className="
-                  grid w-full
-                  grid-cols-[96px_1fr]
-                  gap-x-[16px] gap-y-[16px]
-                "
+                className="grid w-full grid-cols-[96px_1fr] gap-x-[16px] gap-y-[16px]"
               >
                 {/* Row 1, Col 1: Phone */}
                 <a
                   href="tel:0115555"
                   dir="rtl"
-                  className="
-                    flex h-[24px] w-full
-                    items-center justify-start
-                    gap-[8px]
-                    transition-opacity hover:opacity-75
-                  "
+                  className="flex h-[24px] w-full items-center justify-start gap-[8px] transition-opacity hover:opacity-75"
                 >
                   <Image
                     src="/icons/phone.svg"
@@ -237,12 +162,7 @@ export function StoreFooter() {
                   target="_blank"
                   rel="noopener noreferrer"
                   dir="rtl"
-                  className="
-                    flex h-[24px] w-full
-                    items-center justify-start
-                    gap-[8px]
-                    transition-opacity hover:opacity-75
-                  "
+                  className="flex h-[24px] w-full items-center justify-start gap-[8px] transition-opacity hover:opacity-75"
                 >
                   <Image
                     src="/icons/whatsapp.svg"
@@ -266,12 +186,7 @@ export function StoreFooter() {
                   target="_blank"
                   rel="noopener noreferrer"
                   dir="rtl"
-                  className="
-                    flex h-[24px] w-full
-                    items-center justify-start
-                    gap-[8px]
-                    transition-opacity hover:opacity-75
-                  "
+                  className="flex h-[24px] w-full items-center justify-start gap-[8px] transition-opacity hover:opacity-75"
                 >
                   <Image
                     src="/icons/facebook.svg"
@@ -295,12 +210,7 @@ export function StoreFooter() {
                   target="_blank"
                   rel="noopener noreferrer"
                   dir="rtl"
-                  className="
-                    flex h-[24px] w-full
-                    items-center justify-start
-                    gap-[8px]
-                    transition-opacity hover:opacity-75
-                  "
+                  className="flex h-[24px] w-full items-center justify-start gap-[8px] transition-opacity hover:opacity-75"
                 >
                   <Image
                     src="/icons/instagram.svg"
@@ -323,17 +233,7 @@ export function StoreFooter() {
         </div>
 
         {/* Copyright */}
-        <div
-          className="
-            mx-auto w-full max-w-[1184px]
-            shrink-0
-            border-t border-white/40
-            pt-[16px]
-            text-center
-            text-[14px] leading-[21px]
-            font-light text-white/90
-          "
-        >
+        <div className="mx-auto w-full max-w-[1184px] shrink-0 border-t border-white/40 pt-[16px] text-center text-[14px] leading-[21px] font-light text-white/90">
           © 2025 كشكش لتأجير ديكورات المناسبات — جميع الحقوق محفوظة
         </div>
       </div>

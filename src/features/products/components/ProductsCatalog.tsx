@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ChevronLeft, ChevronRight, Search, SlidersHorizontal, X } from "lucide-react";
+import { SlidersHorizontal, X } from "lucide-react";
 import { useProducts } from "../hooks/use-products";
 import { ProductCard } from "./ProductCard";
 import { ProductsCategoryTabs } from "./ProductsCategoryTabs";
@@ -10,6 +10,7 @@ import {
   ProductsSortDropdown,
   type SortOption,
 } from "./ProductsSortDropdown";
+import { Pagination } from"../../../shared/components/ui/Pagination"; // تأكدي من مسار الاستيراد حسب مكان الملف عندك
 
 export function ProductsCatalog() {
   const {
@@ -70,38 +71,68 @@ export function ProductsCatalog() {
             />
           </div>
 
-        
-         
-
-          {isLoading && (
+          {isLoading && products.length === 0 && (
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
               {Array.from({ length: 8 }).map((_, idx) => (
                 <div
-                  key={`skeleton-${idx}`} className="flex flex-col gap-2.5 rounded-[24px] border border-gray-light-2/80 bg-background p-3" > <div className="aspect-[4/3] w-full animate-pulse rounded-[16px] bg-surface-bg" /> <div className="h-4 w-2/3 animate-pulse rounded-full bg-surface-bg" /> <div className="h-3 w-1/2 animate-pulse rounded-full bg-surface-bg" /> <div className="h-4 w-1/3 animate-pulse rounded-full bg-surface-bg" /> </div> ))} </div> )}  {!isLoading && error && ( <div className="flex flex-col items-center justify-center rounded-[24px] border border-danger/30 bg-background px-6 py-12 text-center"> <p className="mb-3 text-sm font-medium text-danger"> {error.userMessage} </p> <button type="button" onClick={refetch} className="rounded-full bg-berry-dark-2 px-5 py-2 text-xs font-medium text-background hover:opacity-95" > إعادة المحاولة </button> </div> )}  {!isLoading && !error && products.length === 0 && ( <div className="flex flex-col items-center justify-center rounded-[24px] border border-gray-light-2 bg-background px-6 py-14 text-center"> <p className="mb-1 text-sm font-medium text-gray-dark-2"> لا توجد منتجات مطابقة للفلاتر الحالية. </p> <p className="mb-4 text-xs text-gray"> جرّب تغيير التصنيف أو السعر أو إعادة ضبط الفلاتر. </p> <button type="button" onClick={resetFilters} className="rounded-full bg-berry-dark-2 px-5 py-2 text-xs font-medium text-background hover:opacity-95" > إعادة ضبط الفلاتر </button> </div> )}  {!isLoading && !error && products.length > 0 && ( <> <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4"> {products.map((product) => ( <ProductCard key={product.id} product={product} /> ))} </div>  {/* الترقيم */} {meta.totalPages > 1 && ( <div className="mt-8 flex items-center justify-center gap-2"> <button type="button" disabled={filters.page <= 1} onClick={() => updateFilter("page", filters.page - 1)} aria-label="الصفحة السابقة" className="flex h-9 w-9 items-center justify-center rounded-full border border-gray-light-2 bg-background text-gray-dark-2 disabled:opacity-40 hover:border-berry-dark-2" > <ChevronRight className="h-4 w-4" /> </button>  {Array.from({ length: meta.totalPages }).map((_, idx) => { const pageNum = idx + 1; const active = pageNum === filters.page; return ( <button key={`page-${pageNum}`}
-                        type="button"
-                        onClick={() => updateFilter("page", pageNum)}
-                        className={`h-9 min-w-9 rounded-full px-3 text-xs font-medium transition-colors ${
-                          active
-                            ? "bg-berry-dark-2 text-background"
-                            : "border border-gray-light-2 bg-background text-gray-dark-2 hover:border-berry-dark-2"
-                        }`}
-                      >
-                        {pageNum}
-                      </button>
-                    );
-                  })}
-
-                  <button
-                    type="button"
-                    disabled={filters.page >= meta.totalPages}
-                    onClick={() => updateFilter("page", filters.page + 1)}
-                    aria-label="الصفحة التالية"
-                    className="flex h-9 w-9 items-center justify-center rounded-full border border-gray-light-2 bg-background text-gray-dark-2 disabled:opacity-40 hover:border-berry-dark-2"
-                  >
-                    <ChevronLeft className="h-4 w-4" />
-                  </button>
+                  key={`skeleton-${idx}`}
+                  className="flex flex-col gap-2.5 rounded-[24px] border border-gray-light-2/80 bg-background p-3"
+                >
+                  <div className="aspect-[4/3] w-full animate-pulse rounded-[16px] bg-surface-bg" />
+                  <div className="h-4 w-2/3 animate-pulse rounded-full bg-surface-bg" />
+                  <div className="h-3 w-1/2 animate-pulse rounded-full bg-surface-bg" />
+                  <div className="h-4 w-1/3 animate-pulse rounded-full bg-surface-bg" />
                 </div>
-              )}
+              ))}
+            </div>
+          )}
+
+          {!isLoading && products.length === 0 && error && (
+            <div className="flex flex-col items-center justify-center rounded-[24px] border border-danger/30 bg-background px-6 py-12 text-center">
+              <p className="mb-3 text-sm font-medium text-danger">
+                {error.userMessage}
+              </p>
+              <button
+                type="button"
+                onClick={refetch}
+                className="rounded-full bg-berry-dark-2 px-5 py-2 text-xs font-medium text-background hover:opacity-95"
+              >
+                إعادة المحاولة
+              </button>
+            </div>
+          )}
+
+          {!isLoading && !error && products.length === 0 && (
+            <div className="flex flex-col items-center justify-center rounded-[24px] border border-gray-light-2 bg-background px-6 py-14 text-center">
+              <p className="mb-1 text-sm font-medium text-gray-dark-2">
+                لا توجد منتجات مطابقة للفلاتر الحالية.
+              </p>
+              <p className="mb-4 text-xs text-gray">
+                جرّب تغيير التصنيف أو السعر أو إعادة ضبط الفلاتر.
+              </p>
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="rounded-full bg-berry-dark-2 px-5 py-2 text-xs font-medium text-background hover:opacity-95"
+              >
+                إعادة ضبط الفلاتر
+              </button>
+            </div>
+          )}
+
+          {products.length > 0 && (
+            <>
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
+                {products.map((product) => (
+                  <ProductCard key={product.id} product={product} />
+                ))}
+              </div>
+
+              <Pagination
+                page={filters.page}
+                totalPages={meta.totalPages}
+                onPageChange={(nextPage) => updateFilter("page", nextPage)}
+              />
             </>
           )}
         </div>

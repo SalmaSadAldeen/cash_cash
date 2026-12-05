@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import {
   getProductsApi,
   type PaginationMeta,
@@ -43,78 +44,79 @@ const DEFAULT_FILTERS: UseProductsFilters = {
 };
 
 export function useProducts(initialFilters?: Partial<UseProductsFilters>) {
-  const [filters, setFilters] = React.useState<UseProductsFilters>({
+  const [filters, setFilters] = React.useState<UseProductsFilters>(() => ({
     ...DEFAULT_FILTERS,
     ...initialFilters,
-  });
+  }));
 
-  const [products, setProducts] = React.useState<Product[]>([]);
-  const [meta, setMeta] = React.useState<PaginationMeta>({
-    page: 1,
-    limit: filters.limit,
-    total: 0,
-    totalPages: 1,
-  });
-  const [isLoading, setIsLoading] = React.useState<boolean>(true);
-  const [error, setError] = React.useState<ApiError | null>(null);
-  const [tick, setTick] = React.useState<number>(0);
+  const [debouncedQuery, setDebouncedQuery] = React.useState(filters.q);
 
   React.useEffect(() => {
-    const controller = new AbortController();
-    let active = true;
+    const trimmedQuery = filters.q.trim();
 
-    async function load() {
-      setIsLoading(true);
-      setError(null);
+    if (!trimmedQuery) {
+      const timeoutId = window.setTimeout(() => {
+        setDebouncedQuery("");
+      }, 0);
 
-      const normalizedCategory =
-        !filters.category || filters.category === "الكل"
-          ? undefined
-          : filters.category;
-
-      const apiParams: ProductsQueryParams = {
-        ...(filters.q.trim() ? { q: filters.q.trim() } : {}),
-        ...(normalizedCategory ? { category: normalizedCategory } : {}),
-        ...(filters.minPrice ? { minPrice: filters.minPrice } : {}),
-        ...(filters.maxPrice ? { maxPrice: filters.maxPrice } : {}),
-        page: filters.page,
-        limit: filters.limit,
-        sort: filters.sort,
-        order: filters.order,
-      };
-
-      try {
-        const res = await getProductsApi(apiParams, controller.signal);
-        if (!active) return;
-
-        setProducts(res.data ?? []);
-        setMeta(
-          res.meta ?? {
-            page: filters.page,
-            limit: filters.limit,
-            total: 0,
-            totalPages: 1,
-          }
-        );
-      } catch (err) {
-        if (!active || controller.signal.aborted) return;
-
-        setError(normalizeApiError(err));
-      } finally {
-        if (active) {
-          setIsLoading(false);
-        }
-      }
+      return () => window.clearTimeout(timeoutId);
     }
 
-    const timeoutId = window.setTimeout(load, filters.q.trim() ? 300 : 0);
+    const timeoutId = window.setTimeout(() => {
+      setDebouncedQuery(trimmedQuery);
+    }, 300);
 
-    return () => {
-      window.clearTimeout(timeoutId);
-      active = false;
-      controller.abort();
+    return () => window.clearTimeout(timeoutId);
+  }, [filters.q]);
+
+  const effectiveQuery = debouncedQuery;
+
+  const apiParams = React.useMemo<ProductsQueryParams>(() => {
+    const normalizedCategory =
+      !filters.category || filters.category === "الكل"
+        ? undefined
+        : filters.category;
+
+    return {
+      ...(effectiveQuery ? { q: effectiveQuery } : {}),
+      ...(normalizedCategory ? { category: normalizedCategory } : {}),
+      ...(filters.minPrice ? { minPrice: filters.minPrice } : {}),
+      ...(filters.maxPrice ? { maxPrice: filters.maxPrice } : {}),
+      page: filters.page,
+      limit: filters.limit,
+      sort: filters.sort,
+      order: filters.order,
     };
-  }, [filters, tick]);
+  }, [
+    effectiveQuery,
+    filters.category,
+    filters.minPrice,
+    filters.maxPrice,
+    filters.page,
+    filters.limit,
+    filters.sort,
+    filters.order,
+  ]);
+
+  const query = useQuery({
+    queryKey: ["products", apiParams],
+    queryFn: ({ signal }) => getProductsApi(apiParams, signal),
+    placeholderData: keepPreviousData,
+    staleTime: 30_000,
+    gcTime: 5 * 60_000,
+  });
+
+  const products: Product[] = query.data?.data ?? [];
+  const meta: PaginationMeta =
+    query.data?.meta ?? {
+      page: filters.page,
+      limit: filters.limit,
+      total: 0,
+      totalPages: 1,
+    };
+  const error: ApiError | null = query.error
+    ? normalizeApiError(query.error)
+    : null;
 
   const updateFilter = React.useCallback(
     <K extends keyof UseProductsFilters>(
@@ -137,15 +139,16 @@ export function useProducts(initialFilters?: Partial<UseProductsFilters>) {
     }));
   }, []);
 
-  const refetch = React.useCallback(() => {
-    setTick((prev) => prev + 1);
-  }, []);
+  const refetch = () => {
+    void query.refetch();
+  };
 
   return {
     products,
     meta,
     filters,
-    isLoading,
+    isLoading: query.isLoading,
+    isFetching: query.isFetching,
     error,
     updateFilter,
     resetFilters,
