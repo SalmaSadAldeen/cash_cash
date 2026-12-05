@@ -30,6 +30,7 @@ export type Product = {
   currency: string;
   rating: number;
   category: string;
+  productType?: string;
 };
 
 export type ProductSelectionState = {
