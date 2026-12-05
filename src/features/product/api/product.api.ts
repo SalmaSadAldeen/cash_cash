@@ -121,13 +121,8 @@ export async function fetchRelatedProducts(
   const response = await apiClient.get("/products", {
     signal,
     params: {
-<<<<<<< HEAD
-      limit: 10,
-      ...(category ? { category } : {}),
-=======
       limit: 6,
       ...(productType ? { productType } : {}),
->>>>>>> feature/cart-refinements
     },
   });
 
