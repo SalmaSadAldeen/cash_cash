@@ -1,20 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import {
-  ArrowLeft,
-  Box,
-  Calendar,
-  Check,
-  Copy,
-  MapPin,
-} from "lucide-react";
+import Image from "next/image";
+import { ArrowLeft, Check } from "lucide-react";
 import {
   formatOrderMoney,
   getOrderItemsCount,
 } from "../hooks/order-helpers";
 import type { Order } from "../types/order";
 import { OrderStatusBadge } from "@/shared/components/ui/order-status-badge";
+
 export interface OrderCardProps {
   order: Order;
   isCancelling?: boolean;
@@ -72,10 +67,10 @@ export function OrderCard({
   };
 
   return (
-    <article className="rounded-2xl border border-[var(--color-gray-light-2)] bg-[var(--color-background)] p-5 transition-colors hover:border-[var(--color-berry)]/40 sm:px-6">
+    <article className="rounded-2xl border border-gray-light-2 bg-background p-5 transition-colors hover:border-berry/40 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2.5">
-          <h2 className="text-base font-bold text-[var(--color-gray-dark-2)] sm:text-lg">
+          <h2 className="text-base font-bold text-gray-dark-2 sm:text-lg">
             {eventDateText}
           </h2>
           <OrderStatusBadge status={order.status} />
@@ -88,34 +83,71 @@ export function OrderCard({
           }}
           title="نسخ رقم الحجز"
           aria-label={`نسخ رقم الحجز ${cleanNumber}`}
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--color-gray-dark-1)] transition-colors hover:text-[var(--color-berry)]"
+          className="inline-flex h-[21px] w-[47px] shrink-0 items-center justify-center gap-1 opacity-100 text-gray-dark-1 transition-colors hover:text-berry"
         >
-          <span dir="ltr">#{cleanNumber}</span>
+          <span
+            dir="ltr"
+            className="truncate font-sans text-[12px] font-light leading-none tracking-normal"
+          >
+            #{cleanNumber}
+          </span>
           {copied ? (
-            <Check className="h-4 w-4 text-[var(--color-success)]" />
+            <Check className="h-[20px] w-[20px] shrink-0 text-success" />
           ) : (
-            <Copy className="h-4 w-4 text-[var(--color-gray)]" />
+            <Image
+              src="/icons/copy.svg"
+              alt=""
+              width={20}
+              height={20}
+              unoptimized
+              aria-hidden="true"
+              className="h-[20px] w-[20px] shrink-0 object-contain"
+            />
           )}
         </button>
       </div>
 
-      <div className="mt-3.5 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-[var(--color-gray-dark-1)] sm:text-sm">
+      <div className="mt-3.5 flex flex-wrap items-center gap-x-6 gap-y-2 font-sans text-[16px] font-light leading-none tracking-normal text-gray-dark-1">
         <div className="inline-flex items-center gap-1.5">
-          <Calendar className="h-4 w-4 shrink-0 text-[var(--color-gray)]" />
+          <Image
+            src="/icons/date.svg"
+            alt=""
+            width={20}
+            height={20}
+            unoptimized
+            aria-hidden="true"
+            className="h-[20px] w-[20px] shrink-0 object-contain"
+          />
           <span>تاريخ الطلب</span>
-          <span dir="ltr" className="font-medium text-[var(--color-gray-dark-2)]">
+          <span dir="ltr" className="font-light text-gray-dark-2">
             {createdDateText}
           </span>
         </div>
 
         <div className="inline-flex items-center gap-1.5">
-          <MapPin className="h-4 w-4 shrink-0 text-[var(--color-gray)]" />
-          <span className="text-[var(--color-gray-dark-2)]">{addressText}</span>
+          <Image
+            src="/icons/location-pin.svg"
+            alt=""
+            width={20}
+            height={20}
+            unoptimized
+            aria-hidden="true"
+            className="h-[20px] w-[20px] shrink-0 object-contain"
+          />
+          <span className="font-light text-gray-dark-2">{addressText}</span>
         </div>
 
         <div className="inline-flex items-center gap-1.5">
-          <Box className="h-4 w-4 shrink-0 text-[var(--color-gray)]" />
-          <span className="font-medium text-[var(--color-gray-dark-2)]">
+          <Image
+            src="/icons/count.svg"
+            alt=""
+            width={20}
+            height={20}
+            unoptimized
+            aria-hidden="true"
+            className="h-[20px] w-[20px] shrink-0 object-contain"
+          />
+          <span className="font-light text-gray-dark-2">
             {totalItems} {totalItems === 1 ? "قطعة" : "قطع"}
           </span>
         </div>
@@ -126,7 +158,7 @@ export function OrderCard({
           {order.services.map((service) => (
             <span
               key={service}
-              className="rounded-full border border-[var(--color-gray-light-2)] bg-[var(--color-surface-bg)] px-3 py-0.5 text-xs font-medium text-[var(--color-gray-dark-1)]"
+              className="rounded-full border border-gray-light-2 bg-surface-bg px-3 py-0.5 text-xs font-medium text-gray-dark-1"
             >
               {service}
             </span>
@@ -134,8 +166,8 @@ export function OrderCard({
         </div>
       ) : null}
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--color-gray-light-2)] pt-3.5">
-        <p className="text-sm font-bold text-[var(--color-berry)] sm:text-base">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-gray-light-2 pt-3.5">
+        <p className="font-sans text-[20px] font-bold leading-none tracking-normal text-berry">
           <span>الإجمالي: </span>
           <span>{formatOrderMoney(order.totalAmount, currency)}</span>
         </p>
@@ -143,7 +175,7 @@ export function OrderCard({
         <button
           type="button"
           onClick={() => onSelectOrder?.(order.id)}
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--color-berry)] transition-colors hover:text-[var(--color-primary-hover)] sm:text-sm"
+          className="inline-flex items-center gap-1.5 text-xs font-bold text-berry transition-colors hover:text-primary-hover sm:text-sm"
         >
           <span>عرض التفاصيل</span>
           <ArrowLeft className="h-4 w-4" />

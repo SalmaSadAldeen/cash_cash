@@ -9,7 +9,7 @@ export interface FetchOrdersParams {
   order?: "asc" | "desc";
 }
 
-function unwrapOrderPayload(payload: unknown): Order {
+function unwrapOrderPayload<T>(payload: T | { data?: T }): T {
   if (
     payload &&
     typeof payload === "object" &&
@@ -17,9 +17,9 @@ function unwrapOrderPayload(payload: unknown): Order {
     payload.data &&
     typeof payload.data === "object"
   ) {
-    return payload.data as Order;
+    return payload.data as T;
   }
-  return payload as Order;
+  return payload as T;
 }
 
 export async function fetchOrders(
@@ -41,25 +41,8 @@ export async function fetchOrderById(orderId: number | string): Promise<Order> {
 export async function cancelOrderById(
   orderId: number | string
 ): Promise<Partial<Order>> {
-  const response = await apiClient.patch<
+  const response = await apiClient.delete<
     { data?: Partial<Order> } | Partial<Order>
-  >(`/orders/${orderId}/cancel`);
-
-  const payload = response.data;
-
-  if (
-    payload &&
-    typeof payload === "object" &&
-    "data" in payload &&
-    payload.data &&
-    typeof payload.data === "object"
-  ) {
-    return payload.data as Partial<Order>;
-  }
-
-  return (payload as Partial<Order>) ?? {
-    id: Number(orderId),
-    status: "cancelled",
-    canCancel: false,
-  };
+  >(`/orders/${orderId}`);
+  return unwrapOrderPayload(response.data);
 }

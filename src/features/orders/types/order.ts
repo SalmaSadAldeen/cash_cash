@@ -2,6 +2,7 @@ export type OrderStatus =
   | "pending"
   | "confirmed"
   | "preparing"
+  | "out_for_delivery"
   | "shipped"
   | "delivered"
   | "completed"
@@ -17,6 +18,7 @@ export interface OrderTabCounts {
 
 export interface OrderItem {
   id: number | string;
+  productId?: number;
   name: string;
   quantity: number;
   unitPrice: number;
@@ -59,11 +61,22 @@ export interface Order {
   canCancel?: boolean;
   delivery?: OrderDeliveryInfo;
   pricing?: OrderPricingBreakdown;
+  paymentSummary?: {
+    paymentId: number;
+    status: string;
+    method: string;
+  };
   items: OrderItem[];
   services?: string[];
 }
 export interface OrdersListResponse {
   data: Order[];
+  meta?: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
   total?: number;
   page?: number;
   limit?: number;
