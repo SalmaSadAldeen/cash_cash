@@ -32,12 +32,14 @@ const apiProductSchema = z.object({
   name: z.string().optional(),
   title: z.string().optional(),
   description: z.string().optional(),
-  category: z.string().optional(),
-  price: z.union([z.string(), z.number()]).optional(),
-  stock: z.number().optional(),
-  images: z.array(z.string()).optional(),
+  category: z.string().nullable().optional(),
+  productType: z.string().nullable().optional(),
+  themes: z.array(z.unknown()).optional(),
+  price: z.union([z.string(), z.number()]).nullable().optional(),
+  stock: z.number().nullable().optional(),
+  images: z.array(z.string()).nullable().optional(),
   imageUrl: z.string().nullable().optional(),
-  isActive: z.boolean().optional(),
+  isActive: z.boolean().nullable().optional(),
 });
 
 const productResponseSchema = z.union([
@@ -86,10 +88,11 @@ function mapApiProductToProduct(
     packageItems: [],
     deposit: 0,
     price: Number.isFinite(numericPrice) ? numericPrice : 0,
-    priceRaw: raw.price !== undefined ? String(raw.price) : undefined,
+    priceRaw: raw.price != null ? String(raw.price) : undefined,
     currency: "SYP",
     rating: averageRating,
-    category: raw.category ?? "",
+    category: raw.category ?? raw.productType ?? "",
+    productType: raw.productType ?? undefined,
   };
 }
 
@@ -112,14 +115,14 @@ export async function fetchProductDetails(
 
 export async function fetchRelatedProducts(
   currentProductId: string,
-  category?: string,
+  productType?: string,
   signal?: AbortSignal
 ): Promise<Product[]> {
   const response = await apiClient.get("/products", {
     signal,
     params: {
       limit: 6,
-      ...(category ? { category } : {}),
+      ...(productType ? { productType } : {}),
     },
   });
 

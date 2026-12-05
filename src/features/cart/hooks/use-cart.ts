@@ -110,7 +110,6 @@ export function useCart() {
     cartQuery.data,
     cartQuery.error,
     cartQuery.isFetching,
-    cartQuery.isPending,
     queryErrorMessage,
     setError,
     setGuestItems,
@@ -322,31 +321,49 @@ export function useCart() {
       ? (activeServerCart?.totalItems ?? 0)
       : guestCartItems.reduce((total, item) => total + item.quantity, 0);
 
-  const guestTotalAmount = (() => {
-    let sum = 0;
-    let hasAnyPrice = false;
+  const unitPricesSum =
+    activeMode === "server"
+      ? (activeServerCart?.items.reduce(
+          (sum, item) => sum + (parseNumericPrice(item.unitPrice) ?? 0),
+          0,
+        ) ?? 0)
+      : guestCartItems.reduce(
+          (sum, item) => sum + (parseNumericPrice(item.unitPrice) ?? 0),
+          0,
+        );
 
-    for (const line of guestCartItems) {
-      const numericUnit = parseNumericPrice(line.unitPrice);
-      if (numericUnit !== null) {
-        sum += numericUnit * line.quantity;
-        hasAnyPrice = true;
-      }
-    }
+  const itemsSubtotalSum =
+    activeMode === "server"
+      ? (activeServerCart?.items.reduce((sum, item) => {
+          const sub = parseNumericPrice(item.subtotal);
+          if (sub !== null) return sum + sub;
+          const unit = parseNumericPrice(item.unitPrice) ?? 0;
+          return sum + unit * item.quantity;
+        }, 0) ?? 0)
+      : guestCartItems.reduce((sum, item) => {
+          const unit = parseNumericPrice(item.unitPrice) ?? 0;
+          return sum + unit * item.quantity;
+        }, 0);
 
-    return hasAnyPrice ? sum.toFixed(2) : null;
-  })();
+  const firstPaymentUnderPrice = unitPricesSum / 2;
+  const firstPaymentUnderTotal = itemsSubtotalSum / 2;
 
   const totalAmount =
     activeMode === "server"
       ? (activeServerCart?.totalAmount ?? null)
-      : guestTotalAmount;
+      : itemsSubtotalSum > 0 || guestCartItems.length > 0
+        ? itemsSubtotalSum.toFixed(2)
+        : null;
 
   return {
     mode: activeMode,
     items,
     totalQuantity,
     totalAmount,
+    unitPricesSum,
+    itemsSubtotalSum,
+    firstPaymentUnderPrice,
+    firstPaymentUnderTotal,
     isLoading:
       !hasHydrated ||
       (activeMode === "guest"
