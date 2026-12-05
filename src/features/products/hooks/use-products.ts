@@ -39,7 +39,7 @@ const DEFAULT_FILTERS: UseProductsFilters = {
   sort: "createdAt",
   order: "desc",
   page: 1,
-  limit: 4,
+  limit: 5,
 };
 
 export function useProducts(initialFilters?: Partial<UseProductsFilters>) {
@@ -67,11 +67,16 @@ export function useProducts(initialFilters?: Partial<UseProductsFilters>) {
       setIsLoading(true);
       setError(null);
 
+      const normalizedCategory =
+        !filters.category || filters.category === "الكل"
+          ? undefined
+          : filters.category;
+
       const apiParams: ProductsQueryParams = {
-        q: filters.q,
-        category: filters.category,
-        minPrice: filters.minPrice,
-        maxPrice: filters.maxPrice,
+        ...(filters.q.trim() ? { q: filters.q.trim() } : {}),
+        ...(normalizedCategory ? { category: normalizedCategory } : {}),
+        ...(filters.minPrice ? { minPrice: filters.minPrice } : {}),
+        ...(filters.maxPrice ? { maxPrice: filters.maxPrice } : {}),
         page: filters.page,
         limit: filters.limit,
         sort: filters.sort,

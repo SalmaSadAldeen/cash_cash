@@ -36,6 +36,7 @@ export function HeroSection() {
   return (
     // Figma: 1441 × 822
     <section
+      id="home-hero"
       dir="rtl"
       className="relative h-[520px] w-full overflow-hidden bg-berry-dark-2 font-sans sm:h-[640px] lg:h-[822px]"
     >

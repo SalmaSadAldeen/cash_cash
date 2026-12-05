@@ -31,23 +31,35 @@ export function StoreNavbarDrawers({
     e: React.MouseEvent<HTMLAnchorElement>,
     href: string
   ) => {
-    onCloseMobileMenu();
-
     if (href === "#footer") {
-      const footerEl = document.getElementById("footer");
-      if (footerEl) {
-        e.preventDefault();
-        footerEl.scrollIntoView({ behavior: "smooth" });
-      }
+      e.preventDefault();
+      onCloseMobileMenu();
+
+      const scrollToFooter = () => {
+        const footerEl = document.getElementById("footer");
+        if (footerEl) {
+          footerEl.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      };
+
+      window.requestAnimationFrame(() => {
+        window.setTimeout(scrollToFooter, 50);
+      });
+      return;
     }
+
+    onCloseMobileMenu();
   };
 
   return (
-    <div className="border-t border-gray-light-2/70 bg-surface-bg px-4 py-4 font-sans lg:hidden">
+    <div
+      dir="rtl"
+      className="border-t border-gray-light-2/70 bg-surface-bg px-4 py-4 text-right font-sans lg:hidden"
+    >
       <nav aria-label="قائمة الموبايل" className="flex flex-col gap-3">
         {navLinks.map((link) => (
           <Link
-            key={link.href}
+            key={`${link.href}-${link.label}`}
             href={link.href}
             onClick={(e) => handleLinkClick(e, link.href)}
             className="rounded-xl px-3 py-2 text-base leading-none font-light text-gray-dark-2 transition-colors hover:bg-background/70 hover:font-medium hover:text-berry"

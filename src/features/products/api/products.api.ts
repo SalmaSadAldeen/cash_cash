@@ -31,7 +31,7 @@ export async function getProductsApi(
   if (maxPrice) queryParams.maxPrice = maxPrice;
 
   queryParams.page = params.page ?? 1;
-  queryParams.limit = params.limit ?? 20;
+  queryParams.limit = params.limit ?? 4;
   queryParams.sort = params.sort ?? "createdAt";
   queryParams.order = params.order ?? "desc";
 

@@ -15,9 +15,11 @@ const NAV_LINKS: readonly NavLinkItem[] = [
   { href: "/home", label: "الرئيسية" },
   { href: "/products", label: "منتجاتنا" },
   { href: "/orders", label: "حجوزاتي" },
-  { href: "/about", label: "من نحن" },
+  { href: "#footer", label: "من نحن" },
   { href: "#footer", label: "تواصل معنا" },
 ];
+
+const subscribeNoop = () => () => {};
 
 export interface StoreNavbarProps {
   cartCount?: number;
@@ -31,9 +33,38 @@ export function StoreNavbar({ cartCount = 0 }: StoreNavbarProps) {
 
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
 
-  const isLoggedIn = Boolean(isAuthenticated && user);
+  // حالة تسجيل الدخول محفوظة بالـ localStorage (persist)، فالسيرفر ما بيعرفها.
+  // منستنى لحتى يركب الكومبوننت عالمتصفح لنتجنب hydration mismatch.
+  const isMounted = React.useSyncExternalStore(
+    subscribeNoop,
+    () => true,
+    () => false,
+  );
+  const isLoggedIn = isMounted && Boolean(isAuthenticated && user);
 
-  const handleContactClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+  // بالصفحة الرئيسية: النافبار شفاف فوق أول قسم (الهيرو) فقط
+  const isHome = pathname === "/home" || pathname === "/";
+  const [overHero, setOverHero] = React.useState(isHome);
+
+  React.useEffect(() => {
+    if (!isHome) return;
+    const NAV_HEIGHT = 80;
+    const update = () => {
+      const hero = document.getElementById("home-hero");
+      const heroBottom = hero ? hero.offsetTop + hero.offsetHeight : 822;
+      setOverHero(window.scrollY < heroBottom - NAV_HEIGHT);
+    };
+    const raf = window.requestAnimationFrame(update);
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, [isHome]);
+
+  const handleFooterClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     const footerEl = document.getElementById("footer");
     if (footerEl) {
       e.preventDefault();
@@ -44,8 +75,14 @@ export function StoreNavbar({ cartCount = 0 }: StoreNavbarProps) {
   return (
     <header
       dir="rtl"
-      className={`sticky top-0 z-40 h-[80px] w-full text-right font-sans ${
-        pathname === "/checkout" ? "checkout-navbar" : "bg-surface-bg"
+      className={`top-0 z-40 h-[80px] w-full text-right font-sans transition-colors duration-300 ${
+        isHome ? "fixed inset-x-0" : "sticky"
+      } ${
+        pathname === "/checkout"
+          ? "checkout-navbar"
+          : isHome && overHero
+            ? "bg-[#F6EBE5A6]"
+            : "bg-surface-bg"
       }`}
     >
       <div className="mx-auto flex h-[80px] w-full max-w-[1440px] items-center justify-between gap-[10px] border-b border-gray-light-2/70 px-4 sm:px-8 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:px-[64px]">
@@ -81,9 +118,9 @@ export function StoreNavbar({ cartCount = 0 }: StoreNavbarProps) {
 
             return (
               <Link
-                key={link.href}
+                key={`${link.href}-${link.label}`}
                 href={link.href}
-                onClick={isFooterLink ? handleContactClick : undefined}
+                onClick={isFooterLink ? handleFooterClick : undefined}
                 className={`text-base leading-[21px] tracking-normal text-[#5F123A] transition-opacity duration-150 ${
                   isActive
                     ? "font-medium opacity-100"

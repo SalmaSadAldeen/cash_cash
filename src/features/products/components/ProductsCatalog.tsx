@@ -21,7 +21,7 @@ export function ProductsCatalog() {
     updateFilter,
     resetFilters,
     refetch,
-  } = useProducts({ limit: 12 });
+  } = useProducts({ limit: 8 });
 
   const [mobileFiltersOpen, setMobileFiltersOpen] = React.useState(false);
 
@@ -70,20 +70,8 @@ export function ProductsCatalog() {
             />
           </div>
 
-          {/* حقل البحث */}
-          <div className="mb-5">
-            <label className="relative w-full sm:w-64">
-              <Search className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray" />
-              <input
-                type="search"
-                value={filters.q}
-                onChange={(event) => updateFilter("q", event.target.value)}
-                placeholder="ابحث عن منتج"
-                aria-label="البحث عن منتج"
-                className="h-9 w-full rounded-[14px] border border-gray-light-2 bg-surface-bg pr-9 pl-3 text-xs text-gray-dark-2 outline-none placeholder:text-gray focus:border-berry-dark-2"
-              />
-            </label>
-          </div>
+        
+         
 
           {isLoading && (
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">

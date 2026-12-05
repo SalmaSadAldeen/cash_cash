@@ -26,7 +26,7 @@ export default function OrdersPage() {
     <main className="relative overflow-hidden bg-[#F6EBE5]">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[url('/images/checkout-bg.png')] bg-cover bg-center bg-no-repeat opacity-90"
+        className="pointer-events-none absolute inset-0 bg-[url('/images/checkout-bg.png')] bg-cover bg-center bg-no-repeat opacity-10"
       />
 
       <div className="relative z-10 flex w-full flex-col gap-[10px] px-4 pt-[20px] pb-[120px] sm:px-8 lg:px-[60px]">
