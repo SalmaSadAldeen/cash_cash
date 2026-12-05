@@ -4,9 +4,13 @@ import * as React from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCartStore } from "@/features/cart/store/use-cart-store";
 import { normalizeApiError } from "@/shared/lib/api-error";
-import { checkoutApi, getCartApi } from "../api/checkout-api";
-import { createMockCheckoutResponse, mockCart } from "../api/mock-checkout";
-import type { CheckoutRequest, CheckoutResponse } from "../types/checkout.types";
+import { checkoutApi, getCartApi, getCheckoutQuoteApi, updateCartServicesApi } from "../api/checkout-api";
+import type {
+  CheckoutRequest,
+  CheckoutResponse,
+  CheckoutQuote,
+  CheckoutQuoteRequest,
+} from "../types/checkout.types";
 
 function createIdempotencyKey(): string {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
@@ -41,12 +45,11 @@ function getMinimumDeliveryDate(): string {
 
 export interface CheckoutMutationInput {
   payload: CheckoutRequest;
-  previewTotal: number;
   /** إذا كان الدفع من صفحة التفاصيل لمنتج واحد دون مسح سلة المستخدم */
   clearStoreCartAfterSuccess?: boolean;
 }
 
-export function useCheckout() {
+export function useCheckout(isDirectBuy = false) {
   const queryClient = useQueryClient();
   const clearCartStore = useCartStore((s) => s.clearCart);
   const setServerCart = useCartStore((s) => s.setServerCart);
@@ -54,42 +57,19 @@ export function useCheckout() {
   const requestRef = React.useRef<{ body: string; key: string } | null>(null);
   const minimumDeliveryDate = React.useMemo(() => getMinimumDeliveryDate(), []);
 
-  const mockMode = process.env.NEXT_PUBLIC_CHECKOUT_MOCK_MODE === "true";
-
   const cartQuery = useQuery({
     queryKey: ["cart"],
+    enabled: !isDirectBuy,
     retry: false,
     queryFn: async ({ signal }) => {
-      if (mockMode) return mockCart;
-      try {
-        const serverData = await getCartApi(signal);
-        setServerCart(serverData);
-        return serverData;
-      } catch (error) {
-        const apiError = normalizeApiError(error);
-        if (
-          apiError.code === "NETWORK_ERROR" ||
-          apiError.status === 404 ||
-          apiError.status >= 500
-        ) {
-          return mockCart;
-        }
-        throw error;
-      }
+      const serverData = await getCartApi(signal);
+      setServerCart(serverData);
+      return serverData;
     },
   });
 
-  const isPreviewCart =
-    cartQuery.data !== undefined &&
-    "previewOnly" in cartQuery.data &&
-    Boolean(cartQuery.data.previewOnly);
-
   const mutation = useMutation<CheckoutResponse, unknown, CheckoutMutationInput>({
-    mutationFn: async ({ payload, previewTotal }) => {
-      if (isPreviewCart || mockMode) {
-        return createMockCheckoutResponse(payload, previewTotal);
-      }
-
+    mutationFn: async ({ payload }) => {
       const body = JSON.stringify(payload);
       if (!requestRef.current || requestRef.current.body !== body) {
         requestRef.current = { body, key: createIdempotencyKey() };
@@ -111,6 +91,12 @@ export function useCheckout() {
         queryClient.invalidateQueries({ queryKey: ["orders"] }),
       ]);
     },
+    onError: (error) => {
+      // A rejected empty-cart checkout is safe to retry after syncing the item.
+      if (normalizeApiError(error).code === "CART_EMPTY") {
+        requestRef.current = null;
+      }
+    },
   });
 
   const resetIdempotencyKey = React.useCallback(() => {
@@ -121,7 +107,35 @@ export function useCheckout() {
     cartQuery,
     mutation,
     minimumDeliveryDate,
-    mockMode,
     resetIdempotencyKey,
   };
+}
+
+export function useCheckoutQuote(
+  payload: CheckoutQuoteRequest,
+  enabled = true,
+  cartRevision = ""
+) {
+  return useQuery<CheckoutQuote>({
+    queryKey: ["checkout", "quote", payload, cartRevision],
+    queryFn: ({ signal }) => getCheckoutQuoteApi(payload, signal),
+    enabled,
+    retry: 1,
+    staleTime: 15_000,
+    gcTime: 5 * 60_000,
+  });
+}
+
+export function useUpdateCartServices() {
+  const queryClient = useQueryClient();
+
+  return useMutation<void, unknown, CheckoutQuoteRequest>({
+    mutationFn: (payload) => updateCartServicesApi(payload),
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["checkout", "quote"] }),
+        queryClient.invalidateQueries({ queryKey: ["cart"] }),
+      ]);
+    },
+  });
 }

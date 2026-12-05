@@ -23,6 +23,7 @@ export interface DirectCheckoutPayload {
   notes?: string;
   colorName?: string;
   capacity?: string;
+  productType?: "READY_MADE_PACKAGE" | "INDIVIDUAL_ITEMS" | null;
 }
 
 export interface RentNowOptions {
@@ -117,6 +118,17 @@ export function useProductSelection(product?: Product) {
       notes: (options?.notes ?? notes).trim() || undefined,
       colorName: selectedColor?.name,
       capacity: selectedCapacity ?? undefined,
+      productType:
+        (
+          product as Product & {
+            productType?: "READY_MADE_PACKAGE" | "INDIVIDUAL_ITEMS" | null;
+          }
+        ).productType ??
+        (product.kind === "package"
+          ? "READY_MADE_PACKAGE"
+          : product.kind === "single"
+            ? "INDIVIDUAL_ITEMS"
+            : null),
     };
 
     if (typeof window !== "undefined") {

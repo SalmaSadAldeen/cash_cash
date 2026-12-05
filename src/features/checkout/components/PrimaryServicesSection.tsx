@@ -1,6 +1,5 @@
 "use client";
 
-import { Check } from "lucide-react";
 import { useFormContext, useWatch } from "react-hook-form";
 import type {
   CheckoutSchemaValues,
@@ -27,7 +26,7 @@ const PRIMARY_SERVICES: PrimaryServiceItem[] = [
 ];
 
 const SECTION_LABEL_CLASS =
-  "block -mt-0.5 mb-3 text-right font-['NizarCoconKurdishRegular'] text-[15px] font-light not-italic leading-none tracking-normal text-gray-dark-2";
+  "block -mt-0.5 text-right font-['NizarCoconKurdishRegular',sans-serif] text-[20px] font-light not-italic leading-none tracking-normal text-[#1A1A1A]";
 
 export function PrimaryServicesSection() {
   const {
@@ -50,7 +49,7 @@ export function PrimaryServicesSection() {
 
   return (
     <fieldset
-      className="space-y-3 text-right"
+      className="space-y-3 text-right font-['NizarCoconKurdishRegular',sans-serif]"
       aria-invalid={Boolean(errors.deliveryService)}
     >
       <legend className={SECTION_LABEL_CLASS}>
@@ -72,34 +71,36 @@ export function PrimaryServicesSection() {
               role="radio"
               aria-checked={isSelected}
               onClick={() => handleSelect(service.value)}
-              className={`relative z-10 flex min-h-[85px] w-full cursor-pointer select-none items-center gap-3 rounded-[24px] border bg-white px-4 py-3.5 text-right transition-all ${
+              className={`relative z-10 flex min-h-[85px] w-full cursor-pointer select-none flex-row-reverse items-center justify-end gap-4 rounded-[24px] border bg-white px-5 py-4 text-right transition-all ${
                 isSelected
-                  ? "border-berry ring-1 ring-berry"
-                  : "border-border hover:border-berry/50"
+                  ? "border-[#803E5A] ring-1 ring-[#803E5A]"
+                  : "border-[#E5DCE0] hover:border-[#A56881]"
               }`}
             >
-              <span
-                aria-hidden="true"
-                className={`pointer-events-none flex h-4 w-4 shrink-0 items-center justify-center rounded-[4px] border transition-colors ${
-                  isSelected
-                    ? "border-berry bg-berry text-white"
-                    : "border-gray-light-2 bg-white text-transparent"
-                }`}
-              >
-                <Check className="h-3 w-3 stroke-[3]" />
-              </span>
-
               <span className="pointer-events-none min-w-0 flex-1 text-right">
-                <b className="block text-sm font-bold text-gray-dark-2">
+                <b className="block font-['NizarCoconKurdishRegular',sans-serif] text-[16px] font-bold not-italic leading-[1.3] tracking-[0%] text-[#1A1A1A]">
                   {service.title}
                 </b>
                 <small
-                  className={`mt-1 block text-xs ${
-                    isSelected ? "text-berry" : "text-gray"
+                  className={`mt-1 block font-['NizarCoconKurdishRegular',sans-serif] text-[14px] font-light not-italic leading-[1.3] tracking-[0%] ${
+                    isSelected ? "text-[#A56881]" : "text-[#6E6568]"
                   }`}
                 >
                   {service.subtitle}
                 </small>
+              </span>
+
+              <span
+                aria-hidden="true"
+                className={`pointer-events-none flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition-colors ${
+                  isSelected
+                    ? "border-[#803E5A] bg-white"
+                    : "border-[#9A9497] bg-white"
+                }`}
+              >
+                {isSelected && (
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#803E5A]" />
+                )}
               </span>
             </button>
           );

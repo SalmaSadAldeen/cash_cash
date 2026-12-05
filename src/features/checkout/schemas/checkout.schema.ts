@@ -20,15 +20,54 @@ export function displayDateToIsoString(value: string): string {
   return parsed ? parsed.toISOString() : value.trim();
 }
 
-function isValidCardExpiry(value: string): boolean {
+function isValidContactPhone(value: string): boolean {
   const trimmed = value.trim();
-  const match = /^(0[1-9]|1[0-2])\/(\d{2}|\d{4})$/.exec(trimmed);
-  if (!match) return false;
+  if (!trimmed) return false;
+  // يسمح فقط بالأرقام ومسافات/شرطات اختيارية أو بادئة + في البداية
+  if (!/^\+?[\d\s\-()]+$/.test(trimmed)) return false;
+  const digitsOnly = trimmed.replace(/\D/g, "");
+  return digitsOnly.length >= 7 && digitsOnly.length <= 15;
+}
 
-  const month = Number(match[1]);
-  const rawYear = Number(match[2]);
-  const year = match[2].length === 2 ? 2000 + rawYear : rawYear;
+function normalizeExpiryParts(
+  value: string
+): { month: number; year: number } | null {
+  const trimmed = value.trim();
+  if (!trimmed) return null;
 
+  const slashMatch = /^(0?[1-9]|1[0-2])\s*\/\s*(\d{2}|\d{4})$/.exec(trimmed);
+  if (slashMatch) {
+    const month = Number(slashMatch[1]);
+    const year =
+      slashMatch[2].length === 2 ? 2000 + Number(slashMatch[2]) : Number(slashMatch[2]);
+    return { month, year };
+  }
+
+  const digitsOnly = trimmed.replace(/\D/g, "");
+  if (digitsOnly.length === 4) {
+    const month = Number(digitsOnly.slice(0, 2));
+    const year = 2000 + Number(digitsOnly.slice(2, 4));
+    if (month >= 1 && month <= 12) {
+      return { month, year };
+    }
+  }
+
+  if (digitsOnly.length === 6) {
+    const month = Number(digitsOnly.slice(0, 2));
+    const year = Number(digitsOnly.slice(2, 6));
+    if (month >= 1 && month <= 12) {
+      return { month, year };
+    }
+  }
+
+  return null;
+}
+
+function isValidCardExpiry(value: string): boolean {
+  const parsed = normalizeExpiryParts(value);
+  if (!parsed) return false;
+
+  const { month, year } = parsed;
   const now = new Date();
   const currentYear = now.getFullYear();
   const currentMonth = now.getMonth() + 1;
@@ -54,8 +93,12 @@ export const checkoutSchema = z
     contactPhone: z
       .string()
       .trim()
-      .min(6, "يرجى إدخال رقم للتواصل يوم المناسبة.")
-      .max(25, "رقم التواصل طويل جداً."),
+      .min(7, "يرجى إدخال رقم هاتف صحيح للتواصل يوم المناسبة.")
+      .max(25, "رقم التواصل طويل جداً.")
+      .refine(
+        isValidContactPhone,
+        "يرجى إدخال رقم هاتف صحيح مكوّن من 7 إلى 15 رقماً."
+      ),
     deliveryAddress: z
       .string()
       .trim()
@@ -72,7 +115,7 @@ export const checkoutSchema = z
     notes: z.string().trim().max(500),
     acceptPolicy: z
       .boolean()
-      .refine((value) => value, "يجب الموافقة على سياسة التأجير والتأمين."),
+      .refine((value) => value, "يجب الموافقة على سياسة التأجير."),
   })
   .superRefine((values, ctx) => {
     if (values.paymentMethod !== "CARD") return;
@@ -90,7 +133,7 @@ export const checkoutSchema = z
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["cardExpiry"],
-        message: "يرجى إدخال تاريخ انتهاء البطاقة بصيغة MM/YY.",
+        message: "يرجى إدخال تاريخ انتهاء البطاقة بصيغة MM/YY أو MM/YYYY.",
       });
     }
 

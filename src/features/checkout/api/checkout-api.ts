@@ -4,6 +4,8 @@ import type {
   CheckoutRequest,
   CheckoutResponse,
   CheckoutResponseData,
+  CheckoutQuote,
+  CheckoutQuoteRequest,
 } from "../types/checkout.types";
 
 interface RawCartApiResponse {
@@ -14,6 +16,10 @@ interface RawCheckoutApiResponse {
   data?: CheckoutResponseData;
   order?: CheckoutResponseData["order"];
   payment?: CheckoutResponseData["payment"];
+}
+
+interface RawCheckoutQuoteResponse {
+  data?: CheckoutQuote;
 }
 
 export async function getCartApi(signal?: AbortSignal): Promise<CartResponse> {
@@ -47,7 +53,10 @@ export async function checkoutApi(
     payment: raw.payment as CheckoutResponseData["payment"],
   };
 
-  const isIdempotentReplay = response.status === 200;
+  const isIdempotentReplay =
+    response.status === 200 ||
+    String(response.headers?.["idempotent-replay"] ?? "") === "true" ||
+    String(response.headers?.["Idempotent-Replay"] ?? "") === "true";
   const requiresPaymentRetry =
     response.status === 201 && normalizedData.payment?.provider === null;
 
@@ -56,4 +65,24 @@ export async function checkoutApi(
     isIdempotentReplay,
     requiresPaymentRetry,
   };
+}
+
+export async function updateCartServicesApi(
+  payload: CheckoutQuoteRequest,
+  signal?: AbortSignal
+): Promise<void> {
+  await apiClient.put("/cart/services", payload, { signal });
+}
+
+export async function getCheckoutQuoteApi(
+  payload: CheckoutQuoteRequest,
+  signal?: AbortSignal
+): Promise<CheckoutQuote> {
+  const { data } = await apiClient.post<CheckoutQuote | RawCheckoutQuoteResponse>(
+    "/orders/checkout/quote",
+    payload,
+    { signal }
+  );
+
+  return ("data" in data ? data.data : data) as CheckoutQuote;
 }

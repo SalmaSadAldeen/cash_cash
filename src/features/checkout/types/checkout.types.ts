@@ -3,25 +3,40 @@ import type { CartItem, CartResponse } from "@/features/cart/types/cart";
 export type CheckoutPaymentMethod = "CARD" | "CASH_ON_DELIVERY";
 export type DeliveryService = "EVENT_DELIVERY" | "SELF_PICKUP";
 
-export interface CheckoutPreviewPricing {
-  deliveryFee: string;
-  assemblyFee: string;
-  photographyFee: string;
-  djFee: string;
-  refundableDeposit: string;
+export interface CheckoutQuoteRequest {
+  deliveryService: DeliveryService;
+  assemblyService: boolean;
+  photographyService: boolean;
+  djService: boolean;
+}
+
+export interface CheckoutQuoteService {
+  code?: string;
+  name?: string;
+  amount?: string | number;
+  [key: string]: unknown;
+}
+
+export interface CheckoutQuote {
+  currency?: string;
+  productsAmount: string | number;
+  services?: CheckoutQuoteService[] | Record<string, string | number | { name?: string; amount?: string | number }>;
+
+  servicesAmount: string | number;
+  totalAmount: string | number;
+  initialPayment: string | number;
+  remainingAmount: string | number;
 }
 
 export interface CheckoutCartItemView extends CartItem {
   kind?: "package" | "single";
+  productType?: "READY_MADE_PACKAGE" | "INDIVIDUAL_ITEMS" | null;
   rating?: number;
   colors?: string[];
-  refundableDeposit?: string;
 }
 
 export type CheckoutCartView = Omit<CartResponse, "items"> & {
   items: CheckoutCartItemView[];
-  previewOnly?: boolean;
-  previewPricing?: CheckoutPreviewPricing;
 };
 
 /**
@@ -64,7 +79,6 @@ export interface CheckoutOrder {
 
 export interface CheckoutPaymentProvider {
   type: "redirect" | string;
-  redirectUrl?: string;
   expiresAt?: string;
   [key: string]: unknown;
 }

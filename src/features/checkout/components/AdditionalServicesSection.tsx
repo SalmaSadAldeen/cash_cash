@@ -10,7 +10,7 @@ const SERVICES = [
 ] as const;
 
 const SECTION_LABEL_CLASS =
-  "block -mt-0.5 text-right font-['NizarCoconKurdishRegular'] text-[15px] font-light not-italic leading-none tracking-normal text-gray-dark-2";
+  "block -mt-0.5 text-right font-['NizarCoconKurdishRegular'] text-[20px] font-light not-italic leading-none tracking-normal text-gray-dark-2";
 
 export function AdditionalServicesSection() {
   const { register, control } = useFormContext<CheckoutSchemaValues>();

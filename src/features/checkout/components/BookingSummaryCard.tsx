@@ -1,15 +1,29 @@
 "use client";
 
 import Image from "next/image";
-import { Check, LoaderCircle, ShoppingBag, Star } from "lucide-react";
-import { useFormContext, useWatch } from "react-hook-form";
-import type { CheckoutCartView } from "../types/checkout.types";
-import type { CheckoutSchemaValues } from "../schemas/checkout.schema";
+import { LoaderCircle, ShoppingBag, Star } from "lucide-react";
+import { useBookingSummary } from "../hooks/use-booking-summary";
+import type { CheckoutCartView, CheckoutQuote } from "../types/checkout.types";
 
-function money(value: number | string, currency: string) {
+function formatMoney(
+  value: number | string | null | undefined,
+  currency: string
+) {
+  if (value === null || value === undefined || value === "") return "—";
   const amount = Number(value);
-  const unit = currency === "SYP" ? "ل.س.ج" : currency;
-  return `${Number.isFinite(amount) ? amount.toLocaleString("ar-SY") : value} ${unit}`;
+  if (!Number.isFinite(amount)) return "—";
+  const unit = currency === "SYP" ? "ل.س.ج" : currency || "ل.س.ج";
+  return `${amount.toLocaleString("ar-SY")} ${unit}`;
+}
+
+function getItemBadgeLabel(item: CheckoutCartView["items"][number]) {
+  if (item.productType === "READY_MADE_PACKAGE" || item.kind === "package") {
+    return "بكج";
+  }
+  if (item.productType === "INDIVIDUAL_ITEMS" || item.kind === "single") {
+    return "قطعة";
+  }
+  return null;
 }
 
 export function BookingSummaryCard({
@@ -17,224 +31,191 @@ export function BookingSummaryCard({
   isSubmitting,
   isDisabled = false,
   errorMessage,
-  orderTotal,
+  quote,
+  quoteLoading = false,
+  quoteError,
 }: {
   cart: CheckoutCartView;
   isSubmitting: boolean;
   isDisabled?: boolean;
   errorMessage?: string;
-  orderTotal?: number;
+  quote?: CheckoutQuote;
+  quoteLoading?: boolean;
+  quoteError?: string;
 }) {
   const {
     register,
-    control,
-    formState: { errors },
-  } = useFormContext<CheckoutSchemaValues>();
+    errors,
+    currency,
+    serviceLines,
+    productsAmount,
+    totalAmount,
+    initialPayment,
+    remainingAmount,
+    unavailable,
+  } = useBookingSummary({ cart, quote });
 
-  const [deliveryService, assemblyService, photographyService, djService] =
-    useWatch({
-      control,
-      name: [
-        "deliveryService",
-        "assemblyService",
-        "photographyService",
-        "djService",
-      ],
-    });
-
-  const pricing = cart.previewPricing;
-  const deliveryFee =
-    deliveryService === "SELF_PICKUP"
-      ? 0
-      : Number(pricing?.deliveryFee ?? 25);
-  const assemblyFee = assemblyService ? Number(pricing?.assemblyFee ?? 1500) : 0;
-  const photographyFee = photographyService
-    ? Number(pricing?.photographyFee ?? 1500)
-    : 0;
-  const djFee = djService ? Number(pricing?.djFee ?? 1500) : 0;
-
-  const itemDeposits = cart.items.map((item) => item.refundableDeposit);
-  const refundableDeposit = pricing
-    ? Number(pricing.refundableDeposit)
-    : itemDeposits.every((amount) => amount !== undefined)
-      ? itemDeposits.reduce((sum, amount) => sum + Number(amount), 0)
-      : null;
-
-  const totalDue =
-    orderTotal ??
-    (refundableDeposit === null
-      ? null
-      : Number(cart.totalAmount) +
-        deliveryFee +
-        assemblyFee +
-        photographyFee +
-        djFee +
-        refundableDeposit);
-
-  const currency = cart.currency;
-  const unavailable = cart.items.some((item) => !item.isAvailable);
+  const itemsCount = Array.isArray(cart.items) ? cart.items.length : 0;
 
   return (
     <aside
-      className="checkout-summary-card rounded-[24px] border border-border bg-white p-5 text-right sm:p-6"
+      className="checkout-summary-card box-border flex w-full max-w-[559px] flex-col items-center gap-[27px] rounded-[24px] border-[0.8px] border-[rgba(95,18,58,0.14)] bg-[#FFFFFF] px-4 py-6 text-right font-['NizarCoconKurdishRegular',sans-serif] shadow-[0px_10px_30px_rgba(41,5,23,0.06)] sm:px-8"
       aria-labelledby="summary-title"
     >
-      <h2
-        id="summary-title"
-        className="mb-5 flex items-center justify-start gap-1.5 text-xl font-bold text-berry-dark-2"
-      >
-        <span>ملخص الحجز</span>
-        <span>({cart.items.length})</span>
-      </h2>
+      <div className="flex w-full flex-col items-start gap-[12px]">
+        <h2
+          id="summary-title"
+          className="flex h-[32px] w-full flex-row items-center justify-start gap-[10px] text-[24px] font-bold leading-[32px] text-[#290517]"
+        >
+          <span>ملخص الحجز</span>
+          <span>({itemsCount})</span>
+        </h2>
 
-      <div className="space-y-4">
-        {cart.items.map((item) => (
-          <article
-            key={item.id}
-            className="rounded-[20px] border border-border bg-white p-3"
-          >
-            <div className="flex items-start gap-3.5">
-              <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-2xl bg-surface-tint">
-                {item.imageUrl ? (
-                  <Image
-                    src={item.imageUrl}
-                    alt={item.name}
-                    fill
-                    unoptimized
-                    sizes="96px"
-                    className="object-cover"
-                  />
-                ) : (
-                  <div className="grid h-full place-items-center">
-                    <ShoppingBag
-                      className="h-6 w-6 text-berry"
-                      aria-hidden="true"
-                    />
-                  </div>
-                )}
+        <div className="flex w-full flex-col items-start gap-[12px]">
+          {cart.items.map((item, idx) => {
+            const badgeLabel = getItemBadgeLabel(item);
+            const rawQty = Number(item.quantity);
+            const quantity = Number.isFinite(rawQty) && rawQty > 0 ? rawQty : 1;
 
-                {item.kind && (
-                  <span className="absolute top-2 right-2 rounded-[8px] bg-amber/25 px-2 py-0.5 text-[11px] font-bold text-amber-dark-2 backdrop-blur-[1px]">
-                    {item.kind === "single" ? "قطعة" : "بكج"}
-                  </span>
-                )}
-              </div>
-
-              <div className="min-w-0 flex-1 text-right">
-                <div className="flex items-center justify-between gap-2">
-                  <h3 className="truncate text-sm font-bold text-gray-dark-2">
-                    {item.name}
-                  </h3>
-                  {typeof item.rating === "number" && (
-                    <span className="flex shrink-0 items-center gap-1 text-xs font-semibold text-gray-dark-2">
-                      <Star
-                        className="h-3.5 w-3.5 fill-amber text-amber"
-                        aria-hidden="true"
+            return (
+              <article
+                key={item.id ?? item.productId ?? idx}
+                className="box-border flex min-h-[83px] w-full flex-row items-center justify-between gap-[12px] rounded-[24px] border border-[#D8D8D8] bg-[#FFFFFF] p-[8px]"
+              >
+                <div className="flex min-w-0 flex-1 flex-row items-center gap-[12px]">
+                  <div className="relative h-[65px] w-[81px] shrink-0 overflow-hidden rounded-[16px] bg-surface-tint">
+                    {item.imageUrl ? (
+                      <Image
+                        src={item.imageUrl}
+                        alt={item.name || "منتج"}
+                        fill
+                        unoptimized
+                        sizes="81px"
+                        className="object-cover"
                       />
-                      <span>{item.rating.toFixed(1)}</span>
-                    </span>
-                  )}
+                    ) : (
+                      <div className="grid h-full place-items-center">
+                        <ShoppingBag
+                          className="h-5 w-5 text-[#5F123A]"
+                          aria-hidden="true"
+                        />
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="flex min-w-0 flex-1 flex-col items-start justify-center gap-[6px] px-1 text-right">
+                    <div className="flex flex-wrap items-center gap-[8px]">
+                      <h3 className="truncate text-[16px] font-bold leading-[21px] text-[#1A1A1A]">
+                        {item.name || "—"}
+                      </h3>
+                      {badgeLabel && (
+                        <span className="inline-flex h-[22px] items-center justify-center rounded-[100px] border border-[#F9DBAD] bg-[#FCB43E] px-[8px] py-[4px] text-[12px] font-light leading-[16px] text-[#F1F1F1]">
+                          {badgeLabel}
+                        </span>
+                      )}
+                      {typeof item.rating === "number" &&
+                        Number.isFinite(item.rating) && (
+                          <span className="flex shrink-0 items-center gap-1 text-xs font-semibold text-[#1A1A1A]">
+                            <Star
+                              className="h-3.5 w-3.5 fill-amber text-amber"
+                              aria-hidden="true"
+                            />
+                            <span>{item.rating.toFixed(1)}</span>
+                          </span>
+                        )}
+                    </div>
+
+                    <p className="text-[16px] font-light leading-[21px] text-[#6E6568]">
+                      الكمية; {quantity}
+                    </p>
+
+                    {item.isAvailable === false && (
+                      <p className="text-xs font-medium text-danger">
+                        هذا المنتج غير متاح حالياً
+                      </p>
+                    )}
+                  </div>
                 </div>
-
-                <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs text-gray">
-                  <span>اللون</span>
-                  {(item.colors ?? []).slice(0, 4).map((color, index) => (
-                    <span
-                      key={`${item.id}-${color}-${index}`}
-                      aria-hidden="true"
-                      className="inline-block h-3 w-3 rounded-full border border-border"
-                      style={{ backgroundColor: color }}
-                    />
-                  ))}
-                  <span className="mx-0.5 text-gray">•</span>
-                  <span>العدد: {item.quantity}</span>
-                </div>
-
-                <p className="mt-1.5 text-xs font-bold text-berry">
-                  ابتداءً من {money(item.subtotal, currency)}
-                </p>
-
-                <p className="mt-1 text-xs font-semibold text-amber-dark-2">
-                  التأمين المسترد{" "}
-                  {item.refundableDeposit !== undefined
-                    ? money(item.refundableDeposit, currency)
-                    : "—"}
-                </p>
-              </div>
-            </div>
-
-            {!item.isAvailable && (
-              <p className="mt-2 text-xs font-medium text-danger">
-                هذا المنتج غير متاح حالياً
-              </p>
-            )}
-          </article>
-        ))}
+              </article>
+            );
+          })}
+        </div>
       </div>
 
-      <dl className="mt-5 space-y-3 border-t border-border pt-4 text-sm">
-        <div className="flex items-center justify-between text-gray">
-          <dt>قيمة إيجار القطع</dt>
-          <dd dir="ltr" className="font-medium text-gray-dark-1">
-            {money(cart.totalAmount, currency)}
+      <dl className="box-border flex w-full flex-col items-stretch gap-[12px] border-t-[0.8px] border-dashed border-[#B1B1B1] pt-[14px]">
+        <div className="flex min-h-[21px] w-full items-center justify-between gap-2 text-[16px] font-light not-italic leading-none tracking-[0%] text-[#6E6568]">
+          <dt className="min-h-[21px] w-full max-w-[99px]">قيمة إيجار القطع</dt>
+          <dd
+            dir="ltr"
+            className="min-h-[21px] min-w-[76px] whitespace-nowrap text-left"
+          >
+            {formatMoney(productsAmount, currency)}
           </dd>
         </div>
-        <div className="flex items-center justify-between text-gray">
-          <dt>أجور التوصيل</dt>
-          <dd dir="ltr" className="font-medium text-gray-dark-1">
-            {money(deliveryFee, currency)}
-          </dd>
-        </div>
-        <div className="flex items-center justify-between text-gray">
-          <dt>أجور التركيب</dt>
-          <dd dir="ltr" className="font-medium text-gray-dark-1">
-            {assemblyService
-              ? money(assemblyFee, currency)
-              : money(0, currency)}
-          </dd>
-        </div>
-        <div className="flex items-center justify-between text-gray">
-          <dt>أجور التصوير</dt>
-          <dd dir="ltr" className="font-medium text-gray-dark-1">
-            {photographyService
-              ? money(photographyFee, currency)
-              : money(0, currency)}
-          </dd>
-        </div>
-        <div className="flex items-center justify-between text-gray">
-          <dt>أجور الديجة</dt>
-          <dd dir="ltr" className="font-medium text-gray-dark-1">
-            {djService ? money(djFee, currency) : money(0, currency)}
-          </dd>
-        </div>
-        <div className="flex items-center justify-between pt-1 font-['NizarCoconKurdishRegular'] text-[16px] font-bold not-italic leading-none tracking-normal text-amber-dark-2">
-          <dt>إجمالي مبلغ التأمين المسترد:</dt>
-          <dd dir="ltr">
-            {refundableDeposit === null
-              ? "—"
-              : money(refundableDeposit, currency)}
-          </dd>
-        </div>
-        <div className="flex flex-col items-start gap-1 border-t border-border pt-3 text-base font-bold text-gray-dark-2">
-          <dt>الإجمالي المطلوب دفعه:</dt>
-          <dd dir="ltr" className="text-lg font-bold text-berry">
-            {totalDue === null ? "—" : money(totalDue, currency)}
-          </dd>
+
+        {serviceLines.map((service) => (
+          <div
+            key={service.key}
+            className="flex min-h-[21px] w-full items-center justify-between gap-2 text-[16px] font-light not-italic leading-none tracking-[0%] text-[#6E6568]"
+          >
+            <dt>{service.name || "—"}</dt>
+            <dd dir="ltr" className="min-w-[76px] whitespace-nowrap text-left">
+              {formatMoney(service.amount, currency)}
+            </dd>
+          </div>
+        ))}
+
+        {quoteLoading && (
+          <p className="text-xs font-medium not-italic leading-none text-[#6E6568]">
+            جارٍ تحديث إجمالي الحجز...
+          </p>
+        )}
+        {quoteError && (
+          <p role="alert" className="text-xs font-medium text-danger">
+            تعذر تحديث الإجمالي: {quoteError}
+          </p>
+        )}
+
+        <div className="box-border flex w-full flex-col items-stretch gap-[24px] border-t border-[#B1B1B1] pt-[12px]">
+          <div className="flex min-h-[27px] w-full items-center justify-between gap-3">
+            <dt className="min-h-[27px] w-full max-w-[257px] text-[20px] font-bold not-italic leading-none tracking-[0%] text-[#1A1A1A]">
+              إجمالي المبلغ:
+            </dt>
+            <dd
+              dir="ltr"
+              className="min-h-[27px] min-w-[100px] whitespace-nowrap text-right text-[20px] font-bold not-italic leading-none tracking-[0%] text-[#5F123A]"
+            >
+              {formatMoney(totalAmount, currency)}
+            </dd>
+          </div>
+
+          <div className="flex min-h-[27px] w-full items-center justify-between gap-3">
+            <dt className="min-h-[27px] w-full max-w-[257px] text-[20px] font-bold not-italic leading-none tracking-[0%] text-[#1A1A1A]">
+              الدفعة الأولى (50%) عند التثبيت
+            </dt>
+            <dd
+              dir="ltr"
+              className="min-h-[27px] min-w-[100px] whitespace-nowrap text-right text-[20px] font-bold not-italic leading-none tracking-[0%] text-[#5F123A]"
+            >
+              {formatMoney(initialPayment, currency)}
+            </dd>
+          </div>
+
+          <div className="flex min-h-[27px] w-full items-center justify-between gap-3">
+            <dt className="min-h-[27px] w-full max-w-[247px] text-[20px] font-bold not-italic leading-none tracking-[0%] text-[#1A1A1A]">
+              الدفعة الثانية (50%) عند الإرجاع
+            </dt>
+            <dd
+              dir="ltr"
+              className="min-h-[27px] min-w-[100px] whitespace-nowrap text-right text-[20px] font-bold not-italic leading-none tracking-[0%] text-[#5F123A]"
+            >
+              {formatMoney(remainingAmount, currency)}
+            </dd>
+          </div>
         </div>
       </dl>
-<div className="mt-4 flex min-h-[73px] w-full items-center justify-between gap-[15px] rounded-[44px] border border-success/55 bg-white px-6 py-3 text-right font-['NizarCoconKurdishRegular'] text-[16px] font-light not-italic leading-[1.45] tracking-normal text-success">
-        <span className="flex-1 text-right">
-          يرجعلك مبلغ التأمين (
-          {refundableDeposit === null ? "—" : money(refundableDeposit, currency)}
-          ) كاملاً خلال 24 ساعة من إعادة القطع سليمة.
-        </span>
-        <Check
-          className="h-4 w-4 shrink-0 stroke-[2.25] text-success"
-          aria-hidden="true"
-        />
-      </div>
 
-      <label className="mt-4 flex cursor-pointer items-start gap-2.5 text-xs leading-6 text-gray-dark-1">
+      <label className="flex w-full cursor-pointer items-start gap-2.5 text-xs leading-6 text-gray-dark-1">
         <input
           type="checkbox"
           {...register("acceptPolicy")}
@@ -244,27 +225,27 @@ export function BookingSummaryCard({
         <span>
           أوافق على{" "}
           <span className="font-bold text-berry underline">
-            سياسة التأجير والتأمين
+            سياسة التأجير
           </span>{" "}
           وأتعهد بالحفاظ على القطع وإعادتها بالموعد المتفق عليه.
         </span>
       </label>
 
       {errors.acceptPolicy?.message && (
-        <p role="alert" className="mt-1 text-xs font-medium text-danger">
+        <p role="alert" className="w-full text-xs font-medium text-danger">
           {errors.acceptPolicy.message}
         </p>
       )}
       {errorMessage && (
         <p
           role="alert"
-          className="mt-3 rounded-xl border border-danger/30 bg-danger/5 p-3 text-sm text-danger"
+          className="w-full rounded-xl border border-danger/30 bg-danger/5 p-3 text-sm text-danger"
         >
           {errorMessage}
         </p>
       )}
       {unavailable && (
-        <p role="alert" className="mt-3 text-sm font-medium text-danger">
+        <p role="alert" className="w-full text-sm font-medium text-danger">
           يوجد منتج غير متاح في السلة.
         </p>
       )}
@@ -272,7 +253,7 @@ export function BookingSummaryCard({
       <button
         type="submit"
         disabled={isSubmitting || isDisabled || unavailable}
-        className="mt-5 flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-[100px] bg-berry px-6 py-3.5 text-sm font-bold text-white transition hover:bg-berry-dark-1 disabled:cursor-not-allowed disabled:opacity-60"
+        className="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-[100px] bg-berry px-6 py-3.5 text-sm font-bold text-white transition hover:bg-berry-dark-1 disabled:cursor-not-allowed disabled:opacity-60"
       >
         {isSubmitting && (
           <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />

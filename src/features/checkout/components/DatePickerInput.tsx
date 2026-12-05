@@ -77,12 +77,12 @@ export function DatePickerInput({
   }
 
   return (
-    <div className="relative block w-full">
+    <div className="relative block w-full font-[system-ui,sans-serif]">
       <button
         type="button"
         onClick={openCalendar}
         aria-label="فتح التقويم"
-        className="absolute top-1/2 right-4 z-10 -translate-y-1/2 cursor-pointer text-gray transition-colors hover:text-berry"
+        className="absolute top-1/2 right-4 z-10 -translate-y-1/2 cursor-pointer text-[#8E8589] transition-colors hover:text-[#5F123A]"
       >
         <CalendarDays className="h-4 w-4" aria-hidden="true" />
       </button>
@@ -90,12 +90,15 @@ export function DatePickerInput({
       <input
         type="text"
         inputMode="numeric"
+        dir="ltr"
         autoComplete="off"
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className={`checkout-input flex h-12 w-full items-center rounded-[100px] border border-border bg-white pr-11 pl-4 text-right font-light text-gray-dark-2 transition-colors focus:border-berry focus:outline-none ${
-          hasError ? "checkout-input-error border-danger" : ""
+        className={`checkout-input flex h-12 w-full items-center rounded-[100px] border bg-white pr-11 pl-4 text-right font-[system-ui,sans-serif] text-[15px] font-medium text-[#1A1A1A] tabular-nums [font-variant-numeric:lining-nums] transition-all placeholder:font-normal placeholder:text-[#6E6568] hover:border-[#A56881] focus:border-[#803E5A] focus:outline-none focus:ring-1 focus:ring-[#803E5A] ${
+          hasError
+            ? "checkout-input-error border-danger focus:border-danger focus:ring-danger"
+            : "border-[#E5DCE0]"
         }`}
         aria-invalid={ariaInvalid}
         aria-describedby={ariaDescribedBy}

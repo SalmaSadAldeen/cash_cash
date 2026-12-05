@@ -8,6 +8,7 @@ export interface CartItem {
   subtotal: string;
   stock: number;
   isAvailable: boolean;
+  productType?: "READY_MADE_PACKAGE" | "INDIVIDUAL_ITEMS" | null;
 }
 
 export interface CartResponse {

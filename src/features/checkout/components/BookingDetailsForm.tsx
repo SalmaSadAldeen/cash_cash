@@ -1,5 +1,6 @@
 "use client";
 
+import * as React from "react";
 import { CalendarCheck2, MapPin, Phone } from "lucide-react";
 import { Controller, useFormContext } from "react-hook-form";
 import type { CheckoutSchemaValues } from "../schemas/checkout.schema";
@@ -10,6 +11,9 @@ import { PrimaryServicesSection } from "./PrimaryServicesSection";
 const FIELD_LABEL_CLASS =
   "block -mt-0.5 text-right font-['NizarCoconKurdishRegular'] text-[20px] font-light not-italic leading-none tracking-normal text-gray-dark-2";
 
+const SAFE_DIGITS_CLASS =
+  "font-[system-ui,sans-serif] font-medium text-[#1A1A1A] tabular-nums [font-variant-numeric:lining-nums]";
+
 function toIsoDate(displayDate: string): string | undefined {
   const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(displayDate);
   if (!match) return undefined;
@@ -17,17 +21,47 @@ function toIsoDate(displayDate: string): string | undefined {
   return `${year}-${month}-${day}`;
 }
 
+function sanitizePhoneInput(raw: string): string {
+  const hasLeadingPlus = raw.trimStart().startsWith("+");
+  const digits = raw.replace(/\D/g, "").slice(0, 15);
+  return hasLeadingPlus ? `+${digits}` : digits;
+}
+
 export function BookingDetailsForm({ minimumDate }: { minimumDate: string }) {
   const {
     control,
     register,
+    setValue,
+    trigger,
     formState: { errors },
   } = useFormContext<CheckoutSchemaValues>();
   const minimumDateIso = toIsoDate(minimumDate);
 
+  const contactPhoneReg = register("contactPhone");
+  const deliveryAddressReg = register("deliveryAddress");
+
+  const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const sanitized = sanitizePhoneInput(e.target.value);
+    setValue("contactPhone", sanitized, {
+      shouldDirty: true,
+      shouldTouch: true,
+      shouldValidate: true,
+    });
+    void trigger("contactPhone");
+  };
+
+  const handleAddressChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setValue("deliveryAddress", e.target.value, {
+      shouldDirty: true,
+      shouldTouch: true,
+      shouldValidate: true,
+    });
+    void trigger("deliveryAddress");
+  };
+
   return (
     <section
-      className="space-y-6 text-right"
+      className="space-y-6 text-right font-['NizarCoconKurdishRegular']"
       aria-labelledby="booking-details-title"
     >
       <h2
@@ -47,36 +81,47 @@ export function BookingDetailsForm({ minimumDate }: { minimumDate: string }) {
             تاريخ المناسبة <b className="font-bold text-berry">*</b>
           </span>
 
-          <Controller
-            name="deliveryAt"
-            control={control}
-            render={({ field }) => (
-              <DatePickerInput
-                value={field.value ?? ""}
-                onChange={field.onChange}
-                minDate={minimumDateIso}
-                placeholder="dd/mm/yyyy"
-                hasError={Boolean(errors.deliveryAt)}
-                ariaInvalid={Boolean(errors.deliveryAt)}
-                ariaDescribedBy={
-                  errors.deliveryAt
-                    ? "delivery-date-error"
-                    : "delivery-date-guidance"
-                }
-              />
-            )}
-          />
+          <div dir="ltr" className={SAFE_DIGITS_CLASS}>
+            <Controller
+              name="deliveryAt"
+              control={control}
+              render={({ field }) => (
+                <DatePickerInput
+                  value={field.value ?? ""}
+                  onChange={(nextValue) => {
+                    field.onChange(nextValue);
+                    void trigger("deliveryAt");
+                  }}
+                  minDate={minimumDateIso}
+                  placeholder="dd/mm/yyyy"
+                  hasError={Boolean(errors.deliveryAt)}
+                  ariaInvalid={Boolean(errors.deliveryAt)}
+                  ariaDescribedBy={
+                    errors.deliveryAt
+                      ? "delivery-date-error"
+                      : "delivery-date-guidance"
+                  }
+                />
+              )}
+            />
+          </div>
 
           {errors.deliveryAt?.message ? (
             <span
               id="delivery-date-error"
-              className="block text-xs font-medium text-danger"
+              className={`block text-xs font-medium text-danger ${SAFE_DIGITS_CLASS}`}
             >
               {errors.deliveryAt.message}
             </span>
           ) : (
-            <span id="delivery-date-guidance" className="sr-only">
-              أقرب موعد متاح: {minimumDate || "—"}
+            <span
+              id="delivery-date-guidance"
+              className={`sr-only ${SAFE_DIGITS_CLASS}`}
+            >
+              أقرب موعد متاح:{" "}
+              <span dir="ltr" className={SAFE_DIGITS_CLASS}>
+                {minimumDate || "—"}
+              </span>
             </span>
           )}
         </div>
@@ -94,17 +139,21 @@ export function BookingDetailsForm({ minimumDate }: { minimumDate: string }) {
             <input
               type="tel"
               inputMode="tel"
+              dir="ltr"
               autoComplete="off"
-              {...register("contactPhone")}
+              {...contactPhoneReg}
+              onChange={handlePhoneChange}
               placeholder="رقم أحد أفراد العائلة أو منسق الصالة"
-              className={`checkout-input flex h-12 w-full items-center rounded-[100px] border border-border bg-white pr-11 pl-4 text-right font-light text-gray-dark-2 transition-colors focus:border-berry focus:outline-none ${
+              className={`checkout-input flex h-12 w-full items-center rounded-[100px] border border-border bg-white pr-11 pl-4 text-right transition-colors focus:border-berry focus:outline-none ${SAFE_DIGITS_CLASS} ${
                 errors.contactPhone ? "checkout-input-error border-danger" : ""
               }`}
               aria-invalid={Boolean(errors.contactPhone)}
             />
           </span>
           {errors.contactPhone?.message && (
-            <span className="block text-xs font-medium text-danger">
+            <span
+              className={`block text-xs font-medium text-danger ${SAFE_DIGITS_CLASS}`}
+            >
               {errors.contactPhone.message}
             </span>
           )}
@@ -123,16 +172,19 @@ export function BookingDetailsForm({ minimumDate }: { minimumDate: string }) {
           <input
             type="text"
             autoComplete="off"
-            {...register("deliveryAddress")}
-            placeholder="رقم أحد أفراد العائلة أو منسق الصالة"
-            className={`checkout-input flex h-12 w-full items-center rounded-[100px] border border-border bg-white pr-11 pl-4 text-right font-light text-gray-dark-2 transition-colors focus:border-berry focus:outline-none ${
+            {...deliveryAddressReg}
+            onChange={handleAddressChange}
+            placeholder="المدينة، الحي، اسم الصالة أو العنوان التفصيلي"
+            className={`checkout-input flex h-12 w-full items-center rounded-[100px] border border-border bg-white pr-11 pl-4 text-right transition-colors focus:border-berry focus:outline-none ${SAFE_DIGITS_CLASS} ${
               errors.deliveryAddress ? "checkout-input-error border-danger" : ""
             }`}
             aria-invalid={Boolean(errors.deliveryAddress)}
           />
         </span>
         {errors.deliveryAddress?.message && (
-          <span className="block text-xs font-medium text-danger">
+          <span
+            className={`block text-xs font-medium text-danger ${SAFE_DIGITS_CLASS}`}
+          >
             {errors.deliveryAddress.message}
           </span>
         )}
