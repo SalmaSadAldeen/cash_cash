@@ -8,8 +8,16 @@ import { AdditionalServicesSection } from "./AdditionalServicesSection";
 import { DatePickerInput } from "./DatePickerInput";
 import { PrimaryServicesSection } from "./PrimaryServicesSection";
 
+const SECTION_FONT_CLASS = "font-['NizarCoconKurdishRegular']";
+
 const FIELD_LABEL_CLASS =
   "block -mt-0.5 text-right font-['NizarCoconKurdishRegular'] text-[20px] font-light not-italic leading-none tracking-normal text-gray-dark-2";
+
+const FIELD_INPUT_CLASS =
+  "checkout-input flex h-12 w-full items-center rounded-[100px] border border-border bg-white pr-11 pl-4 text-right text-[#1A1A1A] transition-colors placeholder:font-['NizarCoconKurdishRegular'] placeholder:font-light placeholder:text-[#8E8589] focus:border-berry focus:outline-none";
+
+const FIELD_ERROR_CLASS =
+  "block text-xs font-medium text-danger font-[system-ui,sans-serif] tabular-nums [font-variant-numeric:lining-nums]";
 
 const SAFE_DIGITS_CLASS =
   "font-[system-ui,sans-serif] font-medium text-[#1A1A1A] tabular-nums [font-variant-numeric:lining-nums]";
@@ -35,6 +43,7 @@ export function BookingDetailsForm({ minimumDate }: { minimumDate: string }) {
     trigger,
     formState: { errors },
   } = useFormContext<CheckoutSchemaValues>();
+
   const minimumDateIso = toIsoDate(minimumDate);
 
   const contactPhoneReg = register("contactPhone");
@@ -61,7 +70,7 @@ export function BookingDetailsForm({ minimumDate }: { minimumDate: string }) {
 
   return (
     <section
-      className="space-y-6 text-right font-['NizarCoconKurdishRegular']"
+      className={`space-y-6 text-right ${SECTION_FONT_CLASS}`}
       aria-labelledby="booking-details-title"
     >
       <h2
@@ -107,17 +116,11 @@ export function BookingDetailsForm({ minimumDate }: { minimumDate: string }) {
           </div>
 
           {errors.deliveryAt?.message ? (
-            <span
-              id="delivery-date-error"
-              className={`block text-xs font-medium text-danger ${SAFE_DIGITS_CLASS}`}
-            >
+            <span id="delivery-date-error" className={FIELD_ERROR_CLASS}>
               {errors.deliveryAt.message}
             </span>
           ) : (
-            <span
-              id="delivery-date-guidance"
-              className={`sr-only ${SAFE_DIGITS_CLASS}`}
-            >
+            <span id="delivery-date-guidance" className="sr-only">
               أقرب موعد متاح:{" "}
               <span dir="ltr" className={SAFE_DIGITS_CLASS}>
                 {minimumDate || "—"}
@@ -144,16 +147,14 @@ export function BookingDetailsForm({ minimumDate }: { minimumDate: string }) {
               {...contactPhoneReg}
               onChange={handlePhoneChange}
               placeholder="رقم أحد أفراد العائلة أو منسق الصالة"
-              className={`checkout-input flex h-12 w-full items-center rounded-[100px] border border-border bg-white pr-11 pl-4 text-right transition-colors focus:border-berry focus:outline-none ${SAFE_DIGITS_CLASS} ${
+              className={`${FIELD_INPUT_CLASS} ${SAFE_DIGITS_CLASS} ${
                 errors.contactPhone ? "checkout-input-error border-danger" : ""
               }`}
               aria-invalid={Boolean(errors.contactPhone)}
             />
           </span>
           {errors.contactPhone?.message && (
-            <span
-              className={`block text-xs font-medium text-danger ${SAFE_DIGITS_CLASS}`}
-            >
+            <span className={FIELD_ERROR_CLASS}>
               {errors.contactPhone.message}
             </span>
           )}
@@ -175,16 +176,14 @@ export function BookingDetailsForm({ minimumDate }: { minimumDate: string }) {
             {...deliveryAddressReg}
             onChange={handleAddressChange}
             placeholder="المدينة، الحي، اسم الصالة أو العنوان التفصيلي"
-            className={`checkout-input flex h-12 w-full items-center rounded-[100px] border border-border bg-white pr-11 pl-4 text-right transition-colors focus:border-berry focus:outline-none ${SAFE_DIGITS_CLASS} ${
+            className={`${FIELD_INPUT_CLASS} ${SECTION_FONT_CLASS} ${
               errors.deliveryAddress ? "checkout-input-error border-danger" : ""
             }`}
             aria-invalid={Boolean(errors.deliveryAddress)}
           />
         </span>
         {errors.deliveryAddress?.message && (
-          <span
-            className={`block text-xs font-medium text-danger ${SAFE_DIGITS_CLASS}`}
-          >
+          <span className={FIELD_ERROR_CLASS}>
             {errors.deliveryAddress.message}
           </span>
         )}

@@ -37,7 +37,7 @@ export function CartTable({ isLoading = false }: CartTableProps) {
   }
 
   const handleProceedToCheckout = () => {
-    if (items.length === 0) return;
+    if (!Array.isArray(items) || items.length === 0) return;
     router.push("/checkout");
   };
 
@@ -76,7 +76,8 @@ export function CartTable({ isLoading = false }: CartTableProps) {
                   <CartItemRow
                     key={
                       item.type === "server"
-                        ? `server-${item.item.id}` : `guest-${item.productId}`
+                        ? `server-${item.item.id}`
+                        : `guest-${item.productId}`
                     }
                     item={item}
                     onQuantityChange={updateQuantity}
@@ -140,6 +141,8 @@ export function CartTable({ isLoading = false }: CartTableProps) {
 
               <AppButton
                 type="button"
+                onClick={handleProceedToCheckout}
+                disabled={items.length === 0}
                 className="!ms-[10px] !h-[52px] !w-full !px-5 !text-[17px] !font-bold sm:!w-[280px]"
               >
                 استأجر الآن

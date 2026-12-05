@@ -44,9 +44,11 @@ export function CheckoutView({ isDirectBuy = false }: CheckoutViewProps) {
       />
 
       <div className="relative z-10 mx-auto max-w-6xl">
-        <div className="mb-6">
-          <CartStepper activeStep={successOpen ? 3 : 2} />
-        </div>
+        {!isDirectBuy && (
+          <div className="mb-6">
+            <CartStepper activeStep={successOpen ? 3 : 2} />
+          </div>
+        )}
 
         {paymentRetryNotice && (
           <div className="mb-5 rounded-2xl border border-amber-500/40 bg-amber-50 px-4 py-3 text-right text-sm font-medium text-amber-950">
