@@ -3,8 +3,16 @@
 import * as React from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Star, Users } from "lucide-react";
 import type { ProductCardProps } from "../types/product-card.types";
+
+const DESIGN_COLORS = [
+  "#c8a2a6",
+  "#f9dbad",
+  "#fcb43e",
+  "#803e5a",
+  "#5f123a",
+  "#391024",
+];
 
 function formatPriceLabel(price: string): string {
   const numeric = Number(price);
@@ -15,35 +23,26 @@ function formatPriceLabel(price: string): string {
 }
 
 export function ProductCard({ product, className = "" }: ProductCardProps) {
-  const badgeLabel =
-    product.kind === "package"
-      ? "بكج"
-      : product.kind === "single"
-        ? "قطعة"
-        : null;
-
-  const badgeStyle =
-    product.kind === "package"
-      ? "bg-amber text-background"
-      : "bg-background text-amber";
-
-  const visibleColors = (product.colors ?? []).slice(0, 4);
-  const extraColorsCount = Math.max(0, (product.colors?.length ?? 0) - 4);
+  const visibleColors = DESIGN_COLORS.slice(0, 4);
+  const extraColorsCount = Math.max(0, DESIGN_COLORS.length - 4);
+  const imageSource = product.imageUrl || product.images?.[0] || null;
+  const isOutOfStock = product.stock <= 0 || product.isActive === false;
 
   return (
     <Link
       href={`/product/${product.id}`}
-      className={`group flex w-full flex-col overflow-hidden rounded-[24px] border border-gray-light-2 bg-background text-right font-sans transition-colors duration-150 hover:border-gray-light-1 ${className}`}
+      style={{ borderRadius: "24px", borderWidth: "1px" }}
+      className={`group flex w-full max-w-[239px] flex-col overflow-hidden border-gray-light-2 bg-background text-right font-sans transition-colors duration-150 hover:border-gray-light-1 ${className}`}
     >
-      {/* صورة المنتج ملاصقة لأعلى وجوانب الكارت */}
+      {/* صورة المنتج */}
       <div className="relative aspect-[4/3] w-full overflow-hidden bg-surface-tint">
-        {product.imageUrl ? (
+        {imageSource ? (
           <Image
-            src={product.imageUrl}
+            src={imageSource}
             alt={product.name}
             fill
             unoptimized
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 239px"
             className="object-cover transition-transform duration-200 group-hover:scale-[1.02]"
           />
         ) : (
@@ -51,75 +50,52 @@ export function ProductCard({ product, className = "" }: ProductCardProps) {
             صورة الزينة
           </div>
         )}
-
-        {badgeLabel && (
-          <span
-            className={`absolute top-3 right-3 rounded-full px-3.5 py-1 text-xs font-bold shadow-2xs ${badgeStyle}`}
-          >
-            {badgeLabel}
-          </span>
-        )}
       </div>
 
-      {/* محتوى الكارت السفلي */}
+      {/* محتوى الكارت من الباك + كبسولة الألوان الثابتة */}
       <div className="flex flex-1 flex-col gap-3 px-4 pt-3.5 pb-4">
-        {/* الاسم يمين والتقييم (نجمة ثم رقم) يسار */}
-        <div className="flex items-center justify-between gap-2">
-          <h3 className="truncate text-sm font-bold text-gray-dark-2">
-            {product.name}
-          </h3>
+        <h3 className="truncate text-sm font-bold text-gray-dark-2">
+          {product.name}
+        </h3>
 
-          {typeof product.rating === "number" && (
-            <div className="flex shrink-0 items-center gap-1 text-xs font-medium text-gray-dark-2">
-              <Star className="h-3.5 w-3.5 fill-amber text-amber" />
-              <span>{product.rating.toFixed(1)}</span>
+        {/* كبسولة الألوان (تصميم ثابت) */}
+        <div className="flex w-full justify-start">
+          <div className="inline-flex items-center gap-2 rounded-full bg-gray-light-2/35 px-3 py-1.5">
+            <div className="flex items-center gap-1.5">
+              {visibleColors.map((hex, idx) => (
+                <span
+                  key={`${product.id}-color-${idx}`}
+                  style={{ backgroundColor: hex }}
+                  className={`h-3.5 w-3.5 rounded-full ${
+                    idx === 0
+                      ? "ring-1 ring-gray-dark-2 ring-offset-1"
+                      : "border border-black/10"
+                  }`}
+                  aria-hidden="true"
+                />
+              ))}
             </div>
-          )}
+            {extraColorsCount > 0 && (
+              <span className="text-[11px] font-medium text-gray">
+                +{extraColorsCount}
+              </span>
+            )}
+          </div>
         </div>
-
-        {/* عدد الضيوف للبكجات */}
-        {product.kind === "package" &&
-        typeof product.maxGuests === "number" &&
-        product.maxGuests > 0 ? (
-          <div className="flex items-center gap-1.5 text-xs text-gray">
-            <Users className="h-3.5 w-3.5 shrink-0 text-gray-light-1" />
-            <span>حتى {product.maxGuests} شخص</span>
-          </div>
-        ) : (
-          <div className="h-4" aria-hidden="true" />
-        )}
-
-        {/* كبسولة الألوان كاملة على اليمين */}
-        {visibleColors.length > 0 && (
-          <div className="flex w-full justify-start">
-            <div className="inline-flex items-center gap-2 rounded-full bg-gray-light-2/35 px-3 py-1.5">
-              <div className="flex items-center gap-1.5">
-                {visibleColors.map((hex, idx) => (
-                  <span
-                    key={`${product.id}-color-${idx}`}
-                    style={{ backgroundColor: hex }}
-                    className={`h-3.5 w-3.5 rounded-full ${
-                      idx === 0
-                        ? "ring-1 ring-gray-dark-2 ring-offset-1"
-                        : "border border-black/10"
-                    }`}
-                    aria-hidden="true"
-                  />
-                ))}
-              </div>
-              {extraColorsCount > 0 && (
-                <span className="text-[11px] font-medium text-gray">
-                  +{extraColorsCount}
-                </span>
-              )}
-            </div>
-          </div>
-        )}
 
         {/* السعر */}
         <div className="mt-auto pt-0.5 text-xs font-bold text-berry-dark-2">
           {formatPriceLabel(product.price)}
         </div>
+
+        {/* حالة التوفر / المخزون من الباك */}
+        {isOutOfStock ? (
+          <span className="text-[11px] font-medium text-danger">
+            غير متوفر حالياً
+          </span>
+        ) : (
+          <span className="text-[11px] text-gray">متوفر: {product.stock}</span>
+        )}
       </div>
     </Link>
   );

@@ -9,10 +9,12 @@ export interface Product {
   category: string;
   price: string;
   stock: number;
+  images: string[];
   imageUrl: string | null;
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
+  // Existing presentation fields are kept optional for future API expansions.
   kind?: "package" | "single";
   rating?: number;
   maxGuests?: number;
@@ -36,8 +38,8 @@ export interface ProductsListResponse {
 export interface ProductsQueryParams {
   q?: string;
   category?: string;
-  minPrice?: number;
-  maxPrice?: number;
+  minPrice?: string;
+  maxPrice?: string;
   page?: number;
   limit?: number;
   sort?: ProductSortField;

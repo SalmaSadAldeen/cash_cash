@@ -49,29 +49,46 @@ export function TestimonialsSection() {
   return (
     <section
       dir="rtl"
-      className="relative w-full overflow-x-clip bg-surface-bg pt-10 pb-12 text-right font-sans lg:pt-12 lg:pb-16"
+      className="relative w-full overflow-x-clip bg-surface-bg pt-4 pb-12 text-right font-sans lg:pt-2 lg:pb-16"
     >
-      <div className="mx-auto max-w-[1440px]">
+      {/* الموجة ممتدة من أقصى اليسار بدون أي فراغ مع الظل المطلوب */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-[12%] left-0 z-0 h-[240px] w-[86%] drop-shadow-[0_14px_30.7px_rgba(95,18,58,0.5)] sm:top-[14%] sm:h-[340px] sm:w-[74%] lg:top-[17%] lg:left-0 lg:h-[440px] lg:w-[56%]"
+      >
+        <Image
+          src="/images/story-wave.svg"
+          alt=""
+          fill
+          unoptimized
+          className="object-fill object-left"
+        />
+      </div>
+
+      {/* حبل الأعلام الملونة ممتد بالأعلى كما في المرجع */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none relative z-20 mx-auto w-full max-w-[1440px]"
+      >
+        <div className="w-full sm:ml-auto sm:w-[88%] lg:w-[82%] lg:translate-x-4">
+          <Image
+            src="/images/landing/bunting-flags-top.png"
+            alt=""
+            width={1180}
+            height={220}
+            unoptimized
+            className="h-auto w-full object-contain object-top"
+          />
+        </div>
+      </div>
+
+      <div className="relative z-10 mx-auto -mt-3 max-w-[1440px] sm:-mt-8 lg:-mt-14">
         <div
           dir="ltr"
-          className="flex flex-col items-center gap-8 lg:flex-row lg:items-center lg:justify-between lg:gap-0 lg:pr-16"
+          className="flex flex-col items-center gap-6 lg:flex-row lg:items-center lg:justify-between lg:gap-0 lg:pr-12"
         >
-          {/* ===== اليسار: الموجة + 3 صور ===== */}
-          <div className="relative aspect-[980/515] w-full shrink-0 lg:w-[73.5%]">
-            {/* الموجة */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute top-[8%] left-0 z-0 h-[84%] w-[72%]"
-            >
-              <Image
-                src="/images/story-wave.svg"
-                alt=""
-                fill
-                unoptimized
-                className="object-fill object-left-top"
-              />
-            </div>
-
+          {/* ===== اليسار: 3 صور فوق الموجة ===== */}
+          <div className="relative aspect-[980/515] w-full max-w-[780px] shrink-0 lg:w-[68%] lg:max-w-none">
             {/* 1. صورة اليسار (فوق) */}
             <GalleryPhoto
               src="/images/story-3.png"
@@ -97,26 +114,43 @@ export function TestimonialsSection() {
             />
           </div>
 
-          {/* ===== اليمين: العنوان والوصف ===== */}
+          {/* ===== اليمين: العنوان + زخرفة Vector 1 + الوصف ===== */}
           <div
             dir="rtl"
-            className="flex w-full flex-col items-start px-4 text-right lg:w-[24.2%] lg:px-0"
+            className="relative flex w-full max-w-[460px] flex-col items-center px-4 text-center lg:w-[29%] lg:max-w-none lg:items-start lg:px-0 lg:text-right"
           >
-            <h2 className="whitespace-nowrap text-3xl font-extrabold tracking-tight text-gray-dark-2 lg:text-[40px] lg:leading-[1.2]">
-              فرحتكم بتحكي عنا
+            <h2 className="whitespace-nowrap text-3xl font-extrabold tracking-tight text-gray-dark-2 sm:text-4xl lg:text-[42px] lg:leading-[1.2]">
+              <span className="text-[#5F123A]">فرحتكم</span> بتحكي عنا
             </h2>
 
-            <p className="mt-6 whitespace-nowrap text-base leading-[42px] text-gray lg:mt-[44px] lg:text-[19px]">
-              <span className="block">صور حقيقية من أعمالنا</span>
-              <span className="block pr-16 lg:pr-[130px]">
-                وكلمات من زبائن جرّبونا
-              </span>
-            </p>
+            {/* زخرفة الخط المنحني والوصف */}
+            <div className="relative mt-3 w-full sm:mt-4">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none hidden lg:block lg:w-[340px]"
+              >
+                <Image
+                  src="/images/landing/Vector 1.png"
+                  alt=""
+                  width={478}
+                  height={201}
+                  unoptimized
+                  className="h-auto w-full object-contain drop-shadow-[0_4px_12px_rgba(0,0,0,0.18)]"
+                />
+              </div>
+
+              <p className="text-base leading-[34px] text-gray sm:text-lg sm:leading-[38px] lg:text-[19px]">
+                <span className="block">صور حقيقية من أعمالنا</span>
+                <span className="block sm:pr-8 lg:pr-24">
+                  وكلمات من زبائن جرّبونا
+                </span>
+              </p>
+            </div>
           </div>
         </div>
 
         {/* ===== بطاقات آراء العملاء ===== */}
-        <div className="mt-8 grid grid-cols-1 gap-4 px-4 pb-4 sm:grid-cols-2 sm:px-8 lg:mt-[33px] lg:grid-cols-4 lg:gap-[31px] lg:px-16">
+        <div className="mt-8 grid grid-cols-1 gap-4 px-4 pb-4 sm:grid-cols-2 sm:gap-5 sm:px-8 lg:mt-[33px] lg:grid-cols-4 lg:gap-[31px] lg:px-16">
           {TESTIMONIALS.map((item) => (
             <article
               key={item.id}

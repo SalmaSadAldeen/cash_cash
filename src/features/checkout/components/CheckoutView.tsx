@@ -124,10 +124,10 @@ export function CheckoutView() {
   }
 
   return (
-    <div className="checkout-page-bg relative min-h-[70vh] overflow-hidden bg-[#F6EBE5] px-4 py-8 sm:px-6 sm:py-12">
+       <div className="relative min-h-[70vh] overflow-hidden bg-[#F6EBE5] px-4 py-8 sm:px-6 sm:py-12">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[url('/images/checkout-bg.png')] bg-cover bg-center bg-no-repeat opacity-90"
+        className="pointer-events-none absolute inset-0 bg-[url('/images/checkout-bg.png')] bg-cover bg-center bg-no-repeat opacity-10"
       />
 
       <div className="relative z-10 mx-auto max-w-6xl">

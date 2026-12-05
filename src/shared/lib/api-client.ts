@@ -112,6 +112,7 @@ apiClient.interceptors.response.use(
 
     const shouldRefresh =
       (normalized.status === 401 || normalized.code === "UNAUTHENTICATED") &&
+      !url.includes("/products") &&
       !url.includes("/auth/login") &&
       !url.includes("/auth/register") &&
       !url.includes("/auth/verify-email") &&

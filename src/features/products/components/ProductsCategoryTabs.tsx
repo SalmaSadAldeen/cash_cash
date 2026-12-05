@@ -1,18 +1,21 @@
+
 "use client";
 
 import * as React from "react";
 
-export const CATEGORY_TABS = [
-  "الكل",
-  "أعياد الميلاد",
-  "خطوبة",
-  "مولود جديد",
-  "تخرج",
-  "معارض وفعاليات",
-  "مناسبات أخرى",
-] as const;
+export interface CategoryTabOption {
+  label: string;
+  value?: string;
+}
 
-export type CategoryTab = (typeof CATEGORY_TABS)[number];
+export const CATEGORY_TABS: readonly CategoryTabOption[] = [
+  { label: "الكل", value: undefined },
+  { label: "اعياد ميلاد", value: "اعياد ميلاد" },
+  { label: "اعراس و خطبة", value: "اعراس و خطبة" },
+  { label: "ولادة", value: "ولادة" },
+  { label: "تخرج", value: "تخرج" },
+  { label: "زينة موسمية", value: "زينة موسمية" },
+] as const;
 
 export interface ProductsCategoryTabsProps {
   selectedCategory: string;
@@ -25,29 +28,65 @@ export function ProductsCategoryTabs({
   onSelectCategory,
   className = "",
 }: ProductsCategoryTabsProps) {
+  const isAllSelected =
+    !selectedCategory ||
+    selectedCategory === "الكل" ||
+    selectedCategory === "";
+
   return (
     <div
       dir="rtl"
       role="tablist"
       aria-label="تصنيفات المناسبات"
-      className={`no-scrollbar sticky top-20 z-30 -mx-4 mb-6 flex items-center justify-start gap-3 overflow-x-auto bg-surface-bg px-4 py-3.5 text-right font-sans sm:-mx-8 sm:px-8 lg:-mx-14 lg:px-14 ${className}`}
+      className={`
+        sticky top-20 z-30
+        flex h-[61px] w-full
+        items-center justify-start
+        gap-[24px]
+        overflow-x-auto
+        bg-surface-bg
+        px-0 py-[12px]
+        text-right font-sans
+        no-scrollbar
+        ${className}
+      `}
     >
-      {CATEGORY_TABS.map((category) => {
-        const isActive = selectedCategory === category;
+      {CATEGORY_TABS.map((tab) => {
+        const isActive =
+          tab.value === undefined
+            ? isAllSelected
+            : selectedCategory === tab.value;
+
         return (
           <button
-            key={category}
+            key={tab.label}
             type="button"
             role="tab"
             aria-selected={isActive}
-            onClick={() => onSelectCategory(category)}
-            className={`shrink-0 rounded-full px-4 py-1.5 text-xs font-medium transition-colors duration-150 ${
-              isActive
-                ? "bg-[#5F123A] text-white"
-                : "bg-background text-gray hover:text-[#5F123A]"
-            }`}
+            onClick={() =>
+              onSelectCategory(tab.value ?? "الكل")
+            }
+            className={`
+              box-border
+              flex h-[37px]
+              min-w-[100px]
+              shrink-0
+              items-center justify-center
+              rounded-[100px]
+              px-[12px] py-[8px]
+              whitespace-nowrap
+              text-[16px]
+              leading-[21px]
+              tracking-normal
+              transition-colors duration-150
+              ${
+                isActive
+                  ? "bg-[#5F123A1A] font-bold text-[#5F123A]"
+                  : "bg-white font-light text-[#474747] hover:text-[#5F123A]"
+              }
+            `}
           >
-            {category}
+            {tab.label}
           </button>
         );
       })}

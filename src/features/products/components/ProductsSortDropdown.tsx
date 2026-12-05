@@ -11,10 +11,10 @@ export interface SortOption {
 }
 
 export const SORT_OPTIONS: SortOption[] = [
-  { label: "الأكثر طلباً", sort: "createdAt", order: "desc" },
-  { label: "الأحدث", sort: "name", order: "asc" },
+  { label: "الأحدث", sort: "createdAt", order: "desc" },
   { label: "السعر: من الأعلى إلى الأقل", sort: "price", order: "desc" },
   { label: "السعر: من الأقل إلى الأعلى", sort: "price", order: "asc" },
+  { label: "الاسم: أ - ي", sort: "name", order: "asc" },
 ];
 
 export interface ProductsSortDropdownProps {
@@ -34,7 +34,7 @@ export function ProductsSortDropdown({
 
   const activeLabel =
     SORT_OPTIONS.find((opt) => opt.sort === sort && opt.order === order)
-      ?.label ?? "الأكثر طلباً";
+      ?.label ?? SORT_OPTIONS[0].label;
 
   return (
     <div dir="rtl" className={`relative text-right font-sans ${className}`}>
@@ -70,7 +70,7 @@ export function ProductsSortDropdown({
               const selected = opt.sort === sort && opt.order === order;
               return (
                 <button
-                  key={`${opt.sort}-${opt.order}`}
+                  key={`${opt.label}-${opt.sort}-${opt.order}`}
                   type="button"
                   onClick={() => {
                     onSelectSort(opt);

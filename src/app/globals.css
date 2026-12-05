@@ -285,7 +285,7 @@
   .checkout-success-bg {
     background-color: var(--color-surface-tint);
     background-image:
-      linear-gradient(color-mix(in srgb, var(--color-surface-tint) 76%, transparent), color-mix(in srgb, var(--color-surface-tint) 76%, transparent)),
+      linear-gradient(color-mix(in srgb, var(--color-surface-tint) 90%, transparent), color-mix(in srgb, var(--color-surface-tint) 90%, transparent)),
       url("/images/checkout-bg.png");
     background-position: center;
     background-size: cover;
