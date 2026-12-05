@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { SlidersHorizontal, X } from "lucide-react";
+import { Search, SlidersHorizontal, X } from "lucide-react";
 import { useProducts } from "../hooks/use-products";
 import { ProductCard } from "./ProductCard";
 import { ProductsCategoryTabs } from "./ProductsCategoryTabs";
@@ -10,18 +10,22 @@ import {
   ProductsSortDropdown,
   type SortOption,
 } from "./ProductsSortDropdown";
-import { Pagination } from"../../../shared/components/ui/Pagination"; // تأكدي من مسار الاستيراد حسب مكان الملف عندك
+import { Pagination } from "../../../shared/components/ui/Pagination";
 
 export function ProductsCatalog() {
   const {
     products,
     meta,
     filters,
+    themes,
+    themesError,
+    priceRangeError,
     isLoading,
     error,
     updateFilter,
     resetFilters,
     refetch,
+    refetchThemes,
   } = useProducts({ limit: 8 });
 
   const [mobileFiltersOpen, setMobileFiltersOpen] = React.useState(false);
@@ -48,27 +52,54 @@ export function ProductsCatalog() {
           filters={filters}
           onFilterChange={updateFilter}
           onReset={resetFilters}
+          themes={themes}
+          themesError={Boolean(themesError)}
+          onRetryThemes={refetchThemes}
+          priceRangeError={priceRangeError}
           className="hidden lg:block"
         />
 
-        {/* قسم المنتجات + قائمة ترتيب حسب يتحركان معاً */}
+        {/* قسم المنتجات + قائمة ترتيب حسب والبحث على نفس الصف */}
         <div className="min-w-0 flex-1">
-          <div className="mb-5 flex flex-wrap items-center justify-start gap-3">
+          <div className="mb-5 flex flex-nowrap items-center justify-start gap-3 overflow-x-auto pb-1 sm:overflow-visible sm:pb-0">
             <button
               type="button"
               onClick={() => setMobileFiltersOpen(true)}
-              className="inline-flex items-center gap-2 rounded-full border border-gray-light-2 bg-surface-bg px-4 py-2 text-xs font-medium text-gray-dark-2 hover:border-berry-dark-2 lg:hidden"
+              className="inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-gray-light-2 bg-surface-bg px-4 text-xs font-medium text-gray-dark-2 hover:border-berry-dark-2 lg:hidden"
             >
               <SlidersHorizontal className="h-3.5 w-3.5 text-berry-dark-2" />
               <span>فلترة النتائج</span>
             </button>
 
-            {/* قائمة ترتيب حسب على اليمين بنفس لون الخلفية */}
+            {/* قائمة ترتيب حسب على نفس الصف */}
             <ProductsSortDropdown
               sort={filters.sort}
               order={filters.order}
               onSelectSort={handleSelectSort}
             />
+
+            {/* حقل البحث المدمج على نفس الصف */}
+            <div className="flex h-10 min-w-[210px] shrink-0 items-center gap-2 rounded-full border border-gray-light-2 bg-surface-bg px-3.5 transition-colors focus-within:border-berry-dark-2 focus-within:bg-background">
+              <Search className="h-4 w-4 shrink-0 text-gray" />
+              <input
+                type="search"
+                value={filters.q}
+                onChange={(event) => updateFilter("q", event.target.value)}
+                placeholder="ابحث عن منتج"
+                aria-label="البحث عن منتج"
+                className="w-full bg-transparent text-xs text-gray-dark-2 outline-none placeholder:text-gray"
+              />
+              {filters.q ? (
+                <button
+                  type="button"
+                  onClick={() => updateFilter("q", "")}
+                  aria-label="مسح البحث"
+                  className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-gray transition-colors hover:bg-gray-light-2/60 hover:text-gray-dark-2"
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              ) : null}
+            </div>
           </div>
 
           {isLoading && products.length === 0 && (
@@ -158,6 +189,10 @@ export function ProductsCatalog() {
                 updateFilter(k, v);
               }}
               onReset={resetFilters}
+              themes={themes}
+              themesError={Boolean(themesError)}
+              onRetryThemes={refetchThemes}
+              priceRangeError={priceRangeError}
             />
           </div>
         </div>

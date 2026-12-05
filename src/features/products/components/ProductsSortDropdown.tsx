@@ -37,18 +37,18 @@ export function ProductsSortDropdown({
       ?.label ?? SORT_OPTIONS[0].label;
 
   return (
-    <div dir="rtl" className={`relative text-right font-sans ${className}`}>
+    <div dir="rtl" className={`relative shrink-0 text-right font-sans ${className}`}>
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        className="inline-flex items-center justify-between gap-2.5 rounded-[14px] border border-gray-light-2 bg-surface-bg px-4 py-2 text-right text-xs font-medium text-gray-dark-2 transition-colors hover:border-berry-dark-2"
+        className="inline-flex h-10 items-center justify-between gap-2.5 whitespace-nowrap rounded-full border border-gray-light-2 bg-surface-bg px-4 text-right text-xs font-medium text-gray-dark-2 transition-colors hover:border-berry-dark-2"
       >
         <span>
           <span className="text-gray">ترتيب حسب</span>{" "}
           <strong className="font-bold text-gray-dark-2">{activeLabel}</strong>
         </span>
         <ChevronDown
-          className={`h-3.5 w-3.5 text-gray-dark-2 transition-transform ${
+          className={`h-3.5 w-3.5 shrink-0 text-gray-dark-2 transition-transform ${
             open ? "rotate-180" : ""
           }`}
         />
