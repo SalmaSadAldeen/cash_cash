@@ -1,11 +1,12 @@
 "use client";
 
 import * as React from "react";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useCartStore } from "@/features/cart/store/use-cart-store";
 import { normalizeApiError } from "@/shared/lib/api-error";
 import { checkoutApi, getCartApi } from "../api/checkout-api";
 import { createMockCheckoutResponse, mockCart } from "../api/mock-checkout";
-import type { CheckoutRequest } from "../types/checkout.types";
+import type { CheckoutRequest, CheckoutResponse } from "../types/checkout.types";
 
 function createIdempotencyKey(): string {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
@@ -16,7 +17,9 @@ function createIdempotencyKey(): string {
   crypto.getRandomValues(bytes);
   bytes[6] = (bytes[6] & 0x0f) | 0x40;
   bytes[8] = (bytes[8] & 0x3f) | 0x80;
-  const hex = [...bytes].map((value) => value.toString(16).padStart(2, "0")).join("");
+  const hex = [...bytes]
+    .map((value) => value.toString(16).padStart(2, "0"))
+    .join("");
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
 
@@ -36,18 +39,32 @@ function getMinimumDeliveryDate(): string {
   return `${day}/${month}/${year}`;
 }
 
+export interface CheckoutMutationInput {
+  payload: CheckoutRequest;
+  previewTotal: number;
+  /** إذا كان الدفع من صفحة التفاصيل لمنتج واحد دون مسح سلة المستخدم */
+  clearStoreCartAfterSuccess?: boolean;
+}
+
 export function useCheckout() {
+  const queryClient = useQueryClient();
+  const clearCartStore = useCartStore((s) => s.clearCart);
+  const setServerCart = useCartStore((s) => s.setServerCart);
+
   const requestRef = React.useRef<{ body: string; key: string } | null>(null);
   const minimumDeliveryDate = React.useMemo(() => getMinimumDeliveryDate(), []);
 
   const mockMode = process.env.NEXT_PUBLIC_CHECKOUT_MOCK_MODE === "true";
+
   const cartQuery = useQuery({
     queryKey: ["cart"],
     retry: false,
     queryFn: async ({ signal }) => {
       if (mockMode) return mockCart;
       try {
-        return await getCartApi(signal);
+        const serverData = await getCartApi(signal);
+        setServerCart(serverData);
+        return serverData;
       } catch (error) {
         const apiError = normalizeApiError(error);
         if (
@@ -65,31 +82,46 @@ export function useCheckout() {
   const isPreviewCart =
     cartQuery.data !== undefined &&
     "previewOnly" in cartQuery.data &&
-    cartQuery.data.previewOnly;
+    Boolean(cartQuery.data.previewOnly);
 
-  const mutation = useMutation({
-    mutationFn: async ({
-      payload,
-      previewTotal,
-    }: {
-      payload: CheckoutRequest;
-      previewTotal: number;
-    }) => {
+  const mutation = useMutation<CheckoutResponse, unknown, CheckoutMutationInput>({
+    mutationFn: async ({ payload, previewTotal }) => {
       if (isPreviewCart || mockMode) {
         return createMockCheckoutResponse(payload, previewTotal);
       }
-      // Reuse the key when the exact request is retried after a transient failure.
+
       const body = JSON.stringify(payload);
       if (!requestRef.current || requestRef.current.body !== body) {
         requestRef.current = { body, key: createIdempotencyKey() };
       }
-      const key = requestRef.current.key;
-      return checkoutApi(payload, key);
+
+      return checkoutApi(payload, requestRef.current.key);
     },
-    onSuccess: () => {
+    onSuccess: async (_data, variables) => {
       requestRef.current = null;
+
+      const shouldClearCart = variables.clearStoreCartAfterSuccess ?? true;
+      if (shouldClearCart) {
+        clearCartStore();
+        queryClient.setQueryData(["cart"], null);
+      }
+
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["cart"] }),
+        queryClient.invalidateQueries({ queryKey: ["orders"] }),
+      ]);
     },
   });
 
-  return { cartQuery, mutation, minimumDeliveryDate, mockMode };
+  const resetIdempotencyKey = React.useCallback(() => {
+    requestRef.current = null;
+  }, []);
+
+  return {
+    cartQuery,
+    mutation,
+    minimumDeliveryDate,
+    mockMode,
+    resetIdempotencyKey,
+  };
 }

@@ -326,7 +326,7 @@ export function ProductDetailsInfo({
         <AppButton
           type="button"
           disabled={isOutOfStock}
-          onClick={handleRentNow}
+onClick={() => handleRentNow({ deliveryDate: selectedDate, notes })}
           className="!h-12 !w-auto !min-w-0 !flex-1 !rounded-[24px] !px-4 !text-[16px] !font-bold"
         >
           استأجر الآن

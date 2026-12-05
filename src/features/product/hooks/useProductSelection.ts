@@ -1,12 +1,37 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { getErrorMessage } from "@/shared/lib/api-error";
-import type { Product, ProductColor } from "@/features/product/types/product.types";
+import type {
+  Product,
+  ProductColor,
+} from "@/features/product/types/product.types";
 import { useCart } from "@/features/cart/hooks/use-cart";
 
+export const DIRECT_CHECKOUT_STORAGE_KEY = "kashkash_direct_checkout";
+
+export interface DirectCheckoutPayload {
+  productId: number;
+  name: string;
+  imageUrl?: string;
+  unitPrice: number | string;
+  currency?: string;
+  quantity: number;
+  deliveryDate?: string;
+  notes?: string;
+  colorName?: string;
+  capacity?: string;
+}
+
+export interface RentNowOptions {
+  deliveryDate?: string;
+  notes?: string;
+}
+
 export function useProductSelection(product?: Product) {
+  const router = useRouter();
   const [selectedColor, setSelectedColor] = useState<ProductColor | null>(
     product?.colors[0] ?? null
   );
@@ -37,7 +62,10 @@ export function useProductSelection(product?: Product) {
       return;
     }
 
-    const name = product.title || product.name;
+    const productTitle =
+      product.title ||
+      (product as Product & { name?: string }).name ||
+      "منتج";
     const imageUrl =
       product.imageUrl ?? product.cardImage ?? product.images?.[0] ?? undefined;
     const unitPrice = product.priceRaw ?? product.price;
@@ -46,7 +74,7 @@ export function useProductSelection(product?: Product) {
       const added = await addItem({
         productId,
         quantity,
-        name,
+        name: productTitle,
         imageUrl,
         unitPrice,
       });
@@ -60,7 +88,50 @@ export function useProductSelection(product?: Product) {
     }
   };
 
-  const handleRentNow = () => {};
+  const handleRentNow = (options?: RentNowOptions) => {
+    const productId = Number(product?.id);
+    if (!product || !Number.isSafeInteger(productId) || productId <= 0) {
+      toast.error("تعذر تحديد المنتج لإتمام الحجز.");
+      return;
+    }
+
+    if (product.stock === 0 || product.isActive === false) {
+      toast.error("المنتج غير متوفر حالياً.");
+      return;
+    }
+
+    const productTitle =
+      product.title ||
+      (product as Product & { name?: string }).name ||
+      "منتج";
+
+    const payload: DirectCheckoutPayload = {
+      productId,
+      name: productTitle,
+      imageUrl:
+        product.imageUrl ?? product.cardImage ?? product.images?.[0] ?? undefined,
+      unitPrice: product.priceRaw ?? product.price,
+      currency: product.currency,
+      quantity,
+      deliveryDate: options?.deliveryDate?.trim() || undefined,
+      notes: (options?.notes ?? notes).trim() || undefined,
+      colorName: selectedColor?.name,
+      capacity: selectedCapacity ?? undefined,
+    };
+
+    if (typeof window !== "undefined") {
+      try {
+        window.sessionStorage.setItem(
+          DIRECT_CHECKOUT_STORAGE_KEY,
+          JSON.stringify(payload)
+        );
+      } catch {
+        // Fallback if sessionStorage is unavailable
+      }
+    }
+
+    router.push("/checkout?mode=direct");
+  };
 
   return {
     selectedColor,

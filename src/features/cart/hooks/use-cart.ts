@@ -121,14 +121,13 @@ export function useCart() {
 
   const activeMode = isAuthenticated ? "server" : "guest";
   const activeServerCart = activeMode === "server" ? serverCart : null;
-  const items: CartLineView[] =
+ const items: CartLineView[] =
     activeMode === "server"
-      ? (activeServerCart?.items.map((item) => ({
+      ? (activeServerCart?.items ?? []).map((item) => ({
           type: "server" as const,
           item,
-        })) ?? [])
-      : guestCartItems.map((item) => ({ type: "guest", ...item }));
-
+        }))
+      : (guestCartItems ?? []).map((item) => ({ type: "guest", ...item }));
   const runServerAction = useCallback(
     async (
       operation: () => Promise<NonNullable<typeof serverCart>>,
@@ -297,9 +296,9 @@ export function useCart() {
       return;
     }
 
-    await runServerAction(async () => {
+ await runServerAction(async () => {
       let updatedCart = currentCart;
-      for (const item of currentCart.items) {
+      for (const item of currentCart.items ?? []) {
         updatedCart = await removeServerItem(item.id);
         setServerCart(updatedCart);
       }

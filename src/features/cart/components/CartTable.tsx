@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { AppButton } from "@/shared/components/ui/app-button";
 import { useCart } from "@/features/cart/hooks/use-cart";
 import { CartItemRow } from "./CartItemRow";
@@ -13,6 +14,7 @@ const GRID_COLS =
   "grid-cols-[minmax(0,1.65fr)_minmax(0,0.8fr)_minmax(0,1.1fr)_minmax(0,0.9fr)_20px] sm:grid-cols-[minmax(0,2fr)_minmax(0,0.85fr)_minmax(0,1.15fr)_minmax(0,0.95fr)_24px] lg:grid-cols-[minmax(412px,2fr)_minmax(85px,0.9fr)_151px_minmax(130px,1.1fr)_24px]";
 
 export function CartTable({ isLoading = false }: CartTableProps) {
+  const router = useRouter();
   const {
     items,
     totalQuantity,
@@ -26,6 +28,11 @@ export function CartTable({ isLoading = false }: CartTableProps) {
   if (isLoading || isInitialLoading) {
     return <CartSkeleton />;
   }
+
+  const handleProceedToCheckout = () => {
+    if (items.length === 0) return;
+    router.push("/checkout");
+  };
 
   return (
     <section className="w-full max-w-full overflow-hidden rounded-[24px] bg-background pb-6">
@@ -99,7 +106,7 @@ export function CartTable({ isLoading = false }: CartTableProps) {
             </div>
           </div>
 
-    <div className="flex flex-col items-stretch justify-between gap-4 px-3 pt-2 sm:flex-row sm:items-center sm:px-4">
+          <div className="flex flex-col items-stretch justify-between gap-4 px-3 pt-2 sm:flex-row sm:items-center sm:px-4">
             <div className="box-border flex h-[49px] w-full max-w-[525px] items-center justify-center rounded-[44px] border border-gray-light-1 bg-background px-5">
               <p className="text-center font-sans text-[16px] font-light leading-normal tracking-normal text-[#2E7D32] sm:text-[20px]">
                 يتم دفع الدفعة الثانية عند تسليم المنتجات .
@@ -108,6 +115,7 @@ export function CartTable({ isLoading = false }: CartTableProps) {
 
             <AppButton
               type="button"
+              onClick={handleProceedToCheckout}
               className="!ms-[10px] !h-[52px] !w-full !px-5 !text-[17px] !font-bold sm:!w-[280px]"
             >
               استأجر الآن

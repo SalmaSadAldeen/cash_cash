@@ -24,10 +24,14 @@ export type CheckoutCartView = Omit<CartResponse, "items"> & {
   previewPricing?: CheckoutPreviewPricing;
 };
 
+/**
+ * حقول الفورم في الواجهة (تتضمن خيارات واجهة ثابتة/محلية مثل deliveryService وخدمات الإضافة)
+ */
 export interface CheckoutFormValues {
   deliveryAt: string;
   contactPhone: string;
   deliveryAddress: string;
+  paymentMethod: CheckoutPaymentMethod;
   cardNumber: string;
   cardExpiry: string;
   cardCvv: string;
@@ -35,9 +39,13 @@ export interface CheckoutFormValues {
   assemblyService: boolean;
   photographyService: boolean;
   djService: boolean;
+  notes?: string;
   acceptPolicy: boolean;
 }
 
+/**
+ * الجسم المرسل فعلياً إلى POST /api/v1/orders/checkout (مطابق لـ CheckoutDto)
+ */
 export interface CheckoutRequest {
   deliveryAddress: string;
   deliveryAt: string;
@@ -54,6 +62,13 @@ export interface CheckoutOrder {
   [key: string]: unknown;
 }
 
+export interface CheckoutPaymentProvider {
+  type: "redirect" | string;
+  redirectUrl?: string;
+  expiresAt?: string;
+  [key: string]: unknown;
+}
+
 export interface CheckoutPayment {
   id: number;
   orderId: number;
@@ -61,17 +76,17 @@ export interface CheckoutPayment {
   method: CheckoutPaymentMethod;
   amount: string;
   currency: string;
-  provider: {
-    type: "redirect" | string;
-    redirectUrl?: string;
-    expiresAt?: string;
-    [key: string]: unknown;
-  } | null;
+  /** حسب S6-02: قد يكون null عند 201 في حال فشل/عدم توفر مزود الدفع */
+  provider: CheckoutPaymentProvider | null;
+}
+
+export interface CheckoutResponseData {
+  order: CheckoutOrder;
+  payment: CheckoutPayment;
 }
 
 export interface CheckoutResponse {
-  data: {
-    order: CheckoutOrder;
-    payment: CheckoutPayment;
-  };
+  data: CheckoutResponseData;
+  isIdempotentReplay?: boolean;
+  requiresPaymentRetry?: boolean;
 }
