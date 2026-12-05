@@ -1,3 +1,11 @@
+export interface CartServiceItem {
+  code: string;
+  name: string;
+  pricingType: string;
+  baseAmount: string;
+  amount: string;
+}
+
 export interface CartItem {
   id: number;
   productId: number;
@@ -14,7 +22,10 @@ export interface CartItem {
 export interface CartResponse {
   id: number | null;
   items: CartItem[];
+  services?: CartServiceItem[];
   totalItems: number;
+  productsAmount?: string;
+  servicesAmount?: string;
   totalAmount: string;
   currency: string;
   updatedAt?: string | null;

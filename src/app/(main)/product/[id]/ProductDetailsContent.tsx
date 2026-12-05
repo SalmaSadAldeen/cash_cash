@@ -25,9 +25,9 @@ export function ProductDetailsContent({ id }: ProductDetailsContentProps) {
 
   const currentProduct = productQuery.data;
   const relatedProductsQuery = useQuery({
-    queryKey: ["related-products", id, currentProduct?.category],
+    queryKey: ["related-products", id, currentProduct?.productType],
     queryFn: ({ signal }) =>
-      fetchRelatedProducts(id, currentProduct?.category, signal),
+      fetchRelatedProducts(id, currentProduct?.productType, signal),
     enabled: currentProduct !== undefined,
     retry: false,
   });
