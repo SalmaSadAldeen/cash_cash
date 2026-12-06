@@ -22,11 +22,41 @@ function formatPriceLabel(price: string): string {
   return `ابتداءً من ${price} ل.س.ج`;
 }
 
+const baseBadgeStyle: React.CSSProperties = {
+  fontFamily: '"Nizar Cocon Kurdish", sans-serif',
+  fontWeight: 500,
+  fontSize: "12px",
+  lineHeight: "100%",
+  letterSpacing: "0%",
+  borderColor: "#F9DBAD",
+  borderWidth: "1px",
+  borderStyle: "solid",
+  opacity: 1,
+  paddingTop: "4px",
+  paddingRight: "10px",
+  paddingBottom: "4px",
+  paddingLeft: "10px",
+};
+
+const packageBadgeStyle: React.CSSProperties = {
+  ...baseBadgeStyle,
+  backgroundColor: "#E08F25",
+  color: "#FFFFFF",
+};
+
+const itemBadgeStyle: React.CSSProperties = {
+  ...baseBadgeStyle,
+  backgroundColor: "#FFFFFF",
+  color: "#E08F25",
+};
+
 export function ProductCard({ product, className = "" }: ProductCardProps) {
   const visibleColors = DESIGN_COLORS.slice(0, 4);
   const extraColorsCount = Math.max(0, DESIGN_COLORS.length - 4);
   const imageSource = product.imageUrl || product.images?.[0] || null;
   const isOutOfStock = product.stock <= 0 || product.isActive === false;
+  const isPackage = product.productType === "READY_MADE_PACKAGE";
+  const isItem = product.productType === "INDIVIDUAL_ITEMS";
 
   return (
     <Link
@@ -36,13 +66,19 @@ export function ProductCard({ product, className = "" }: ProductCardProps) {
     >
       {/* صورة المنتج */}
       <div className="relative aspect-[4/3] w-full overflow-hidden bg-surface-tint">
-        {product.productType === "READY_MADE_PACKAGE" && (
-          <span className="absolute right-3 top-3 z-10 rounded-full bg-background px-3 py-1 text-[11px] font-bold text-berry-dark-2">
+        {isPackage && (
+          <span
+            style={packageBadgeStyle}
+            className="absolute right-3 top-3 z-10 inline-flex items-center justify-center rounded-full whitespace-nowrap"
+          >
             بكج
           </span>
         )}
-        {product.productType === "INDIVIDUAL_ITEMS" && (
-          <span className="absolute right-3 top-3 z-10 rounded-full bg-background px-3 py-1 text-[11px] font-bold text-berry-dark-2">
+        {isItem && (
+          <span
+            style={itemBadgeStyle}
+            className="absolute right-3 top-3 z-10 inline-flex items-center justify-center rounded-full whitespace-nowrap"
+          >
             قطعة
           </span>
         )}

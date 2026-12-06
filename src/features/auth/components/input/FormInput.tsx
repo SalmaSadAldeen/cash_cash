@@ -30,14 +30,13 @@ export const FormInput = React.forwardRef<HTMLInputElement, FormInputProps>(
     const generatedId = React.useId();
     const inputId = id ?? generatedId;
 
-    const stateClass = error
+  const stateClass = error
       ? "border-danger bg-danger/10 text-gray-dark-2 placeholder:text-gray focus-within:border-danger"
       : disabled
-        ? "border-gray-light-2 bg-transparent text-gray opacity-60 cursor-not-allowed"
+        ? "border-gray-light-2 bg-white/70 text-gray opacity-60 cursor-not-allowed"
         : tinted
-          ? "border-berry/50 bg-transparent text-gray-dark-2 placeholder:text-gray-light-1 focus-within:border-berry/50"
-          : "border-gray-light-2 bg-transparent text-gray-dark-2 placeholder:text-gray-light-1 focus-within:border-berry/50";
-
+          ? "border-berry/60 bg-white text-gray-dark-2 placeholder:text-gray-light-1 focus-within:border-berry"
+          : "border-gray-light-2 bg-white text-gray-dark-2 placeholder:text-gray-light-1 focus-within:border-berry/70";
     return (
       <div className="w-full space-y-1.5 font-sans">
         {label && (
@@ -59,7 +58,7 @@ export const FormInput = React.forwardRef<HTMLInputElement, FormInputProps>(
             id={inputId}
             disabled={disabled}
             aria-invalid={Boolean(error)}
-            className="h-full w-full  bg-transparent text-sm font-sans outline-none placeholder:font-light disabled:cursor-not-allowed"
+            className="h-full w-full bg-transparent text-start font-sans text-sm outline-none placeholder:font-light disabled:cursor-not-allowed"
             {...props}
           />
 

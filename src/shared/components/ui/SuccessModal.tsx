@@ -23,6 +23,19 @@ export function SuccessModal({
   actionLabel,
   onClose,
 }: SuccessModalProps) {
+  React.useEffect(() => {
+    if (!open || !onClose) return;
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        onClose?.();
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [open, onClose]);
+
   if (!open) return null;
 
   const defaultIcon = (
@@ -41,16 +54,16 @@ export function SuccessModal({
           onClose();
         }
       }}
-      className="fixed inset-0 z-50 grid place-items-center bg-black/15 px-4 font-sans"
+      className="fixed inset-0 z-[999] grid place-items-center bg-black/25 px-4 font-sans"
     >
       <section
         role="dialog"
         aria-modal="true"
-        className="relative w-full max-w-[460px] overflow-hidden rounded-[30px] border border-border/60 bg-[#FAF4F1] px-7 py-10 text-center font-sans shadow-xl sm:px-10"
+        className="relative w-full max-w-[460px] overflow-hidden rounded-[30px] border border-border/60 bg-[#FAF4F1] px-7 py-10 text-center font-sans shadow-2xl sm:px-10"
       >
         <div
           aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[url('/images/checkout-bg.png')] bg-cover bg-center bg-no-repeat opacity-10"
+          className="pointer-events-none absolute inset-0 bg-[url('/images/checkout-bg.png')] bg-cover bg-center bg-no-repeat opacity-10"
         />
 
         <div className="relative z-10 flex flex-col items-center gap-7">

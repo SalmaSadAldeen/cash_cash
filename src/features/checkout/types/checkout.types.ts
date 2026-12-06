@@ -20,7 +20,12 @@ export interface CheckoutQuoteService {
 export interface CheckoutQuote {
   currency?: string;
   productsAmount: string | number;
-  services?: CheckoutQuoteService[] | Record<string, string | number | { name?: string; amount?: string | number }>;
+  services?:
+    | CheckoutQuoteService[]
+    | Record<
+        string,
+        string | number | { name?: string; amount?: string | number }
+      >;
 
   servicesAmount: string | number;
   totalAmount: string | number;
@@ -71,7 +76,15 @@ export interface CheckoutRequest {
 export interface CheckoutOrder {
   id: number;
   status: string;
-  totalAmount: string;
+  totalAmount: string | number;
+  currency?: string;
+  paidAmount?: string | number;
+  remainingAmount?: string | number;
+  paymentSummary?: {
+    paymentId?: number;
+    status?: string;
+    method?: CheckoutPaymentMethod;
+  };
   createdAt: string;
   deliveryAt: string;
   [key: string]: unknown;
@@ -79,6 +92,7 @@ export interface CheckoutOrder {
 
 export interface CheckoutPaymentProvider {
   type: "redirect" | string;
+  redirectUrl?: string;
   expiresAt?: string;
   [key: string]: unknown;
 }
@@ -91,16 +105,37 @@ export interface CheckoutPayment {
   amount: string;
   currency: string;
   /** حسب S6-02: قد يكون null عند 201 في حال فشل/عدم توفر مزود الدفع */
-  provider: CheckoutPaymentProvider | null;
+  provider?: CheckoutPaymentProvider | null;
+  paidAmount?: string | number;
 }
 
 export interface CheckoutResponseData {
   order: CheckoutOrder;
+  payment: CheckoutPayment | null;
+}
+
+export interface CheckoutPaymentVerification {
   payment: CheckoutPayment;
+  order?: Partial<CheckoutOrder>;
+  status?: string;
+  paidAmount?: string | number;
+  remainingAmount?: string | number;
 }
 
 export interface CheckoutResponse {
   data: CheckoutResponseData;
   isIdempotentReplay?: boolean;
   requiresPaymentRetry?: boolean;
+}
+
+export interface CheckoutPendingPayment {
+  orderId: number;
+  paymentId: number;
+  method: CheckoutPaymentMethod;
+  orderStatus: string;
+  totalAmount: string;
+  currency: string;
+  paymentStatus: string;
+  paidAmount: string;
+  remainingAmount: string;
 }

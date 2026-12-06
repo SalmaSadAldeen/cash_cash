@@ -14,7 +14,7 @@ const FIELD_LABEL_CLASS =
   "block -mt-0.5 text-right font-['NizarCoconKurdishRegular'] text-[20px] font-light not-italic leading-none tracking-normal text-gray-dark-2";
 
 const FIELD_INPUT_CLASS =
-  "checkout-input flex h-12 w-full items-center rounded-[100px] border border-border bg-white pr-11 pl-4 text-right text-[#1A1A1A] transition-colors placeholder:font-['NizarCoconKurdishRegular'] placeholder:font-light placeholder:text-[#8E8589] focus:border-berry focus:outline-none";
+  "checkout-input flex h-12 w-full items-center rounded-[100px] border border-[#E5DCE0] bg-white pr-11 pl-4 text-right text-[15px] text-[#1A1A1A] transition-all placeholder:font-['NizarCoconKurdishRegular'] placeholder:text-[15px] placeholder:font-light placeholder:text-[#8E8589] hover:border-[#A56881] focus:border-[#803E5A] focus:ring-1 focus:ring-[#803E5A] focus:outline-none";
 
 const FIELD_ERROR_CLASS =
   "block text-xs font-medium text-danger font-[system-ui,sans-serif] tabular-nums [font-variant-numeric:lining-nums]";
@@ -40,7 +40,7 @@ export function BookingDetailsForm({ minimumDate }: { minimumDate: string }) {
     control,
     register,
     setValue,
-    trigger,
+    clearErrors,
     formState: { errors },
   } = useFormContext<CheckoutSchemaValues>();
 
@@ -54,18 +54,18 @@ export function BookingDetailsForm({ minimumDate }: { minimumDate: string }) {
     setValue("contactPhone", sanitized, {
       shouldDirty: true,
       shouldTouch: true,
-      shouldValidate: true,
     });
-    void trigger("contactPhone");
+    // الأخطاء بتطلع بس عند تأكيد الحجز؛ لما يعدّل بنشيل خطأ هالحقل
+    clearErrors("contactPhone");
   };
 
   const handleAddressChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setValue("deliveryAddress", e.target.value, {
       shouldDirty: true,
       shouldTouch: true,
-      shouldValidate: true,
     });
-    void trigger("deliveryAddress");
+    // الأخطاء بتطلع بس عند تأكيد الحجز؛ لما يعدّل بنشيل خطأ هالحقل
+    clearErrors("deliveryAddress");
   };
 
   return (
@@ -99,7 +99,7 @@ export function BookingDetailsForm({ minimumDate }: { minimumDate: string }) {
                   value={field.value ?? ""}
                   onChange={(nextValue) => {
                     field.onChange(nextValue);
-                    void trigger("deliveryAt");
+                    clearErrors("deliveryAt");
                   }}
                   minDate={minimumDateIso}
                   placeholder="dd/mm/yyyy"
@@ -136,7 +136,7 @@ export function BookingDetailsForm({ minimumDate }: { minimumDate: string }) {
           </span>
           <span className="relative block w-full">
             <Phone
-              className="pointer-events-none absolute top-1/2 right-4 h-4 w-4 -translate-y-1/2 text-gray"
+              className="pointer-events-none absolute top-1/2 right-4 h-4 w-4 -translate-y-1/2 text-[#8E8589]"
               aria-hidden="true"
             />
             <input
@@ -167,7 +167,7 @@ export function BookingDetailsForm({ minimumDate }: { minimumDate: string }) {
         </span>
         <span className="relative block w-full">
           <MapPin
-            className="pointer-events-none absolute top-1/2 right-4 h-4 w-4 -translate-y-1/2 text-gray"
+            className="pointer-events-none absolute top-1/2 right-4 h-4 w-4 -translate-y-1/2 text-[#8E8589]"
             aria-hidden="true"
           />
           <input

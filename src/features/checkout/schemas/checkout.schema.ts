@@ -30,7 +30,7 @@ function isValidContactPhone(value: string): boolean {
 }
 
 function normalizeExpiryParts(
-  value: string
+  value: string,
 ): { month: number; year: number } | null {
   const trimmed = value.trim();
   if (!trimmed) return null;
@@ -39,7 +39,9 @@ function normalizeExpiryParts(
   if (slashMatch) {
     const month = Number(slashMatch[1]);
     const year =
-      slashMatch[2].length === 2 ? 2000 + Number(slashMatch[2]) : Number(slashMatch[2]);
+      slashMatch[2].length === 2
+        ? 2000 + Number(slashMatch[2])
+        : Number(slashMatch[2]);
     return { month, year };
   }
 
@@ -97,7 +99,7 @@ export const checkoutSchema = z
       .max(25, "رقم التواصل طويل جداً.")
       .refine(
         isValidContactPhone,
-        "يرجى إدخال رقم هاتف صحيح مكوّن من 7 إلى 15 رقماً."
+        "يرجى إدخال رقم هاتف صحيح مكوّن من 7 إلى 15 رقماً.",
       ),
     deliveryAddress: z
       .string()

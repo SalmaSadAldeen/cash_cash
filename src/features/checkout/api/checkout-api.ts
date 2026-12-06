@@ -6,6 +6,8 @@ import type {
   CheckoutResponseData,
   CheckoutQuote,
   CheckoutQuoteRequest,
+  CheckoutPayment,
+  CheckoutPaymentVerification,
 } from "../types/checkout.types";
 
 interface RawCartApiResponse {
@@ -13,10 +15,15 @@ interface RawCartApiResponse {
 }
 
 interface RawCheckoutApiResponse {
-  data?: CheckoutResponseData;
+  data?: CheckoutResponseData | RawCheckoutApiResponse;
   order?: CheckoutResponseData["order"];
-  payment?: CheckoutResponseData["payment"];
+  payment?: CheckoutPayment | null;
 }
+
+type RawPaymentVerification =
+  | CheckoutPayment
+  | CheckoutPaymentVerification
+  | { data?: CheckoutPayment | CheckoutPaymentVerification };
 
 interface RawCheckoutQuoteResponse {
   data?: CheckoutQuote;
@@ -25,7 +32,7 @@ interface RawCheckoutQuoteResponse {
 export async function getCartApi(signal?: AbortSignal): Promise<CartResponse> {
   const { data } = await apiClient.get<CartResponse | RawCartApiResponse>(
     "/cart",
-    { signal }
+    { signal },
   );
   if (data && typeof data === "object" && "data" in data && data.data) {
     return data.data;
@@ -35,7 +42,7 @@ export async function getCartApi(signal?: AbortSignal): Promise<CartResponse> {
 
 export async function checkoutApi(
   payload: CheckoutRequest,
-  idempotencyKey: string
+  idempotencyKey: string,
 ): Promise<CheckoutResponse> {
   const response = await apiClient.post<RawCheckoutApiResponse>(
     "/orders/checkout",
@@ -44,13 +51,38 @@ export async function checkoutApi(
       headers: {
         "Idempotency-Key": idempotencyKey,
       },
-    }
+    },
   );
 
-  const raw = response.data;
-  const normalizedData: CheckoutResponseData = raw.data ?? {
-    order: raw.order as CheckoutResponseData["order"],
-    payment: raw.payment as CheckoutResponseData["payment"],
+  const raw = response.data.data ?? response.data;
+  if (!raw.order || !Number.isSafeInteger(raw.order.id)) {
+    throw new Error("Checkout response did not include an order.");
+  }
+  const rawTotal = raw.order.totalAmount;
+  const order = {
+    ...raw.order,
+    status: typeof raw.order.status === "string" ? raw.order.status : "pending",
+    totalAmount:
+      typeof rawTotal === "string" || typeof rawTotal === "number"
+        ? rawTotal
+        : "0",
+  };
+  const rawPayment = raw.payment;
+  const payment =
+    rawPayment && Number.isSafeInteger(rawPayment.id)
+      ? {
+          ...rawPayment,
+          status:
+            typeof rawPayment.status === "string"
+              ? rawPayment.status
+              : "pending",
+          method: rawPayment.method ?? payload.paymentMethod,
+          provider: rawPayment.provider ?? null,
+        }
+      : null;
+  const normalizedData: CheckoutResponseData = {
+    order,
+    payment,
   };
 
   const isIdempotentReplay =
@@ -58,7 +90,10 @@ export async function checkoutApi(
     String(response.headers?.["idempotent-replay"] ?? "") === "true" ||
     String(response.headers?.["Idempotent-Replay"] ?? "") === "true";
   const requiresPaymentRetry =
-    response.status === 201 && normalizedData.payment?.provider === null;
+    response.status === 201 &&
+    payload.paymentMethod === "CARD" &&
+    !normalizedData.payment?.provider?.redirectUrl &&
+    normalizedData.payment?.status !== "paid";
 
   return {
     data: normalizedData,
@@ -67,22 +102,55 @@ export async function checkoutApi(
   };
 }
 
+export async function verifyCheckoutPayment(
+  orderId: number,
+  paymentId: number,
+): Promise<CheckoutPaymentVerification> {
+  const { data: responseData } = await apiClient.post<RawPaymentVerification>(
+    `/orders/${orderId}/payments/${paymentId}/verify`,
+    {},
+  );
+
+  if (!responseData || typeof responseData !== "object") {
+    throw new Error("Payment verification returned no data.");
+  }
+  const raw = "data" in responseData ? responseData.data : responseData;
+  if (!raw || typeof raw !== "object") {
+    throw new Error("Payment verification returned no data.");
+  }
+
+  const verification =
+    "payment" in raw
+      ? (raw as CheckoutPaymentVerification)
+      : { payment: raw as CheckoutPayment };
+
+  return {
+    ...verification,
+    payment: {
+      ...verification.payment,
+      status:
+        typeof verification.payment.status === "string"
+          ? verification.payment.status
+          : "pending",
+      provider: verification.payment.provider ?? null,
+    },
+  };
+}
+
 export async function updateCartServicesApi(
   payload: CheckoutQuoteRequest,
-  signal?: AbortSignal
+  signal?: AbortSignal,
 ): Promise<void> {
   await apiClient.put("/cart/services", payload, { signal });
 }
 
 export async function getCheckoutQuoteApi(
   payload: CheckoutQuoteRequest,
-  signal?: AbortSignal
+  signal?: AbortSignal,
 ): Promise<CheckoutQuote> {
-  const { data } = await apiClient.post<CheckoutQuote | RawCheckoutQuoteResponse>(
-    "/orders/checkout/quote",
-    payload,
-    { signal }
-  );
+  const { data } = await apiClient.post<
+    CheckoutQuote | RawCheckoutQuoteResponse
+  >("/orders/checkout/quote", payload, { signal });
 
   return ("data" in data ? data.data : data) as CheckoutQuote;
 }

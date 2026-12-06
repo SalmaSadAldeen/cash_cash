@@ -57,10 +57,10 @@ export const PhoneInput = React.forwardRef<HTMLInputElement, PhoneInputProps>(
     const stateClasses = error
       ? "border-danger bg-danger/10 text-gray-dark-2 focus-within:border-danger"
       : disabled
-        ? "border-gray-light-2 bg-transparent text-gray opacity-60 cursor-not-allowed"
+        ? "border-gray-light-2 bg-white/70 text-gray opacity-60 cursor-not-allowed"
         : tinted
-          ? "border-berry/50 bg-transparent text-gray-dark-2 focus-within:border-berry/50"
-          : "border-gray-light-2 bg-transparent text-gray-dark-2 focus-within:border-berry/50";
+          ? "border-berry/60 bg-white text-gray-dark-2 focus-within:border-berry"
+          : "border-gray-light-2 bg-white text-gray-dark-2 focus-within:border-berry/70";
 
     return (
       <div className="w-full space-y-1.5 font-sans">
@@ -75,7 +75,7 @@ export const PhoneInput = React.forwardRef<HTMLInputElement, PhoneInputProps>(
 
         <div
           dir="ltr"
-          className={`flex h-12 w-full items-center gap-2.5 rounded-[24px] border px-3 py-2 transition-colors duration-150 ${stateClasses}`}
+          className={`flex h-12 w-full items-center gap-2.5 rounded-[24px] border-[1.5px] px-3 py-2 transition-colors duration-150 ${stateClasses}`}
         >
           <div className="flex shrink-0 select-none items-center gap-1.5">
             <Image

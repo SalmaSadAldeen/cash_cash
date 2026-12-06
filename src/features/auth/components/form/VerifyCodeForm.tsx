@@ -131,8 +131,8 @@ export function VerifyCodeForm() {
       <AuthShell
         title="التحقق من الرمز"
         subtitle="تحقق من بريدك الإلكتروني لإدخال رمز التحقق."
-        icon={
-          <span className="flex h-12 w-12 items-center justify-center rounded-full border border-berry-light-2 bg-berry-light-2/10 p-[10px] text-berry">
+icon={
+          <span className="flex h-12 w-12 items-center justify-center rounded-full border border-[#A56881]/30 bg-[#A56881]/10 p-[10px] text-berry">
             <Image
               src="/icons/Icons (1).svg"
               alt=""

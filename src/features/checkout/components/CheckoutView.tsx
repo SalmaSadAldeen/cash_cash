@@ -8,15 +8,33 @@ import { useCheckoutController } from "../hooks/useCheckoutController";
 import { BookingDetailsForm } from "./BookingDetailsForm";
 import { BookingSummaryCard } from "./BookingSummaryCard";
 import { CheckoutHeader } from "./CheckoutHeader";
-import { CheckoutSuccessModal } from "./CheckoutSuccessModal";
 import { PaymentDetailsForm } from "./PaymentDetailsForm";
+import { CheckoutSuccessModal } from "./CheckoutSuccessModal";
 
 export interface CheckoutViewProps {
   /** إذا كان الدفع مباشراً من واجهة التفاصيل دون مسح سلة المستخدم */
   isDirectBuy?: boolean;
 }
 
+function subscribeCheckoutMount() {
+  return () => undefined;
+}
+
+function getCheckoutMountedSnapshot() {
+  return true;
+}
+
+function getCheckoutServerMountedSnapshot() {
+  return false;
+}
+
 export function CheckoutView({ isDirectBuy = false }: CheckoutViewProps) {
+  const isMounted = React.useSyncExternalStore(
+    subscribeCheckoutMount,
+    getCheckoutMountedSnapshot,
+    getCheckoutServerMountedSnapshot,
+  );
+
   const {
     methods,
     cart,
@@ -28,13 +46,21 @@ export function CheckoutView({ isDirectBuy = false }: CheckoutViewProps) {
     quoteLoading,
     quoteError,
     checkoutErrorMessage,
-    paymentRetryNotice,
     isSubmitting,
-    orderId,
     successOpen,
     setSuccessOpen,
     onSubmit,
   } = useCheckoutController(isDirectBuy);
+
+  if (!isMounted) {
+    return (
+      <div className="min-h-[70vh] px-4 py-8 sm:px-6 sm:py-12">
+        <div className="mx-auto max-w-6xl rounded-3xl bg-white/95 p-8 text-center">
+          <p className="font-bold text-berry-dark-2">جارٍ تحميل الدفع والحجز...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="relative min-h-[70vh] overflow-hidden bg-[#F6EBE5] px-4 py-8 sm:px-6 sm:py-12">
@@ -47,12 +73,6 @@ export function CheckoutView({ isDirectBuy = false }: CheckoutViewProps) {
         {!isDirectBuy && (
           <div className="mb-6">
             <CartStepper activeStep={successOpen ? 3 : 2} />
-          </div>
-        )}
-
-        {paymentRetryNotice && (
-          <div className="mb-5 rounded-2xl border border-amber-500/40 bg-amber-50 px-4 py-3 text-right text-sm font-medium text-amber-950">
-            {paymentRetryNotice}
           </div>
         )}
 
@@ -98,13 +118,12 @@ export function CheckoutView({ isDirectBuy = false }: CheckoutViewProps) {
             </form>
           </FormProvider>
         )}
-      </div>
 
-      <CheckoutSuccessModal
-        open={successOpen}
-        orderId={orderId}
-        onClose={() => setSuccessOpen(false)}
-      />
+        <CheckoutSuccessModal
+          open={successOpen}
+          onClose={() => setSuccessOpen(false)}
+        />
+      </div>
     </div>
   );
 }

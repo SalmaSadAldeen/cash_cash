@@ -12,6 +12,11 @@ type ProductCardProps = {
 
 export function ProductCard({ product }: ProductCardProps) {
   const displayImage = product.cardImage ?? product.images[0] ?? "";
+  const isPackage =
+    "isPackage" in product && typeof product.isPackage === "boolean"
+      ? product.isPackage
+      : "type" in product && product.type === "package";
+  const itemTypeLabel = isPackage ? "بكج" : "قطعة";
 
   return (
     <Link
@@ -37,6 +42,27 @@ export function ProductCard({ product }: ProductCardProps) {
               {product.category}
             </span>
           ) : null}
+          <span
+            style={{
+              fontFamily: '"Nizar Cocon Kurdish", sans-serif',
+              fontWeight: 300,
+              fontSize: "12px",
+              lineHeight: "100%",
+              letterSpacing: "0%",
+              backgroundColor: "#E08F25",
+              borderColor: "#F9DBAD",
+              borderWidth: "1px",
+              borderStyle: "solid",
+              gap: "10px",
+              paddingTop: "4px",
+              paddingRight: "8px",
+              paddingBottom: "4px",
+              paddingLeft: "8px",
+            }}
+            className="absolute bottom-3 left-3 inline-flex h-[22px] min-w-[51px] items-center justify-center rounded-full text-white"
+          >
+            {itemTypeLabel}
+          </span>
         </div>
 
         <div className="flex flex-col gap-2 px-4 py-3">

@@ -4,16 +4,26 @@ import * as React from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCartStore } from "@/features/cart/store/use-cart-store";
 import { normalizeApiError } from "@/shared/lib/api-error";
-import { checkoutApi, getCartApi, getCheckoutQuoteApi, updateCartServicesApi } from "../api/checkout-api";
+import {
+  checkoutApi,
+  getCartApi,
+  getCheckoutQuoteApi,
+  updateCartServicesApi,
+  verifyCheckoutPayment,
+} from "../api/checkout-api";
 import type {
   CheckoutRequest,
   CheckoutResponse,
   CheckoutQuote,
   CheckoutQuoteRequest,
+  CheckoutPaymentVerification,
 } from "../types/checkout.types";
 
 function createIdempotencyKey(): string {
-  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+  if (
+    typeof crypto !== "undefined" &&
+    typeof crypto.randomUUID === "function"
+  ) {
     return crypto.randomUUID();
   }
 
@@ -37,7 +47,7 @@ function getMinimumDeliveryDate(): string {
         minDate.getMilliseconds() > 0));
   if (isAfterNoon) minDate.setDate(minDate.getDate() + 1);
   const localDate = new Date(
-    minDate.getTime() - minDate.getTimezoneOffset() * 60_000
+    minDate.getTime() - minDate.getTimezoneOffset() * 60_000,
   );
   const [year, month, day] = localDate.toISOString().slice(0, 10).split("-");
   return `${day}/${month}/${year}`;
@@ -68,7 +78,11 @@ export function useCheckout(isDirectBuy = false) {
     },
   });
 
-  const mutation = useMutation<CheckoutResponse, unknown, CheckoutMutationInput>({
+  const mutation = useMutation<
+    CheckoutResponse,
+    unknown,
+    CheckoutMutationInput
+  >({
     mutationFn: async ({ payload }) => {
       const body = JSON.stringify(payload);
       if (!requestRef.current || requestRef.current.body !== body) {
@@ -99,6 +113,21 @@ export function useCheckout(isDirectBuy = false) {
     },
   });
 
+  const paymentVerificationMutation = useMutation<
+    CheckoutPaymentVerification,
+    unknown,
+    { orderId: number; paymentId: number }
+  >({
+    mutationFn: ({ orderId, paymentId }) =>
+      verifyCheckoutPayment(orderId, paymentId),
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["orders"] }),
+        queryClient.invalidateQueries({ queryKey: ["cart"] }),
+      ]);
+    },
+  });
+
   const resetIdempotencyKey = React.useCallback(() => {
     requestRef.current = null;
   }, []);
@@ -106,6 +135,7 @@ export function useCheckout(isDirectBuy = false) {
   return {
     cartQuery,
     mutation,
+    paymentVerificationMutation,
     minimumDeliveryDate,
     resetIdempotencyKey,
   };
@@ -114,7 +144,7 @@ export function useCheckout(isDirectBuy = false) {
 export function useCheckoutQuote(
   payload: CheckoutQuoteRequest,
   enabled = true,
-  cartRevision = ""
+  cartRevision = "",
 ) {
   return useQuery<CheckoutQuote>({
     queryKey: ["checkout", "quote", payload, cartRevision],

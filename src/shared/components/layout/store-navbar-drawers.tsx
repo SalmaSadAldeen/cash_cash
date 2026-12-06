@@ -24,6 +24,39 @@ export function StoreNavbarDrawers({
   isLoggedIn,
 }: StoreNavbarDrawersProps) {
   const router = useRouter();
+  const drawerRef = React.useRef<HTMLDivElement | null>(null);
+
+  React.useEffect(() => {
+    if (!mobileMenuOpen) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        onCloseMobileMenu();
+      }
+    };
+
+    const handlePointerDownOutside = (event: MouseEvent | TouchEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (!target) return;
+
+      // تجاهل الكبس على زر فتح/إغلاق القائمة في الهيدر حتى لا يعاكس الحالة
+      if (target.closest("[data-mobile-menu-toggle]")) return;
+
+      if (drawerRef.current && !drawerRef.current.contains(target)) {
+        onCloseMobileMenu();
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    document.addEventListener("mousedown", handlePointerDownOutside);
+    document.addEventListener("touchstart", handlePointerDownOutside);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("mousedown", handlePointerDownOutside);
+      document.removeEventListener("touchstart", handlePointerDownOutside);
+    };
+  }, [mobileMenuOpen, onCloseMobileMenu]);
 
   if (!mobileMenuOpen) return null;
 
@@ -31,9 +64,10 @@ export function StoreNavbarDrawers({
     e: React.MouseEvent<HTMLAnchorElement>,
     href: string
   ) => {
+    onCloseMobileMenu();
+
     if (href === "#footer") {
       e.preventDefault();
-      onCloseMobileMenu();
 
       const scrollToFooter = () => {
         const footerEl = document.getElementById("footer");
@@ -45,14 +79,12 @@ export function StoreNavbarDrawers({
       window.requestAnimationFrame(() => {
         window.setTimeout(scrollToFooter, 50);
       });
-      return;
     }
-
-    onCloseMobileMenu();
   };
 
   return (
     <div
+      ref={drawerRef}
       dir="rtl"
       className="border-t border-gray-light-2/70 bg-surface-bg px-4 py-4 text-right font-sans lg:hidden"
     >

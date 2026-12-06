@@ -20,7 +20,7 @@ export function CheckoutSuccessModal({
       open={open}
       title="حُجزت زينتك بنجاح!"
       description={description}
-      actionHref="/profile"
+      actionHref="/orders"
       actionLabel="حجوزاتي"
       onClose={onClose}
     />

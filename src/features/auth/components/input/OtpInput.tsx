@@ -93,8 +93,8 @@ export function OtpInput({
           const boxStyles = error
             ? "border-danger bg-danger/10 text-gray-dark-2 focus:border-danger"
             : isFilled
-              ? "border-berry/50 bg-transparent text-gray-dark-2 focus:border-berry/50"
-              : "border-gray-light-2 bg-transparent text-gray-dark-2 focus:border-berry/50";
+              ? "border-berry/60 bg-white text-gray-dark-2 focus:border-berry"
+              : "border-gray-light-2 bg-white text-gray-dark-2 focus:border-berry/70";
 
           return (
             <input
@@ -113,7 +113,7 @@ export function OtpInput({
               onPaste={handlePaste}
               onFocus={(e) => e.currentTarget.select()}
               aria-label={`الخانة رقم ${index + 1}`}
-              className={`h-12 w-12 rounded-2xl border text-center font-sans text-base font-bold outline-none transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-60 ${boxStyles}`}
+              className={`h-12 w-12 rounded-2xl border-[1.5px] text-center font-sans text-base font-bold outline-none transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-60 ${boxStyles}`}
             />
           );
         })}

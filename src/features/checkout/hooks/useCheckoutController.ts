@@ -8,7 +8,11 @@ import {
   DIRECT_CHECKOUT_STORAGE_KEY,
   type DirectCheckoutPayload,
 } from "@/features/product/hooks/useProductSelection";
-import { addCartItem, fetchCart, updateCartItem } from "../../cart/api/cart.api";
+import {
+  addCartItem,
+  fetchCart,
+  updateCartItem,
+} from "../../cart/api/cart.api";
 import { useCheckout } from "./use-checkout";
 import {
   checkoutSchema,
@@ -37,6 +41,16 @@ const initialValues: CheckoutSchemaValues = {
   acceptPolicy: false,
 };
 
+const PENDING_PAYMENT_STORAGE_KEY = "kashkash_checkout_pending_payment";
+
+function clearPendingPayment() {
+  try {
+    window.sessionStorage.removeItem(PENDING_PAYMENT_STORAGE_KEY);
+  } catch {
+    // Ignore storage cleanup errors.
+  }
+}
+
 function subscribeDirectCheckout(onStoreChange: () => void) {
   if (typeof window === "undefined") return () => undefined;
   window.addEventListener("storage", onStoreChange);
@@ -53,28 +67,29 @@ function getServerDirectCheckoutSnapshot() {
 }
 
 export function useCheckoutController(isDirectBuy = false) {
-  const { cartQuery, mutation, minimumDeliveryDate } = useCheckout(isDirectBuy);
+  const {
+    cartQuery,
+    mutation,
+    paymentVerificationMutation,
+    minimumDeliveryDate,
+  } = useCheckout(isDirectBuy);
   const resetMutation = mutation.reset;
   const [successOpen, setSuccessOpen] = React.useState(false);
-  const [paymentRetryNotice, setPaymentRetryNotice] = React.useState<
-    string | null
-  >(null);
+  const [paymentVerificationError, setPaymentVerificationError] =
+    React.useState<string | null>(null);
+  React.useEffect(() => resetMutation(), [resetMutation]);
 
   const directPayloadKey = React.useSyncExternalStore(
     subscribeDirectCheckout,
     getDirectCheckoutSnapshot,
-    getServerDirectCheckoutSnapshot
+    getServerDirectCheckoutSnapshot,
   );
-
-  React.useEffect(() => {
-    resetMutation();
-  }, [directPayloadKey, isDirectBuy, resetMutation]);
 
   const directPayload = React.useMemo<DirectCheckoutPayload | null>(() => {
     if (!isDirectBuy || !directPayloadKey) return null;
     try {
       const parsed = JSON.parse(
-        directPayloadKey
+        directPayloadKey,
       ) as Partial<DirectCheckoutPayload>;
       if (typeof parsed.productId !== "number") return null;
       return {
@@ -125,7 +140,7 @@ export function useCheckoutController(isDirectBuy = false) {
   const directItems: CheckoutCartItemView[] = React.useMemo(() => {
     if (!isDirectBuy || !directPayload) return [];
     const cleanedPrice = Number(
-      String(directPayload.unitPrice ?? 0).replace(/[^0-9.-]/g, "")
+      String(directPayload.unitPrice ?? 0).replace(/[^0-9.-]/g, ""),
     );
     const safeUnit = Number.isFinite(cleanedPrice) ? cleanedPrice : 0;
     const safeQty = directPayload.quantity > 0 ? directPayload.quantity : 1;
@@ -155,14 +170,14 @@ export function useCheckoutController(isDirectBuy = false) {
         : Array.isArray(rawCart?.items)
           ? rawCart.items
           : [],
-    [isDirectBuy, directItems, rawCart]
+    [isDirectBuy, directItems, rawCart],
   );
 
   const computedTotalAmount = React.useMemo(() => {
     if (!isDirectBuy) return rawCart?.totalAmount ?? "0.00";
     const sum = items.reduce(
       (acc, item) => acc + (Number(item.subtotal) || 0),
-      0
+      0,
     );
     return sum.toFixed(2);
   }, [isDirectBuy, items, rawCart?.totalAmount]);
@@ -174,11 +189,11 @@ export function useCheckoutController(isDirectBuy = false) {
       totalAmount: computedTotalAmount,
       totalItems: items.reduce((sum, item) => sum + (item.quantity || 1), 0),
       currency: isDirectBuy
-        ? directPayload?.currency ?? "SYP"
-        : rawCart?.currency ?? "SYP",
+        ? (directPayload?.currency ?? "SYP")
+        : (rawCart?.currency ?? "SYP"),
       updatedAt: rawCart?.updatedAt,
     }),
-    [rawCart, items, computedTotalAmount, isDirectBuy, directPayload?.currency]
+    [rawCart, items, computedTotalAmount, isDirectBuy, directPayload?.currency],
   );
 
   const mutationError = mutation.error
@@ -193,19 +208,22 @@ export function useCheckoutController(isDirectBuy = false) {
     ?.map((detail) => detail.issue || detail.message)
     .filter((message): message is string => Boolean(message));
 
-  const checkoutErrorMessage = mutationError
-    ? [mutationError.userMessage, ...(checkoutErrorDetails ?? [])]
-        .filter(
-          (message, index, messages) =>
-            Boolean(message) && messages.indexOf(message) === index
-        )
-        .join(" — ")
-    : cartError;
+  const checkoutErrorMessage = paymentVerificationError
+    ? paymentVerificationError
+    : mutationError
+      ? [mutationError.userMessage, ...(checkoutErrorDetails ?? [])]
+          .filter(
+            (message, index, messages) =>
+              Boolean(message) && messages.indexOf(message) === index,
+          )
+          .join(" — ")
+      : cartError;
 
   const onSubmit = React.useCallback(
     async (values: CheckoutSchemaValues) => {
-      setPaymentRetryNotice(null);
+      setPaymentVerificationError(null);
       mutation.reset();
+      clearPendingPayment();
 
       const payload: CheckoutRequest = {
         deliveryAddress: values.deliveryAddress.trim(),
@@ -217,13 +235,10 @@ export function useCheckoutController(isDirectBuy = false) {
       try {
         if (isDirectBuy && directPayload) {
           const desiredQuantity =
-            directPayload.quantity && directPayload.quantity > 0
-              ? directPayload.quantity
-              : 1;
-
+            directPayload.quantity > 0 ? directPayload.quantity : 1;
           const currentCart = await fetchCart();
           const existingItem = currentCart.items?.find(
-            (item) => item.productId === directPayload.productId
+            (item) => item.productId === directPayload.productId,
           );
 
           if (!existingItem) {
@@ -232,9 +247,7 @@ export function useCheckoutController(isDirectBuy = false) {
               quantity: desiredQuantity,
             });
           } else if (existingItem.quantity !== desiredQuantity) {
-            await updateCartItem(existingItem.id, {
-              quantity: desiredQuantity,
-            });
+            await updateCartItem(existingItem.id, { quantity: desiredQuantity });
           }
         }
 
@@ -242,6 +255,9 @@ export function useCheckoutController(isDirectBuy = false) {
           payload,
           clearStoreCartAfterSuccess: !isDirectBuy,
         });
+
+        const { order, payment } = response.data;
+        const isPaid = payment?.status?.toLowerCase() === "paid";
 
         if (isDirectBuy && typeof window !== "undefined") {
           try {
@@ -251,27 +267,49 @@ export function useCheckoutController(isDirectBuy = false) {
           }
         }
 
-        if (response.requiresPaymentRetry) {
-          setPaymentRetryNotice(
-            "تم إنشاء الطلب بنجاح، لكن مزود الدفع لم يُكمل العملية حالياً. يمكنك متابعة الطلب أو إعادة محاولة الدفع من صفحة حجوزاتي."
-          );
+        if (values.paymentMethod === "CASH_ON_DELIVERY" || isPaid) {
+          clearPendingPayment();
+          setSuccessOpen(true);
+          return;
         }
 
-        setSuccessOpen(true);
+        if (values.paymentMethod === "CARD" && payment && !isPaid) {
+          try {
+            const result = await paymentVerificationMutation.mutateAsync({
+              orderId: order.id,
+              paymentId: payment.id,
+            });
+            if (result.payment.status?.toLowerCase() === "paid") {
+              clearPendingPayment();
+              setSuccessOpen(true);
+            } else {
+              setPaymentVerificationError("لم يتم تأكيد الدفع بعد. يرجى المحاولة مرة أخرى.");
+            }
+          } catch (verificationCaught) {
+            setPaymentVerificationError(
+              normalizeApiError(verificationCaught).userMessage,
+            );
+          }
+        }
       } catch (caught) {
         const apiError = normalizeApiError(caught);
-        const fieldErrors = apiError.getFieldErrors();
-        for (const [field, message] of Object.entries(fieldErrors)) {
-          if (
-            field === "deliveryAddress" ||
-            field === "deliveryAt" ||
-            field === "notes" ||
-            field === "paymentMethod"
-          ) {
-            methods.setError(field as keyof CheckoutSchemaValues, {
-              type: "server",
-              message,
-            });
+        const verificationFailed = paymentVerificationMutation.isPending === false && mutation.isPending === false;
+        if (verificationFailed && paymentVerificationMutation.error) {
+          setPaymentVerificationError(apiError.userMessage);
+        } else {
+          const fieldErrors = apiError.getFieldErrors();
+          for (const [field, message] of Object.entries(fieldErrors)) {
+            if (
+              field === "deliveryAddress" ||
+              field === "deliveryAt" ||
+              field === "notes" ||
+              field === "paymentMethod"
+            ) {
+              methods.setError(field as keyof CheckoutSchemaValues, {
+                type: "server",
+                message,
+              });
+            }
           }
         }
       } finally {
@@ -280,7 +318,7 @@ export function useCheckoutController(isDirectBuy = false) {
         methods.setValue("cardCvv", "", { shouldValidate: false });
       }
     },
-    [directPayload, isDirectBuy, methods, mutation]
+    [directPayload, isDirectBuy, methods, mutation, paymentVerificationMutation],
   );
 
   return {
@@ -296,9 +334,7 @@ export function useCheckoutController(isDirectBuy = false) {
     quoteLoading: false,
     quoteError: undefined,
     checkoutErrorMessage,
-    paymentRetryNotice,
-    isSubmitting: mutation.isPending,
-    orderId: mutation.data?.data.order.id,
+    isSubmitting: mutation.isPending || paymentVerificationMutation.isPending,
     successOpen,
     setSuccessOpen,
     onSubmit,

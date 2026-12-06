@@ -4,12 +4,13 @@ import * as React from "react";
 import { HeroSection } from "./HeroSection";
 import { CollectionsStrip } from "./CollectionsStrip";
 import { FirstBookingOffer } from "./FirstBookingOffer";
-import { OccasionsShowcase } from "../components1/OccasionsShowcase";
+import { OccasionsShowcase } from "./OccasionsShowcase";
 import { CustomNameSection } from "./CustomNameSection";
 import { FeaturedDecorSection } from "./FeaturedDecorSection";
 import { RentalStepsSection } from "./RentalStepsSection";
 import { TestimonialsSection } from "./TestimonialsSection";
 import { AboutBrandSection } from "./AboutBrandSection";
+import { RevealSection } from "./RevealSection";
 
 export function LandingPageView() {
   return (
@@ -18,14 +19,31 @@ export function LandingPageView() {
       className="w-full overflow-x-clip bg-[#F6EBE5] text-right font-sans"
     >
       <HeroSection />
-      <CollectionsStrip />
-      <FirstBookingOffer />
-      <OccasionsShowcase />
-      <CustomNameSection />
-      <FeaturedDecorSection />
-      <RentalStepsSection />
-      <TestimonialsSection />
-      <AboutBrandSection />
+      {/* الهيرو بيبين فوراً بدون حركة، وباقي الأقسام بتطلع بسلاسة وقت توصليلها */}
+      <RevealSection>
+        <CollectionsStrip />
+      </RevealSection>
+      <RevealSection>
+        <FirstBookingOffer />
+      </RevealSection>
+      <RevealSection>
+        <OccasionsShowcase />
+      </RevealSection>
+      <RevealSection>
+        <CustomNameSection />
+      </RevealSection>
+      <RevealSection>
+        <FeaturedDecorSection />
+      </RevealSection>
+      <RevealSection>
+        <RentalStepsSection />
+      </RevealSection>
+      <RevealSection>
+        <TestimonialsSection />
+      </RevealSection>
+      <RevealSection>
+        <AboutBrandSection />
+      </RevealSection>
     </div>
   );
 }
