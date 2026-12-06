@@ -66,7 +66,7 @@ export function OrdersList({
   }
 
   return (
-    <div className="space-y-4">
+    <div className="mx-auto w-full max-w-[1312px] space-y-[20px]">
       {orders.map((order) => (
         <OrderCard
           key={order.id}

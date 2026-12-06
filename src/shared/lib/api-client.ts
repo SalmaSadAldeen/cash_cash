@@ -30,6 +30,10 @@ export const apiClient = axios.create({
   },
 });
 
+export const client = {
+  api: apiClient,
+};
+
 interface RetriableRequestConfig extends InternalAxiosRequestConfig {
   _retry?: boolean;
 }
@@ -85,7 +89,8 @@ async function refreshSession(): Promise<RefreshEnvelope["data"]> {
 
       const response = await axios.post<RefreshEnvelope>(
         `${BASE_URL}/auth/refresh`,
-        { refreshToken }
+        { refreshToken },
+        { timeout: apiClient.defaults.timeout }
       );
       const tokens = response.data.data;
 

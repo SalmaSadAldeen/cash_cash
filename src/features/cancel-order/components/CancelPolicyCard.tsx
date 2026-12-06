@@ -20,8 +20,8 @@ export const CancelPolicyCard: React.FC<CancelPolicyCardProps> = ({
     <div
       className={`rounded-[16px] border p-4 transition-colors ${
         isActive
-          ? "border-berry bg-berry/5"
-          : "border-gray-light-2 bg-surface-bg"
+          ? "border-berry bg-white"
+          : "border-gray-light-2 bg-white"
       }`}
     >
       <div className="flex items-start justify-between gap-2">
