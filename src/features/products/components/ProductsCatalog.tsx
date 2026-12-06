@@ -80,6 +80,7 @@ export function ProductsCatalog() {
             />
 
             {/* حقل البحث المدمج على نفس الصف */}
+       {/* حقل البحث المدمج على نفس الصف */}
             <div className="flex h-11 w-full items-center gap-2 rounded-full border border-gray-light-2 bg-surface-bg px-3.5 transition-colors focus-within:border-berry-dark-2 focus-within:bg-background sm:w-auto sm:min-w-[210px] sm:flex-1">
               <Search className="h-5 w-5 shrink-0 text-gray" />
               <input
@@ -88,14 +89,14 @@ export function ProductsCatalog() {
                 onChange={(event) => updateFilter("q", event.target.value)}
                 placeholder="ابحث عن منتج"
                 aria-label="البحث عن منتج"
-                className="min-w-0 flex-1 bg-transparent text-sm text-gray-dark-2 outline-none placeholder:text-gray"
+                className="min-w-0 flex-1 bg-transparent text-sm text-gray-dark-2 outline-none placeholder:text-gray [&::-webkit-search-cancel-button]:appearance-none"
               />
               {filters.q ? (
                 <button
                   type="button"
                   onClick={() => updateFilter("q", "")}
                   aria-label="مسح البحث"
-                  className="flex h-11 w-11 items-center justify-center rounded-full border border-gray-light-2 bg-background text-gray-dark-2 transition-colors hover:bg-gray-light-2/60 hover:text-gray-dark-2"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-gray-light-2 bg-background text-gray-dark-2 transition-colors hover:bg-gray-light-2/60"
                 >
                   <X className="h-4 w-4" />
                 </button>
