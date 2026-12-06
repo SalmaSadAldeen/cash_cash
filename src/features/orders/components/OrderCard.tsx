@@ -88,7 +88,7 @@ export function OrderCard({
             dir="ltr"
             className="truncate font-sans text-[12px] font-light leading-none tracking-normal"
           >
-            #{cleanNumber}
+            {cleanNumber}
           </span>
           {copied ? (
             <Check className="h-[20px] w-[20px] shrink-0 text-success" />
