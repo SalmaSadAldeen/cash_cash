@@ -1,6 +1,6 @@
 "use client";
 
-import * as React from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 
@@ -10,26 +10,25 @@ interface HeroSlide {
   alt: string;
 }
 
-// TODO: استبدال صور السلايدات 2-5 بالصور النهائية عند توفرها
 const HERO_SLIDES: HeroSlide[] = [
   {
     id: "s1",
-    imageUrl: "/images/landing/hero-backdrop.png",
+    imageUrl: "/images/landing/hero-backdrop2.jpg",
     alt: "تنسيق مناسبة فاخر",
   },
   {
     id: "s2",
-    imageUrl: "/images/landing/hero-backdrop.png",
+    imageUrl: "/images/landing/hero-backdrop3.jpg",
     alt: "تنسيق مناسبة فاخر",
   },
   {
     id: "s3",
-    imageUrl: "/images/landing/hero-backdrop.png",
+    imageUrl: "/images/landing/backdrop4.jpg",
     alt: "تنسيق مناسبة فاخر",
   },
   {
     id: "s4",
-    imageUrl: "/images/landing/hero-backdrop.png",
+    imageUrl: "/images/landing/hero-backdrop5.png",
     alt: "تنسيق مناسبة فاخر",
   },
   {
@@ -42,36 +41,42 @@ const HERO_SLIDES: HeroSlide[] = [
 const AUTOPLAY_MS = 6000;
 
 export function HeroSection() {
-  const [active, setActive] = React.useState(0);
-  const [prevIndex, setPrevIndex] = React.useState<number | null>(null);
+  const [active, setActive] = useState(0);
+  const [prevIndex, setPrevIndex] = useState<number | null>(null);
+  const [isPaused, setIsPaused] = useState(false);
 
-  const goToSlide = React.useCallback((nextIndex: number) => {
-    setActive((current) => {
+  const goToSlide = useCallback(
+    (nextIndex: number) => {
       const normalized =
         ((nextIndex % HERO_SLIDES.length) + HERO_SLIDES.length) %
         HERO_SLIDES.length;
-      if (normalized === current) return current;
-      setPrevIndex(current);
-      return normalized;
-    });
-  }, []);
 
-  React.useEffect(() => {
-    if (HERO_SLIDES.length < 2) return;
+      if (normalized === active) return;
+      setPrevIndex(active);
+      setActive(normalized);
+    },
+    [active]
+  );
+
+  useEffect(() => {
+    if (HERO_SLIDES.length < 2 || isPaused) return;
+
     const timer = window.setInterval(() => {
       goToSlide(active + 1);
     }, AUTOPLAY_MS);
+
     return () => window.clearInterval(timer);
-  }, [active, goToSlide]);
+  }, [active, goToSlide, isPaused]);
 
   return (
-    // Figma: Rectangle 17 — 1441 × 822
     <section
       id="home-hero"
       dir="rtl"
-      className="relative h-[520px] w-full overflow-hidden bg-transparent font-sans sm:h-[640px] lg:h-[822px]"
+      aria-label="معرض صور كَش كِش"
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+      className="relative h-[520px] w-full overflow-hidden bg-[#1A0D14] font-sans sm:h-[640px] lg:h-[822px]"
     >
-      {/* صور السلايدات */}
       {HERO_SLIDES.map((slide, idx) => {
         const isCurrent = idx === active;
         const isPrevious = idx === prevIndex && !isCurrent;
@@ -101,13 +106,11 @@ export function HeroSection() {
         );
       })}
 
-      {/* Figma: box-shadow: inset 640px 6px 112.7px 26px rgba(0, 0, 0, 0.5) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-20 shadow-[inset_320px_3px_56px_13px_rgba(0,0,0,0.5)] lg:shadow-[inset_640px_6px_112.7px_26px_rgba(0,0,0,0.5)]"
+        className="pointer-events-none absolute inset-0 z-20 bg-gradient-to-t from-black/70 via-black/35 to-black/20"
       />
 
-      {/* Figma: بلوك المحتوى 780 × 231 — gap 42 */}
       <div className="absolute inset-x-0 bottom-[68px] z-30 flex flex-col items-center gap-6 px-4 text-center lg:bottom-[78px] lg:right-auto lg:left-[48px] lg:w-[780px] lg:gap-[36px] lg:px-0">
         <div className="flex flex-col items-center">
           <h1 className="text-4xl font-extrabold text-white drop-shadow-sm sm:text-5xl lg:text-[64px] lg:leading-[1.18]">
@@ -118,24 +121,22 @@ export function HeroSection() {
           </p>
         </div>
 
-        {/* Figma: الأزرار — gap 33 */}
         <div className="flex h-12 items-center gap-4 lg:gap-[33px]">
           <Link
             href="/products"
-            className="flex h-[48px] min-w-[132px] items-center justify-center rounded-full border-2 border-[#5F123A] bg-white px-5 text-sm font-bold whitespace-nowrap text-[#5F123A] shadow-md transition-colors hover:bg-[#F6EBE5]"
+            className="flex h-12 min-w-[132px] items-center justify-center rounded-full border-2 border-[#5F123A] bg-white px-5 text-sm font-bold whitespace-nowrap text-[#5F123A] shadow-md transition-colors hover:bg-[#F6EBE5]"
           >
             تصفح المنتجات
           </Link>
           <Link
             href="/login"
-            className="flex h-[48px] min-w-[132px] items-center justify-center rounded-full bg-[#5F123A] px-5 text-sm font-bold whitespace-nowrap text-white shadow-md transition-colors hover:bg-[#490C2C]"
+            className="flex h-12 min-w-[132px] items-center justify-center rounded-full bg-[#5F123A] px-5 text-sm font-bold whitespace-nowrap text-white shadow-md transition-colors hover:bg-[#490C2C]"
           >
             تسجيل الدخول
           </Link>
         </div>
       </div>
 
-      {/* Figma: النقاط — نشطة 48px، الباقي 18px، gap 18px */}
       {HERO_SLIDES.length > 1 && (
         <div
           dir="ltr"
@@ -147,7 +148,7 @@ export function HeroSection() {
               type="button"
               onClick={() => goToSlide(idx)}
               aria-label={`الشريحة ${idx + 1}`}
-              aria-current={idx === active}
+              aria-pressed={idx === active}
               className={`h-[14px] rounded-full transition-all duration-300 lg:h-[16px] ${
                 idx === active
                   ? "w-[44px] bg-[#E5A93C] lg:w-[48px]"

@@ -22,6 +22,7 @@ import {
 import type {
   CheckoutCartItemView,
   CheckoutCartView,
+  CheckoutPendingPayment,
   CheckoutRequest,
 } from "../types/checkout.types";
 
@@ -77,6 +78,8 @@ export function useCheckoutController(isDirectBuy = false) {
   const [successOpen, setSuccessOpen] = React.useState(false);
   const [paymentVerificationError, setPaymentVerificationError] =
     React.useState<string | null>(null);
+  const [pendingPayment, setPendingPayment] =
+    React.useState<CheckoutPendingPayment | null>(null);
   React.useEffect(() => resetMutation(), [resetMutation]);
 
   const directPayloadKey = React.useSyncExternalStore(
@@ -274,22 +277,18 @@ export function useCheckoutController(isDirectBuy = false) {
         }
 
         if (values.paymentMethod === "CARD" && payment && !isPaid) {
-          try {
-            const result = await paymentVerificationMutation.mutateAsync({
-              orderId: order.id,
-              paymentId: payment.id,
-            });
-            if (result.payment.status?.toLowerCase() === "paid") {
-              clearPendingPayment();
-              setSuccessOpen(true);
-            } else {
-              setPaymentVerificationError("لم يتم تأكيد الدفع بعد. يرجى المحاولة مرة أخرى.");
-            }
-          } catch (verificationCaught) {
-            setPaymentVerificationError(
-              normalizeApiError(verificationCaught).userMessage,
-            );
-          }
+          setPendingPayment({
+            orderId: order.id,
+            paymentId: payment.id,
+            method: "CARD",
+            orderStatus: order.status,
+            totalAmount: String(order.totalAmount),
+            currency: payment.currency || order.currency || "SYP",
+            paymentStatus: payment.status,
+            paidAmount: String(payment.paidAmount ?? "0"),
+            remainingAmount: String(order.remainingAmount ?? order.totalAmount),
+          });
+          return;
         }
       } catch (caught) {
         const apiError = normalizeApiError(caught);
@@ -321,6 +320,65 @@ export function useCheckoutController(isDirectBuy = false) {
     [directPayload, isDirectBuy, methods, mutation, paymentVerificationMutation],
   );
 
+  const onVerifyCardPayment = React.useCallback(async () => {
+    if (!pendingPayment) return;
+
+    setPaymentVerificationError(null);
+    const values = methods.getValues();
+    const cleanCard = values.cardNumber.replace(/\s+/g, "");
+    let hasError = false;
+
+    if (!/^\d{12,19}$/.test(cleanCard)) {
+      methods.setError("cardNumber", { type: "manual", message: "يرجى إدخال رقم بطاقة صحيح." });
+      hasError = true;
+    }
+    const expiryMatch = values.cardExpiry.trim().match(/^(\d{2})\/(\d{2}|\d{4})$/);
+    const expiryMonth = expiryMatch ? Number(expiryMatch[1]) : 0;
+    const expiryYear = expiryMatch
+      ? (expiryMatch[2].length === 2 ? 2000 + Number(expiryMatch[2]) : Number(expiryMatch[2]))
+      : 0;
+    const now = new Date();
+    const expiryIsValid = Boolean(expiryMatch) && expiryMonth >= 1 && expiryMonth <= 12 && expiryYear >= now.getFullYear() && (expiryYear > now.getFullYear() || expiryMonth >= now.getMonth() + 1);
+    if (!expiryIsValid) {
+      methods.setError("cardExpiry", { type: "manual", message: "يرجى إدخال تاريخ انتهاء البطاقة بصيغة MM/YY أو MM/YYYY." });
+      hasError = true;
+    }
+    if (!/^\d{3,4}$/.test(values.cardCvv)) {
+      methods.setError("cardCvv", { type: "manual", message: "يرجى إدخال رمز الأمان (3 أو 4 أرقام)." });
+      hasError = true;
+    }
+    if (hasError) return;
+
+    try {
+      const result = await paymentVerificationMutation.mutateAsync({
+        orderId: pendingPayment.orderId,
+        paymentId: pendingPayment.paymentId,
+        providerReference: pendingPayment.providerReference,
+      });
+      if (result.payment.status?.toLowerCase() === "paid") {
+        clearPendingPayment();
+        setPendingPayment(null);
+        setSuccessOpen(true);
+      } else {
+        setPaymentVerificationError("لم يتم تأكيد الدفع بعد. يرجى المحاولة مرة أخرى.");
+      }
+    } catch (caught) {
+      setPaymentVerificationError(normalizeApiError(caught).userMessage);
+    } finally {
+      methods.setValue("cardNumber", "", { shouldValidate: false });
+      methods.setValue("cardExpiry", "", { shouldValidate: false });
+      methods.setValue("cardCvv", "", { shouldValidate: false });
+    }
+  }, [methods, paymentVerificationMutation, pendingPayment]);
+
+  const onBackFromCardPayment = React.useCallback(() => {
+    setPendingPayment(null);
+    setPaymentVerificationError(null);
+    methods.setValue("cardNumber", "", { shouldValidate: false });
+    methods.setValue("cardExpiry", "", { shouldValidate: false });
+    methods.setValue("cardCvv", "", { shouldValidate: false });
+  }, [methods]);
+
   return {
     methods,
     cart,
@@ -338,5 +396,9 @@ export function useCheckoutController(isDirectBuy = false) {
     successOpen,
     setSuccessOpen,
     onSubmit,
+    pendingPayment,
+    paymentVerificationError,
+    onVerifyCardPayment,
+    onBackFromCardPayment,
   };
 }

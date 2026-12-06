@@ -29,56 +29,6 @@ function isValidContactPhone(value: string): boolean {
   return digitsOnly.length >= 7 && digitsOnly.length <= 15;
 }
 
-function normalizeExpiryParts(
-  value: string,
-): { month: number; year: number } | null {
-  const trimmed = value.trim();
-  if (!trimmed) return null;
-
-  const slashMatch = /^(0?[1-9]|1[0-2])\s*\/\s*(\d{2}|\d{4})$/.exec(trimmed);
-  if (slashMatch) {
-    const month = Number(slashMatch[1]);
-    const year =
-      slashMatch[2].length === 2
-        ? 2000 + Number(slashMatch[2])
-        : Number(slashMatch[2]);
-    return { month, year };
-  }
-
-  const digitsOnly = trimmed.replace(/\D/g, "");
-  if (digitsOnly.length === 4) {
-    const month = Number(digitsOnly.slice(0, 2));
-    const year = 2000 + Number(digitsOnly.slice(2, 4));
-    if (month >= 1 && month <= 12) {
-      return { month, year };
-    }
-  }
-
-  if (digitsOnly.length === 6) {
-    const month = Number(digitsOnly.slice(0, 2));
-    const year = Number(digitsOnly.slice(2, 6));
-    if (month >= 1 && month <= 12) {
-      return { month, year };
-    }
-  }
-
-  return null;
-}
-
-function isValidCardExpiry(value: string): boolean {
-  const parsed = normalizeExpiryParts(value);
-  if (!parsed) return false;
-
-  const { month, year } = parsed;
-  const now = new Date();
-  const currentYear = now.getFullYear();
-  const currentMonth = now.getMonth() + 1;
-
-  if (year < currentYear || year > currentYear + 20) return false;
-  if (year === currentYear && month < currentMonth) return false;
-  return true;
-}
-
 export const checkoutSchema = z
   .object({
     deliveryAt: z
@@ -121,30 +71,29 @@ export const checkoutSchema = z
   })
   .superRefine((values, ctx) => {
     if (values.paymentMethod !== "CARD") return;
+    if (!values.cardNumber.trim() && !values.cardExpiry.trim() && !values.cardCvv.trim()) return;
 
     const cleanCard = values.cardNumber.replace(/\s+/g, "");
     if (!/^\d{12,19}$/.test(cleanCard)) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["cardNumber"],
-        message: "يرجى إدخال رقم بطاقة صحيح.",
-      });
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["cardNumber"], message: "يرجى إدخال رقم بطاقة صحيح." });
     }
 
-    if (!isValidCardExpiry(values.cardExpiry)) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["cardExpiry"],
-        message: "يرجى إدخال تاريخ انتهاء البطاقة بصيغة MM/YY أو MM/YYYY.",
-      });
+    const expiryMatch = values.cardExpiry.trim().match(/^(\d{2})\/(\d{2}|\d{4})$/);
+    if (!expiryMatch) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["cardExpiry"], message: "يرجى إدخال تاريخ انتهاء البطاقة بصيغة MM/YY أو MM/YYYY." });
+    } else {
+      const monthText = expiryMatch[1];
+      const yearText = expiryMatch[2];
+      const month = Number(monthText);
+      const year = yearText.length === 2 ? 2000 + Number(yearText) : Number(yearText);
+      const now = new Date();
+      if (month < 1 || month > 12 || year < now.getFullYear() || year > now.getFullYear() + 20 || (year === now.getFullYear() && month < now.getMonth() + 1)) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["cardExpiry"], message: "يرجى إدخال تاريخ انتهاء البطاقة بصيغة MM/YY أو MM/YYYY." });
+      }
     }
 
     if (!/^\d{3,4}$/.test(values.cardCvv)) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["cardCvv"],
-        message: "يرجى إدخال رمز الأمان (3 أو 4 أرقام).",
-      });
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["cardCvv"], message: "يرجى إدخال رمز الأمان (3 أو 4 أرقام)." });
     }
   });
 

@@ -26,6 +26,7 @@ export function ProductsCatalog() {
     resetFilters,
     refetch,
     refetchThemes,
+    
   } = useProducts({ limit: 8 });
 
   const [mobileFiltersOpen, setMobileFiltersOpen] = React.useState(false);

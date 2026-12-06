@@ -138,4 +138,5 @@ export interface CheckoutPendingPayment {
   paymentStatus: string;
   paidAmount: string;
   remainingAmount: string;
+  providerReference?: string;
 }

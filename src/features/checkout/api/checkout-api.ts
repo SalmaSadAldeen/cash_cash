@@ -20,11 +20,6 @@ interface RawCheckoutApiResponse {
   payment?: CheckoutPayment | null;
 }
 
-type RawPaymentVerification =
-  | CheckoutPayment
-  | CheckoutPaymentVerification
-  | { data?: CheckoutPayment | CheckoutPaymentVerification };
-
 interface RawCheckoutQuoteResponse {
   data?: CheckoutQuote;
 }
@@ -101,38 +96,38 @@ export async function checkoutApi(
     requiresPaymentRetry,
   };
 }
-
 export async function verifyCheckoutPayment(
   orderId: number,
   paymentId: number,
+  providerReference?: string,
 ): Promise<CheckoutPaymentVerification> {
-  const { data: responseData } = await apiClient.post<RawPaymentVerification>(
-    `/orders/${orderId}/payments/${paymentId}/verify`,
-    {},
-  );
+  const body = providerReference ? { providerReference } : {};
+  const { data: responseData } = await apiClient.post<
+    | CheckoutPayment
+    | CheckoutPaymentVerification
+    | { data?: CheckoutPayment | CheckoutPaymentVerification }
+  >(`/orders/${orderId}/payments/${paymentId}/verify`, body);
 
   if (!responseData || typeof responseData !== "object") {
     throw new Error("Payment verification returned no data.");
   }
+
   const raw = "data" in responseData ? responseData.data : responseData;
   if (!raw || typeof raw !== "object") {
     throw new Error("Payment verification returned no data.");
   }
 
-  const verification =
-    "payment" in raw
-      ? (raw as CheckoutPaymentVerification)
-      : { payment: raw as CheckoutPayment };
+  const paymentObj: CheckoutPayment =
+    "payment" in raw && raw.payment
+      ? raw.payment
+      : (raw as CheckoutPayment);
 
   return {
-    ...verification,
     payment: {
-      ...verification.payment,
+      ...paymentObj,
       status:
-        typeof verification.payment.status === "string"
-          ? verification.payment.status
-          : "pending",
-      provider: verification.payment.provider ?? null,
+        typeof paymentObj.status === "string" ? paymentObj.status : "pending",
+      provider: paymentObj.provider ?? null,
     },
   };
 }

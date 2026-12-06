@@ -311,15 +311,3 @@
     transform: scale(1) rotate(0deg);
   }
 }
-
-@keyframes badge-pop {
-  0% {
-    transform: scale(0.6);
-  }
-  55% {
-    transform: scale(1.28);
-  }
-  100% {
-    transform: scale(1);
-  }
-}

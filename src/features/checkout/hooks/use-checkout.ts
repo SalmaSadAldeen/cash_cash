@@ -116,10 +116,10 @@ export function useCheckout(isDirectBuy = false) {
   const paymentVerificationMutation = useMutation<
     CheckoutPaymentVerification,
     unknown,
-    { orderId: number; paymentId: number }
+    { orderId: number; paymentId: number; providerReference?: string }
   >({
-    mutationFn: ({ orderId, paymentId }) =>
-      verifyCheckoutPayment(orderId, paymentId),
+    mutationFn: ({ orderId, paymentId, providerReference }) =>
+      verifyCheckoutPayment(orderId, paymentId, providerReference),
     onSuccess: async () => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["orders"] }),

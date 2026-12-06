@@ -83,14 +83,14 @@ export function LoginForm() {
               error={errors.password?.message}
               {...register("password")}
             />
-            <div className="flex justify-end px-1">
+            {/* <div className="flex justify-end px-1">
               <Link
                 href="/forgot-password"
                 className="text-xs font-normal text-berry hover:underline"
               >
                 نسيان كلمة المرور؟
               </Link>
-            </div>
+            </div> */}
           </div>
         </div>
 

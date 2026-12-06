@@ -4,12 +4,13 @@ import * as React from "react";
 import Link from "next/link";
 import { FormProvider } from "react-hook-form";
 import { CartStepper } from "@/features/cart/components/CartStepper";
-import { useCheckoutController } from "../hooks/useCheckoutController";
+import { useCheckoutController } from "../hooks/use-checkout-controller";
 import { BookingDetailsForm } from "./BookingDetailsForm";
 import { BookingSummaryCard } from "./BookingSummaryCard";
 import { CheckoutHeader } from "./CheckoutHeader";
 import { PaymentDetailsForm } from "./PaymentDetailsForm";
 import { CheckoutSuccessModal } from "./CheckoutSuccessModal";
+import { CardPaymentStep } from "./CardPaymentStep";
 
 export interface CheckoutViewProps {
   /** إذا كان الدفع مباشراً من واجهة التفاصيل دون مسح سلة المستخدم */
@@ -50,6 +51,10 @@ export function CheckoutView({ isDirectBuy = false }: CheckoutViewProps) {
     successOpen,
     setSuccessOpen,
     onSubmit,
+    pendingPayment,
+    paymentVerificationError,
+    onVerifyCardPayment,
+    onBackFromCardPayment,
   } = useCheckoutController(isDirectBuy);
 
   if (!isMounted) {
@@ -80,6 +85,16 @@ export function CheckoutView({ isDirectBuy = false }: CheckoutViewProps) {
           <div className="rounded-2xl bg-white/95 p-8 text-center">
             <p className="font-bold text-berry-dark-2">جارٍ تحميل السلة...</p>
           </div>
+        ) : pendingPayment ? (
+          <FormProvider {...methods}>
+            <CardPaymentStep
+              pendingPayment={pendingPayment}
+              isVerifying={isSubmitting}
+              errorMessage={paymentVerificationError}
+              onVerify={onVerifyCardPayment}
+              onBack={onBackFromCardPayment}
+            />
+          </FormProvider>
         ) : !items.length ? (
           !successOpen ? (
             <div className="rounded-2xl bg-white/95 p-8 text-center">
