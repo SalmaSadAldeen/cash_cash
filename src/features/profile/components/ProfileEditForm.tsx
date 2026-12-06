@@ -17,17 +17,19 @@ interface ProfileEditFormProps {
   onSuccess: (updatedUser: AuthUser) => void;
 }
 
+const FONT_FAMILY = '"NizarCoconKurdishRegular", sans-serif';
+
 const LABEL_TEXT_STYLE: React.CSSProperties = {
-  fontFamily: '"NizarCoconKurdishRegular", sans-serif',
-  fontWeight: 300,
+  fontFamily: FONT_FAMILY,
+  fontWeight: 400,
   fontStyle: "normal",
-  fontSize: "14px",
-  lineHeight: "100%",
+  fontSize: "13px",
+  lineHeight: "120%",
   letterSpacing: "0%",
 };
 
 const CONTROL_TEXT_STYLE: React.CSSProperties = {
-  fontFamily: '"NizarCoconKurdishRegular", sans-serif',
+  fontFamily: FONT_FAMILY,
   fontWeight: 700,
   fontStyle: "normal",
   fontSize: "14px",
@@ -35,19 +37,44 @@ const CONTROL_TEXT_STYLE: React.CSSProperties = {
   letterSpacing: "0%",
 };
 
-const INPUT_VALUE_STYLE: React.CSSProperties = {
-  fontFamily: '"NizarCoconKurdishRegular", sans-serif',
-  fontWeight: 700,
+const FIELD_INPUT_STYLE: React.CSSProperties = {
+  fontFamily: FONT_FAMILY,
+  fontWeight: 500,
   fontStyle: "normal",
-  fontSize: "16px",
-  lineHeight: "100%",
+  fontSize: "15px",
+  lineHeight: "120%",
   letterSpacing: "0%",
-  color: "#1A1A1A",
-  backgroundColor: "transparent",
+  color: "#3A3A3A",
 };
 
-const SEAMLESS_INPUT_CLASS =
-  "h-[21px] w-full border-0 bg-transparent p-0 text-right caret-[#5F123A] outline-none placeholder:text-gray focus:ring-0 disabled:cursor-not-allowed disabled:opacity-60";
+const PILL_FIELD_CLASS =
+  "flex h-[48px] w-full items-center rounded-full border border-[#E2E2E2] bg-white px-4 transition-colors focus-within:border-[#5F123A] disabled:cursor-not-allowed disabled:opacity-60";
+
+function SyriaFlagIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 16"
+      className="h-[15px] w-[22px] shrink-0 overflow-hidden rounded-[2px] shadow-[0_0_0_0.5px_rgba(0,0,0,0.12)]"
+    >
+      <rect x="0" y="0" width="24" height="5.33" fill="#007A3D" />
+      <rect x="0" y="5.33" width="24" height="5.34" fill="#FFFFFF" />
+      <rect x="0" y="10.67" width="24" height="5.33" fill="#000000" />
+      <polygon
+        points="6,6.3 6.55,7.9 8.2,7.9 6.86,8.88 7.38,10.5 6,9.52 4.62,10.5 5.14,8.88 3.8,7.9 5.45,7.9"
+        fill="#CE1126"
+      />
+      <polygon
+        points="12,6.3 12.55,7.9 14.2,7.9 12.86,8.88 13.38,10.5 12,9.52 10.62,10.5 11.14,8.88 9.8,7.9 11.45,7.9"
+        fill="#CE1126"
+      />
+      <polygon
+        points="18,6.3 18.55,7.9 20.2,7.9 18.86,8.88 19.38,10.5 18,9.52 16.62,10.5 17.14,8.88 15.8,7.9 17.45,7.9"
+        fill="#CE1126"
+      />
+    </svg>
+  );
+}
 
 export function ProfileEditForm({
   user,
@@ -131,54 +158,64 @@ export function ProfileEditForm({
       noValidate
       className="mx-auto flex w-full max-w-[552px] flex-col gap-[24px]"
     >
-      {/* نفس بنية وأبعاد قائمة العرض في ProfileCard بالضبط */}
       <div className="w-full">
-        {/* الصف الأول: الاسم */}
-        <label className="flex min-h-[80.8px] w-full cursor-text items-center justify-start gap-[14px] border-b-[0.8px] border-[#D8D8D8] px-[4px] pt-[12px] pb-[24px] transition-colors focus-within:border-[#5F123A]">
-          <span className="inline-flex h-[24px] w-[24px] shrink-0 items-center justify-center pt-[2px]">
+        {/* الصف الأول: الاسم + تكست فيلد كبسولة */}
+        <div className="flex w-full items-start gap-[14px] border-b border-[#E6E2DF] px-[4px] pt-[10px] pb-[22px]">
+          <span className="mt-0.5 inline-flex h-[24px] w-[24px] shrink-0 items-center justify-center">
             <User className="h-5 w-5 text-gray-dark-1" strokeWidth={1.75} />
           </span>
-          <div className="flex w-full flex-1 flex-col items-start gap-[12px]">
-            <span
+          <div className="flex w-full flex-1 flex-col items-start gap-[10px]">
+            <label
+              htmlFor="profile-edit-name"
               style={LABEL_TEXT_STYLE}
-              className="inline-flex min-h-[19px] min-w-[31px] items-center text-gray"
+              className="text-gray"
             >
               الاسم
-            </span>
-            <input
-              type="text"
-              placeholder="الاسم"
-              disabled={isPending}
-              style={INPUT_VALUE_STYLE}
-              className={SEAMLESS_INPUT_CLASS}
-              {...register("name")}
-            />
+            </label>
+            <div className={PILL_FIELD_CLASS}>
+              <input
+                id="profile-edit-name"
+                type="text"
+                placeholder="الاسم"
+                disabled={isPending}
+                style={FIELD_INPUT_STYLE}
+                className="h-full w-full border-0 bg-transparent text-right caret-[#5F123A] outline-none placeholder:text-[#9E9E9E] focus:ring-0"
+                {...register("name")}
+              />
+            </div>
             {errors.name?.message && (
               <span style={CONTROL_TEXT_STYLE} className="text-xs text-[#C62828]">
                 {errors.name.message}
               </span>
             )}
           </div>
-        </label>
+        </div>
 
-        {/* الصف الثاني: البريد الإلكتروني */}
-        <label className="flex min-h-[92.8px] w-full cursor-text items-center justify-start gap-[14px] border-b-[0.8px] border-[#D8D8D8] px-[4px] py-[24px] transition-colors focus-within:border-[#5F123A]">
-          <span className="inline-flex h-[24px] w-[24px] shrink-0 items-center justify-center pt-[2px]">
+        {/* الصف الثاني: البريد الإلكتروني + تكست فيلد كبسولة */}
+        <div className="flex w-full items-start gap-[14px] border-b border-[#E6E2DF] px-[4px] py-[22px]">
+          <span className="mt-0.5 inline-flex h-[24px] w-[24px] shrink-0 items-center justify-center">
             <Mail className="h-5 w-5 text-gray-dark-1" strokeWidth={1.75} />
           </span>
-          <div className="flex w-full flex-1 flex-col items-start gap-[12px]">
-            <span style={LABEL_TEXT_STYLE} className="text-gray">
+          <div className="flex w-full flex-1 flex-col items-start gap-[10px]">
+            <label
+              htmlFor="profile-edit-email"
+              style={LABEL_TEXT_STYLE}
+              className="text-gray"
+            >
               البريد الإلكتروني
-            </span>
-            <input
-              type="email"
-              dir="ltr"
-              placeholder="البريد الإلكتروني"
-              disabled={isPending}
-              style={INPUT_VALUE_STYLE}
-              className={SEAMLESS_INPUT_CLASS}
-              {...register("email")}
-            />
+            </label>
+            <div className={PILL_FIELD_CLASS}>
+              <input
+                id="profile-edit-email"
+                type="email"
+                dir="ltr"
+                placeholder="Example@gmail.com"
+                disabled={isPending}
+                style={FIELD_INPUT_STYLE}
+                className="h-full w-full border-0 bg-transparent text-left caret-[#5F123A] outline-none placeholder:text-[#9E9E9E] focus:ring-0"
+                {...register("email")}
+              />
+            </div>
             {errors.email?.message && (
               <span style={CONTROL_TEXT_STYLE} className="text-xs text-[#C62828]">
                 {errors.email.message}
@@ -197,36 +234,50 @@ export function ProfileEditForm({
               </div>
             )}
           </div>
-        </label>
+        </div>
 
-        {/* الصف الثالث: رقم الهاتف */}
-        <label className="flex min-h-[92.8px] w-full cursor-text items-center justify-start gap-[14px] border-b-[0.8px] border-[#D8D8D8] px-[4px] py-[24px] transition-colors focus-within:border-[#5F123A]">
-          <span className="inline-flex h-[24px] w-[24px] shrink-0 items-center justify-center pt-[2px]">
+        {/* الصف الثالث: رقم الهاتف + تكست فيلد كبسولة مع العلم و +963 */}
+        <div className="flex w-full items-start gap-[14px] border-b border-[#E6E2DF] px-[4px] py-[22px]">
+          <span className="mt-0.5 inline-flex h-[24px] w-[24px] shrink-0 items-center justify-center">
             <Phone className="h-5 w-5 text-gray-dark-1" strokeWidth={1.75} />
           </span>
-          <div className="flex w-full flex-1 flex-col items-start gap-[12px]">
-            <span style={LABEL_TEXT_STYLE} className="text-gray">
+          <div className="flex w-full flex-1 flex-col items-start gap-[10px]">
+            <label
+              htmlFor="profile-edit-phone"
+              style={LABEL_TEXT_STYLE}
+              className="text-gray"
+            >
               رقم الهاتف
-            </span>
-            <input
-              type="tel"
-              dir="ltr"
-              placeholder="رقم الهاتف"
-              disabled={isPending}
-              style={INPUT_VALUE_STYLE}
-              className={SEAMLESS_INPUT_CLASS}
-              {...register("phone")}
-            />
+            </label>
+            <div dir="ltr" className={PILL_FIELD_CLASS}>
+              <span
+                style={FIELD_INPUT_STYLE}
+                className="inline-flex shrink-0 items-center gap-2 border-r border-[#E2E2E2] pr-3 text-[#3A3A3A]"
+              >
+                <SyriaFlagIcon />
+                <span>+963</span>
+              </span>
+              <input
+                id="profile-edit-phone"
+                type="tel"
+                dir="ltr"
+                placeholder="993 415 844"
+                disabled={isPending}
+                style={FIELD_INPUT_STYLE}
+                className="h-full w-full border-0 bg-transparent pl-3 text-left caret-[#5F123A] outline-none placeholder:text-[#9E9E9E] focus:ring-0"
+                {...register("phone")}
+              />
+            </div>
             {errors.phone?.message && (
               <span style={CONTROL_TEXT_STYLE} className="text-xs text-[#C62828]">
                 {errors.phone.message}
               </span>
             )}
           </div>
-        </label>
+        </div>
       </div>
 
-      {/* صف الأزرار (552x45, gap 12px): إلغاء (267x45) ثم حفظ (273x45) */}
+      {/* صف الأزرار: إلغاء ثم حفظ */}
       <div className="flex w-full max-w-[552px] items-center justify-between gap-[12px] pt-1">
         <button
           type="button"
@@ -237,7 +288,7 @@ export function ProfileEditForm({
             borderColor: "#5F123A",
             color: "#5F123A",
           }}
-          className="inline-flex h-[45px] w-full max-w-[267px] shrink-0 cursor-pointer items-center justify-center gap-[8px] rounded-[24px] border-[1px] bg-transparent p-[8px] transition-colors hover:bg-[#5F123A]/5 disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex h-[46px] w-1/2 cursor-pointer items-center justify-center gap-[8px] rounded-full border bg-transparent px-4 transition-colors hover:bg-[#5F123A]/5 disabled:cursor-not-allowed disabled:opacity-60"
         >
           <span>إلغاء</span>
         </button>
@@ -247,9 +298,10 @@ export function ProfileEditForm({
           disabled={!hasActualChanges || isPending}
           style={{
             ...CONTROL_TEXT_STYLE,
-            backgroundColor: !hasActualChanges || isPending ? "#8E8E8E" : "#5F123A",
+            backgroundColor:
+              !hasActualChanges || isPending ? "#8E8E8E" : "#5F123A",
           }}
-          className="inline-flex h-[45px] w-full max-w-[273px] shrink-0 cursor-pointer items-center justify-center gap-[10px] rounded-[24px] p-[12px] text-[#FFFFFF] transition-colors disabled:cursor-not-allowed"
+          className="inline-flex h-[46px] w-1/2 cursor-pointer items-center justify-center gap-[10px] rounded-full px-4 text-[#FFFFFF] transition-colors disabled:cursor-not-allowed"
         >
           <span>{isPending ? "جاري الحفظ..." : "حفظ"}</span>
         </button>

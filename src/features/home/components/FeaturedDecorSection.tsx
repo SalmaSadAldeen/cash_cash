@@ -14,6 +14,9 @@ export function FeaturedDecorSection() {
   const [products, setProducts] = React.useState<ProductItem[]>([]);
   const [isLoading, setIsLoading] = React.useState(true);
   const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
+  const [isVisible, setIsVisible] = React.useState(false);
+
+  const gridRef = React.useRef<HTMLDivElement | null>(null);
 
   React.useEffect(() => {
     const controller = new AbortController();
@@ -57,10 +60,35 @@ export function FeaturedDecorSection() {
     };
   }, []);
 
+  // دخول ألبومي بطيء من اليمين إلى اليسار عند وصول القسم للواجهة
+  React.useEffect(() => {
+    if (isLoading || products.length === 0) return;
+
+    const el = gridRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setIsVisible(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry?.isIntersecting) {
+          setIsVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.08, rootMargin: "0px 0px -20px 0px" }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [isLoading, products.length]);
+
   return (
     <section
       dir="rtl"
-      className="w-full bg-surface-bg px-4 py-10 text-right font-sans sm:px-8 lg:px-14"
+      className="w-full overflow-x-clip bg-surface-bg px-4 py-10 text-right font-sans sm:px-8 lg:px-14"
     >
       <div className="mx-auto max-w-[1440px]">
         {/* الهيدر العلوي: العنوان والوصف يمين + زر اكتشف كل الزينة يسار */}
@@ -76,16 +104,16 @@ export function FeaturedDecorSection() {
 
           <Link
             href="/products"
-            className="group inline-flex shrink-0 items-center gap-2.5 rounded-full border border-berry-dark-2 bg-background px-5 py-2.5 text-xs font-medium text-berry-dark-2 shadow-[0_2px_8px_rgba(0,0,0,0.04)] transition-colors hover:bg-berry-dark-2 hover:text-background sm:text-sm"
+            className="group inline-flex shrink-0 items-center gap-2.5 rounded-full border border-berry-dark-2 bg-background px-5 py-2.5 text-xs font-medium text-berry-dark-2 shadow-[0_2px_8px_rgba(0,0,0,0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-berry-dark-2 hover:text-background sm:text-sm"
           >
             <span>اكتشف كل الزينة</span>
-            <ArrowLeft className="h-4 w-4 text-berry-dark-2 transition-transform group-hover:-translate-x-0.5 group-hover:text-background" />
+            <ArrowLeft className="h-4 w-4 text-berry-dark-2 transition-transform duration-200 group-hover:-translate-x-1 group-hover:text-background" />
           </Link>
         </div>
 
         {/* حالة التحميل */}
         {isLoading && (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
             {Array.from({ length: 6 }).map((_, index) => (
               <div
                 key={`featured-skeleton-${index}`}
@@ -116,11 +144,29 @@ export function FeaturedDecorSection() {
           </div>
         )}
 
-        {/* شبكة الكروت الست الحقيقية من الباك */}
+        {/* شبكة الكروت الست: انزلاق أفقي بطيء من اليمين لليسار كألبوم */}
         {!isLoading && !errorMessage && products.length > 0 && (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6">
-            {products.map((product) => (
-              <ProductCard key={product.id} product={product} />
+          <div
+            ref={gridRef}
+            className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6"
+          >
+            {products.map((product, index) => (
+              <div
+                key={product.id}
+                style={{
+                  transitionDelay: isVisible ? `${index * 160}ms` : "0ms",
+                }}
+                className={`will-change-transform transition-[transform,opacity] duration-[1200ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  isVisible
+                    ? "translate-x-0 opacity-100"
+                    : "translate-x-16 opacity-0"
+                }`}
+              >
+                <ProductCard
+                  product={product}
+                  className="transition-transform duration-300 hover:-translate-y-1"
+                />
+              </div>
             ))}
           </div>
         )}

@@ -11,8 +11,10 @@ interface ProfileCardProps {
   user: AuthUser;
 }
 
+const FONT_FAMILY = '"NizarCoconKurdishRegular", sans-serif';
+
 const EDIT_BUTTON_TEXT_STYLE: React.CSSProperties = {
-  fontFamily: '"NizarCoconKurdishRegular", sans-serif',
+  fontFamily: FONT_FAMILY,
   fontWeight: 700,
   fontStyle: "normal",
   fontSize: "14px",
@@ -21,7 +23,7 @@ const EDIT_BUTTON_TEXT_STYLE: React.CSSProperties = {
 };
 
 const LABEL_TEXT_STYLE: React.CSSProperties = {
-  fontFamily: '"NizarCoconKurdishRegular", sans-serif',
+  fontFamily: FONT_FAMILY,
   fontWeight: 300,
   fontStyle: "normal",
   fontSize: "14px",
@@ -30,7 +32,7 @@ const LABEL_TEXT_STYLE: React.CSSProperties = {
 };
 
 const VALUE_TEXT_STYLE: React.CSSProperties = {
-  fontFamily: '"NizarCoconKurdishRegular", sans-serif',
+  fontFamily: FONT_FAMILY,
   fontWeight: 700,
   fontStyle: "normal",
   fontSize: "16px",
@@ -40,7 +42,7 @@ const VALUE_TEXT_STYLE: React.CSSProperties = {
 };
 
 const LOGOUT_BUTTON_TEXT_STYLE: React.CSSProperties = {
-  fontFamily: '"NizarCoconKurdishRegular", sans-serif',
+  fontFamily: FONT_FAMILY,
   fontWeight: 700,
   fontStyle: "normal",
   fontSize: "14px",
@@ -85,11 +87,11 @@ export function ProfileCard({ user }: ProfileCardProps) {
         aria-label="الملف الشخصي"
         style={{
           boxShadow: "0px 4px 30px 0px #60133B1F",
-          fontFamily: '"NizarCoconKurdishRegular", sans-serif',
+          fontFamily: FONT_FAMILY,
         }}
-        className="flex w-full max-w-[600px] flex-col gap-[24px] rounded-[24px] border-[0.8px] border-gray-light-2/80 bg-[#F6EBE5] px-[24px] pt-[48px] pb-[24px] text-right"
+        className="flex w-full max-w-[600px] flex-col gap-[24px] rounded-[28px] border border-gray-light-2/70 bg-[#FDFBFA] px-[24px] pt-[36px] pb-[28px] text-right sm:px-[32px]"
       >
-        {/* زر تعديل المعلومات على أقصى اليسار وبدون أيقونة */}
+        {/* زر تعديل المعلومات على اليسار في وضع العرض فقط */}
         {!isEditing && (
           <div className="flex w-full justify-end">
             <button
@@ -98,11 +100,11 @@ export function ProfileCard({ user }: ProfileCardProps) {
                 setShowSuccessModal(false);
                 setIsEditing(true);
               }}
-              className="inline-flex h-[44px] w-[120px] shrink-0 cursor-pointer items-center justify-center rounded-[24px] border-[0.8px] border-berry bg-transparent px-3 text-berry transition-colors hover:bg-berry/5"
+              className="inline-flex h-[42px] min-w-[126px] shrink-0 cursor-pointer items-center justify-center rounded-full border border-berry bg-transparent px-4 text-berry transition-colors hover:bg-berry/5"
             >
               <span
                 style={EDIT_BUTTON_TEXT_STYLE}
-                className="inline-flex h-[19px] w-[94px] items-center justify-center whitespace-nowrap"
+                className="inline-flex items-center justify-center whitespace-nowrap"
               >
                 تعديل المعلومات
               </span>
@@ -117,7 +119,7 @@ export function ProfileCard({ user }: ProfileCardProps) {
           </div>
           <h1
             style={{
-              fontFamily: '"NizarCoconKurdishRegular", sans-serif',
+              fontFamily: FONT_FAMILY,
               fontWeight: 700,
             }}
             className="text-xl text-gray-dark-2"
@@ -134,26 +136,26 @@ export function ProfileCard({ user }: ProfileCardProps) {
           />
         ) : (
           <>
-            {/* قائمة المعلومات بعرض 552px: الأيقونة والنص كلاهما على اليمين */}
+            {/* قائمة المعلومات */}
             <div className="mx-auto w-full max-w-[552px]">
               {/* الصف الأول: الاسم */}
-              <div className="flex min-h-[80.8px] w-full items-center justify-start gap-[14px] border-b-[0.8px] border-[#D8D8D8] px-[4px] pt-[12px] pb-[24px]">
-                <span className="inline-flex h-[24px] w-[24px] shrink-0 items-center justify-center pt-[2px]">
+              <div className="flex min-h-[82px] w-full items-center justify-start gap-[14px] border-b border-[#E6E2DF] px-[4px] pt-[12px] pb-[22px]">
+                <span className="inline-flex h-[24px] w-[24px] shrink-0 items-center justify-center">
                   <User
                     className="h-5 w-5 text-gray-dark-1"
                     strokeWidth={1.75}
                   />
                 </span>
-                <div className="flex flex-col items-start gap-[12px]">
+                <div className="flex flex-col items-start gap-[10px]">
                   <span
                     style={LABEL_TEXT_STYLE}
-                    className="inline-flex min-h-[19px] min-w-[31px] items-center text-gray"
+                    className="inline-flex items-center text-gray"
                   >
                     الاسم
                   </span>
                   <span
                     style={VALUE_TEXT_STYLE}
-                    className="inline-flex min-h-[21px] min-w-[84px] items-center"
+                    className="inline-flex min-h-[21px] items-center"
                   >
                     {currentUser.name || "—"}
                   </span>
@@ -161,14 +163,14 @@ export function ProfileCard({ user }: ProfileCardProps) {
               </div>
 
               {/* الصف الثاني: البريد الإلكتروني */}
-              <div className="flex min-h-[92.8px] w-full items-center justify-start gap-[14px] border-b-[0.8px] border-[#D8D8D8] px-[4px] py-[24px]">
-                <span className="inline-flex h-[24px] w-[24px] shrink-0 items-center justify-center pt-[2px]">
+              <div className="flex min-h-[90px] w-full items-center justify-start gap-[14px] border-b border-[#E6E2DF] px-[4px] py-[22px]">
+                <span className="inline-flex h-[24px] w-[24px] shrink-0 items-center justify-center">
                   <Mail
                     className="h-5 w-5 text-gray-dark-1"
                     strokeWidth={1.75}
                   />
                 </span>
-                <div className="flex flex-col items-start gap-[12px]">
+                <div className="flex flex-col items-start gap-[10px]">
                   <span style={LABEL_TEXT_STYLE} className="text-gray">
                     البريد الإلكتروني
                   </span>
@@ -183,14 +185,14 @@ export function ProfileCard({ user }: ProfileCardProps) {
               </div>
 
               {/* الصف الثالث: رقم الهاتف */}
-              <div className="flex min-h-[92.8px] w-full items-center justify-start gap-[14px] border-b-[0.8px] border-[#D8D8D8] px-[4px] py-[24px]">
-                <span className="inline-flex h-[24px] w-[24px] shrink-0 items-center justify-center pt-[2px]">
+              <div className="flex min-h-[90px] w-full items-center justify-start gap-[14px] border-b border-[#E6E2DF] px-[4px] py-[22px]">
+                <span className="inline-flex h-[24px] w-[24px] shrink-0 items-center justify-center">
                   <Phone
                     className="h-5 w-5 text-gray-dark-1"
                     strokeWidth={1.75}
                   />
                 </span>
-                <div className="flex flex-col items-start gap-[12px]">
+                <div className="flex flex-col items-start gap-[10px]">
                   <span style={LABEL_TEXT_STYLE} className="text-gray">
                     رقم الهاتف
                   </span>
@@ -205,17 +207,17 @@ export function ProfileCard({ user }: ProfileCardProps) {
               </div>
             </div>
 
-            {/* زر تسجيل الخروج يفتح مودل التأكيد */}
-            <div className="mx-auto w-full max-w-[550.4px] pt-1">
+            {/* زر تسجيل الخروج */}
+            <div className="mx-auto w-full max-w-[552px] pt-1">
               <button
                 type="button"
                 onClick={() => setShowLogoutModal(true)}
                 style={{
                   ...LOGOUT_BUTTON_TEXT_STYLE,
-                  borderColor: "#C62828",
-                  color: "#C62828",
+                  borderColor: "#E56B6F",
+                  color: "#D9383A",
                 }}
-                className="inline-flex h-[45px] w-full max-w-[550.4px] cursor-pointer items-center justify-center gap-[10px] rounded-[24px] border-[0.8px] bg-transparent px-6 py-[9px] transition-colors hover:bg-[#C62828]/5"
+                className="inline-flex h-[48px] w-full cursor-pointer items-center justify-center gap-[10px] rounded-full border bg-transparent px-6 py-[10px] transition-colors hover:bg-[#D9383A]/5"
               >
                 <span>تسجيل الخروج</span>
               </button>
@@ -224,7 +226,6 @@ export function ProfileCard({ user }: ProfileCardProps) {
         )}
       </section>
 
-      {/* مودل النجاح الأصلي بنفس خلفيته وأبعاده، ويختفي تلقائياً بعد 3 ثوانٍ */}
       <SuccessModal
         open={showSuccessModal}
         title="تم التحديث بنجاح"
@@ -232,7 +233,6 @@ export function ProfileCard({ user }: ProfileCardProps) {
         onClose={() => setShowSuccessModal(false)}
       />
 
-      {/* مودل تأكيد تسجيل الخروج */}
       <LogoutConfirmModal
         open={showLogoutModal}
         onClose={() => setShowLogoutModal(false)}

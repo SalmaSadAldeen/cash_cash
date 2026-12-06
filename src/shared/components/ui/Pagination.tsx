@@ -32,7 +32,7 @@ export function Pagination({
         disabled={pagination.isFirstPage}
         onClick={pagination.previousPage}
         aria-label="الصفحة السابقة"
-        className="flex h-9 w-9 items-center justify-center rounded-full border border-gray-light-2 bg-white text-[#5F123A] transition-colors hover:bg-[#5F123A1A]/60 disabled:opacity-40 disabled:hover:bg-white"
+        className="flex h-11 w-11 items-center justify-center rounded-full border border-gray-light-2 bg-white text-[#5F123A] transition-colors hover:bg-[#5F123A1A]/60 disabled:opacity-40 disabled:hover:bg-white"
       >
         <ChevronRight className="h-4 w-4" />
       </button>
@@ -44,7 +44,7 @@ export function Pagination({
             type="button"
             onClick={() => pagination.goToPage(item)}
             aria-current={item === pagination.page ? "page" : undefined}
-            className={`h-9 min-w-9 rounded-full px-3 text-sm transition-colors ${
+            className={`h-11 min-w-11 rounded-full px-3 text-sm transition-colors ${
               item === pagination.page
                 ? "bg-[#5F123A1A] font-bold text-[#5F123A]"
                 : "border border-gray-light-2 bg-white font-medium text-[#5F123A] hover:bg-[#5F123A1A]/60"
@@ -67,7 +67,7 @@ export function Pagination({
         disabled={pagination.isLastPage}
         onClick={pagination.nextPage}
         aria-label="الصفحة التالية"
-        className="flex h-9 w-9 items-center justify-center rounded-full border border-gray-light-2 bg-white text-[#5F123A] transition-colors hover:bg-[#5F123A1A]/60 disabled:opacity-40 disabled:hover:bg-white"
+        className="flex h-11 w-11 items-center justify-center rounded-full border border-gray-light-2 bg-white text-[#5F123A] transition-colors hover:bg-[#5F123A1A]/60 disabled:opacity-40 disabled:hover:bg-white"
       >
         <ChevronLeft className="h-4 w-4" />
       </button>

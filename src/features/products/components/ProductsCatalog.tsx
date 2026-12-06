@@ -38,7 +38,7 @@ export function ProductsCatalog() {
   return (
     <section
       dir="rtl"
-      className="w-full bg-surface-bg px-4 pb-12 text-right font-sans sm:px-8 lg:px-14"
+      className="w-full overflow-x-clip bg-surface-bg px-4 pb-12 text-right font-sans sm:px-8 lg:px-14"
     >
       {/* شريط التصنيفات العلوية الثابت مع الهيدر */}
       <ProductsCategoryTabs
@@ -61,13 +61,13 @@ export function ProductsCatalog() {
 
         {/* قسم المنتجات + قائمة ترتيب حسب والبحث على نفس الصف */}
         <div className="min-w-0 flex-1">
-          <div className="mb-5 flex flex-nowrap items-center justify-start gap-3 overflow-x-auto pb-1 sm:overflow-visible sm:pb-0">
+          <div className="mb-5 flex flex-wrap items-center justify-start gap-3 pb-0">
             <button
               type="button"
               onClick={() => setMobileFiltersOpen(true)}
-              className="inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-gray-light-2 bg-surface-bg px-4 text-xs font-medium text-gray-dark-2 hover:border-berry-dark-2 lg:hidden"
+              className="inline-flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-gray-light-2 bg-surface-bg px-4 text-sm font-medium text-gray-dark-2 hover:border-berry-dark-2 lg:hidden"
             >
-              <SlidersHorizontal className="h-3.5 w-3.5 text-berry-dark-2" />
+              <SlidersHorizontal className="h-4 w-4 text-berry-dark-2" />
               <span>فلترة النتائج</span>
             </button>
 
@@ -79,31 +79,31 @@ export function ProductsCatalog() {
             />
 
             {/* حقل البحث المدمج على نفس الصف */}
-            <div className="flex h-10 min-w-[210px] shrink-0 items-center gap-2 rounded-full border border-gray-light-2 bg-surface-bg px-3.5 transition-colors focus-within:border-berry-dark-2 focus-within:bg-background">
-              <Search className="h-4 w-4 shrink-0 text-gray" />
+            <div className="flex h-11 w-full items-center gap-2 rounded-full border border-gray-light-2 bg-surface-bg px-3.5 transition-colors focus-within:border-berry-dark-2 focus-within:bg-background sm:w-auto sm:min-w-[210px] sm:flex-1">
+              <Search className="h-5 w-5 shrink-0 text-gray" />
               <input
                 type="search"
                 value={filters.q}
                 onChange={(event) => updateFilter("q", event.target.value)}
                 placeholder="ابحث عن منتج"
                 aria-label="البحث عن منتج"
-                className="w-full bg-transparent text-xs text-gray-dark-2 outline-none placeholder:text-gray"
+                className="min-w-0 flex-1 bg-transparent text-sm text-gray-dark-2 outline-none placeholder:text-gray"
               />
               {filters.q ? (
                 <button
                   type="button"
                   onClick={() => updateFilter("q", "")}
                   aria-label="مسح البحث"
-                  className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-gray transition-colors hover:bg-gray-light-2/60 hover:text-gray-dark-2"
+                  className="flex h-11 w-11 items-center justify-center rounded-full border border-gray-light-2 bg-background text-gray-dark-2 transition-colors hover:bg-gray-light-2/60 hover:text-gray-dark-2"
                 >
-                  <X className="h-3 w-3" />
+                  <X className="h-4 w-4" />
                 </button>
               ) : null}
             </div>
           </div>
 
           {isLoading && products.length === 0 && (
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {Array.from({ length: 8 }).map((_, idx) => (
                 <div
                   key={`skeleton-${idx}`}
@@ -126,7 +126,7 @@ export function ProductsCatalog() {
               <button
                 type="button"
                 onClick={refetch}
-                className="rounded-full bg-berry-dark-2 px-5 py-2 text-xs font-medium text-background hover:opacity-95"
+                className="min-h-11 rounded-full bg-berry-dark-2 px-5 py-2 text-sm font-medium text-background hover:opacity-95"
               >
                 إعادة المحاولة
               </button>
@@ -144,7 +144,7 @@ export function ProductsCatalog() {
               <button
                 type="button"
                 onClick={resetFilters}
-                className="rounded-full bg-berry-dark-2 px-5 py-2 text-xs font-medium text-background hover:opacity-95"
+                className="min-h-11 rounded-full bg-berry-dark-2 px-5 py-2 text-sm font-medium text-background hover:opacity-95"
               >
                 إعادة ضبط الفلاتر
               </button>
@@ -153,7 +153,7 @@ export function ProductsCatalog() {
 
           {products.length > 0 && (
             <>
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {products.map((product) => (
                   <ProductCard key={product.id} product={product} />
                 ))}
@@ -172,7 +172,7 @@ export function ProductsCatalog() {
       {/* درج الفلاتر للموبايل */}
       {mobileFiltersOpen && (
         <div className="fixed inset-0 z-50 flex justify-end bg-black/40 lg:hidden">
-          <div className="no-scrollbar relative h-full w-80 max-w-full overflow-y-auto bg-surface-bg p-4 text-right">
+          <div className="no-scrollbar relative h-full w-[min(20rem,100%)] overflow-y-auto bg-surface-bg p-4 text-right">
             <div className="mb-3 flex justify-start">
               <button
                 type="button"

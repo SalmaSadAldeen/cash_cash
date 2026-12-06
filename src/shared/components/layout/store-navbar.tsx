@@ -33,11 +33,9 @@ export function StoreNavbar({ cartCount }: StoreNavbarProps) {
   const user = useAuthStore((s) => s.user);
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const { totalQuantity } = useCart();
-
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
-  const [cartBump, setCartBump] = React.useState(false);
-  const prevCountRef = React.useRef<number | null>(null);
 
+  // بيانات الدخول والسلة محفوظة بالمتصفح، فمنستنى الـ mount لنتجنب hydration mismatch
   const isMounted = React.useSyncExternalStore(
     subscribeNoop,
     () => true,
@@ -46,32 +44,16 @@ export function StoreNavbar({ cartCount }: StoreNavbarProps) {
   const isLoggedIn = isMounted && Boolean(isAuthenticated && user);
   const displayCartCount = isMounted ? (cartCount ?? totalQuantity) : 0;
 
-  // تشغيل هزة السلة تلقائياً عند إضافة أو تعديل عناصر السلة
-  React.useEffect(() => {
-    if (!isMounted) return;
-    if (
-      prevCountRef.current !== null &&
-      prevCountRef.current !== displayCartCount &&
-      displayCartCount > 0
-    ) {
-      setCartBump(true);
-      const timer = window.setTimeout(() => setCartBump(false), 650);
-      prevCountRef.current = displayCartCount;
-      return () => window.clearTimeout(timer);
-    }
-    prevCountRef.current = displayCartCount;
-  }, [displayCartCount, isMounted]);
-
+  // بالهوم: النافبار شفاف فوق الهيرو بس
   const isHome = pathname === "/home" || pathname === "/";
   const [overHero, setOverHero] = React.useState(isHome);
 
   React.useEffect(() => {
     if (!isHome) return;
-    const NAV_HEIGHT = 80;
     const update = () => {
       const hero = document.getElementById("home-hero");
       const heroBottom = hero ? hero.offsetTop + hero.offsetHeight : 822;
-      setOverHero(window.scrollY < heroBottom - NAV_HEIGHT);
+      setOverHero(window.scrollY < heroBottom - 80);
     };
     const raf = window.requestAnimationFrame(update);
     window.addEventListener("scroll", update, { passive: true });
@@ -82,6 +64,8 @@ export function StoreNavbar({ cartCount }: StoreNavbarProps) {
       window.removeEventListener("resize", update);
     };
   }, [isHome]);
+
+  const transparent = isHome && overHero;
 
   const handleFooterClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     const footerEl = document.getElementById("footer");
@@ -95,79 +79,28 @@ export function StoreNavbar({ cartCount }: StoreNavbarProps) {
     <header
       dir="rtl"
       className={`top-0 z-40 h-[80px] w-full text-right font-sans transition-colors duration-300 ${
-        isHome ? "fixed inset-x-0" : "sticky border-b border-[#D8D8D8]"
+        isHome ? "fixed inset-x-0" : "sticky"
       } ${
-        pathname === "/checkout"
-          ? "checkout-navbar border-b border-[#D8D8D8]"
-          : isHome && overHero
-            ? "bg-[#F6EBE5A6] backdrop-blur-[12px]"
-            : "border-b border-[#D8D8D8] bg-surface-bg"
-      }`}
+        transparent
+          ? "bg-[rgba(246,235,229,0.8)] backdrop-blur-[10px]"
+          : "border-b border-[#E5DDD7] bg-[#FCF8F5]"
+      } ${pathname === "/checkout" ? "checkout-navbar" : ""}`}
     >
-      <style jsx global>{`
-        @keyframes kashkash-cart-wiggle {
-          0% {
-            transform: scale(1) rotate(0deg);
-          }
-          18% {
-            transform: scale(1.18) rotate(-14deg);
-          }
-          36% {
-            transform: scale(1.18) rotate(12deg);
-          }
-          54% {
-            transform: scale(1.12) rotate(-8deg);
-          }
-          72% {
-            transform: scale(1.06) rotate(5deg);
-          }
-          100% {
-            transform: scale(1) rotate(0deg);
-          }
-        }
-
-        @keyframes kashkash-badge-pop {
-          0% {
-            transform: scale(0.6);
-          }
-          55% {
-            transform: scale(1.28);
-          }
-          100% {
-            transform: scale(1);
-          }
-        }
-
-        .animate-cart-wiggle {
-          animation: kashkash-cart-wiggle 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
-        }
-
-        .group:hover .hover-cart-wiggle {
-          animation: kashkash-cart-wiggle 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
-        }
-
-        .animate-badge-pop {
-          animation: kashkash-badge-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
-        }
-      `}</style>
-
       <div className="mx-auto flex h-full w-full max-w-[1440px] items-center justify-between gap-[10px] px-4 py-3 sm:px-8 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:px-[64px]">
         {/* الشعار (يمين) */}
-        <div className="flex h-full items-center justify-start gap-[10px]">
-          <Link
-            href="/home"
-            className="flex w-fit shrink-0 items-center justify-center transition-transform duration-300 hover:scale-[1.03]"
-          >
-            <Image
-              src="/icons/logo-kashkash.svg"
-              alt="كشكش"
-              width={72}
-              height={36}
-              priority
-              className="h-auto w-auto object-contain"
-            />
-          </Link>
-        </div>
+        <Link
+          href="/home"
+          className="flex w-fit shrink-0 items-center transition-transform duration-300 hover:scale-[1.03]"
+        >
+          <Image
+            src="/icons/logo-kashkash.svg"
+            alt="كشكش"
+            width={72}
+            height={36}
+            priority
+            className="h-auto w-auto object-contain"
+          />
+        </Link>
 
         {/* روابط التنقل (وسط) */}
         <nav
@@ -176,11 +109,11 @@ export function StoreNavbar({ cartCount }: StoreNavbarProps) {
         >
           {NAV_LINKS.map((link) => {
             const isFooterLink = link.href === "#footer";
-            const isActive = isFooterLink
-              ? false
-              : link.href === "/home"
-                ? pathname === "/home" || pathname === "/"
-                : pathname?.startsWith(link.href);
+            const isActive =
+              !isFooterLink &&
+              (link.href === "/home"
+                ? isHome
+                : Boolean(pathname?.startsWith(link.href)));
 
             return (
               <Link
@@ -188,17 +121,18 @@ export function StoreNavbar({ cartCount }: StoreNavbarProps) {
                 href={link.href}
                 onClick={isFooterLink ? handleFooterClick : undefined}
                 aria-current={isActive ? "page" : undefined}
-                className={`relative flex flex-col items-center text-[16px] leading-[21px] tracking-normal transition-all duration-200 hover:-translate-y-0.5 ${
+                className={`relative text-[16px] leading-[21px] transition-all duration-200 hover:-translate-y-0.5 ${
                   isActive
                     ? "font-medium text-[#5F123A]"
                     : "font-light text-[#1A1A1A] hover:text-[#5F123A]"
                 }`}
               >
-                <span>{link.label}</span>
-                {isActive && !(isHome && overHero) && (
+                {link.label}
+                {/* خط التاب الأكتف بالحالة العادية بس */}
+                {isActive && !transparent && (
                   <span
                     aria-hidden="true"
-                    className="absolute top-[25px] h-[2px] w-full rounded-full bg-[#5F123A]"
+                    className="absolute inset-x-0 top-[25px] h-[2px] rounded-full bg-[#5F123A]"
                   />
                 )}
               </Link>
@@ -206,36 +140,36 @@ export function StoreNavbar({ cartCount }: StoreNavbarProps) {
           })}
         </nav>
 
-        {/* السلة مع موشن الهزة ثم البروفايل / تسجيل الدخول (يسار) */}
+        {/* السلة ثم البروفايل / تسجيل الدخول على نفس الاستقامة (يسار) */}
         <div className="flex h-full items-center justify-end gap-[20px] lg:justify-self-end">
           <Link
             href="/cart"
             aria-label="سلة التسوق"
-            onMouseEnter={() => {
-              if (!cartBump) {
-                setCartBump(true);
-                window.setTimeout(() => setCartBump(false), 650);
-              }
-            }}
-            className="group relative flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full text-[#1A1A1A] transition-colors hover:bg-white/50"
+            className="group relative flex h-[36px] w-[36px] shrink-0 items-center justify-center rounded-full transition-colors hover:bg-white/60"
           >
             <span
-              className={`inline-flex items-center justify-center ${
-                cartBump ? "animate-cart-wiggle" : "hover-cart-wiggle"
+              key={displayCartCount}
+              className={`flex h-[20px] w-[20px] items-center justify-center group-hover:animate-[cart-wiggle_0.65s_cubic-bezier(0.34,1.56,0.64,1)] ${
+                displayCartCount > 0
+                  ? "animate-[cart-wiggle_0.65s_cubic-bezier(0.34,1.56,0.64,1)]"
+                  : ""
               }`}
             >
               <Image
                 src="/icons/cart.svg"
-                alt="سلة التسوق"
-                width={24}
-                height={24}
-                className="h-[22px] w-[22px] object-contain"
+                alt=""
+                width={20}
+                height={20}
+                className="h-[20px] w-[20px] object-contain"
               />
             </span>
+
             {displayCartCount > 0 && (
               <span
-                key={displayCartCount}
-                className="animate-badge-pop absolute -top-1 -left-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#5F123A] px-1 text-[10px] font-bold text-white shadow-sm"
+                key={`badge-${displayCartCount}`}
+                className={`animate-[badge-pop_0.45s_cubic-bezier(0.34,1.56,0.64,1)] absolute -top-1 -left-1 flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-[#5F123A] px-1 text-[9.5px] leading-none font-bold text-white ring-2 ${
+                  transparent ? "ring-[#F6EBE5]" : "ring-[#FCF8F5]"
+                }`}
               >
                 {displayCartCount}
               </span>
@@ -246,15 +180,17 @@ export function StoreNavbar({ cartCount }: StoreNavbarProps) {
             <Link
               href="/profile"
               aria-label="الملف الشخصي"
-              className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full text-[#5F123A] transition-transform duration-200 hover:scale-105 hover:bg-white/50"
+              className="flex h-[36px] w-[36px] shrink-0 items-center justify-center rounded-full transition-transform duration-200 hover:scale-105 hover:bg-white/60"
             >
-              <Image
-                src="/icons/profile-icon.svg"
-                alt="الملف الشخصي"
-                width={24}
-                height={24}
-                className="h-[24px] w-[24px] object-contain"
-              />
+              <span className="flex h-[20px] w-[20px] items-center justify-center">
+                <Image
+                  src="/icons/profile-icon.svg"
+                  alt=""
+                  width={20}
+                  height={20}
+                  className="h-[20px] w-[20px] object-contain"
+                />
+              </span>
             </Link>
           ) : (
             <div className="hidden sm:block">
@@ -274,7 +210,7 @@ export function StoreNavbar({ cartCount }: StoreNavbarProps) {
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             aria-label={mobileMenuOpen ? "إغلاق القائمة" : "فتح القائمة"}
             aria-expanded={mobileMenuOpen}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#D8D8D8] bg-white/75 text-[#5F123A] transition-colors hover:border-[#5F123A] hover:bg-white lg:hidden"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#E5DDD7] bg-white/80 text-[#5F123A] transition-colors hover:border-[#5F123A] hover:bg-white lg:hidden"
           >
             {mobileMenuOpen ? (
               <X className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />

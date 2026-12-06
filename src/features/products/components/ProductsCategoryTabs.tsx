@@ -1,4 +1,3 @@
-
 "use client";
 
 import * as React from "react";
@@ -40,9 +39,9 @@ export function ProductsCategoryTabs({
       aria-label="تصنيفات المناسبات"
       className={`
         sticky top-20 z-30
-        flex h-[61px] w-full
+        flex h-[68px] w-full
         items-center justify-start
-        gap-[24px]
+        gap-3 sm:gap-6
         overflow-x-auto
         bg-surface-bg
         px-0 py-[12px]
@@ -68,7 +67,7 @@ export function ProductsCategoryTabs({
             }
             className={`
               box-border
-              flex h-[37px]
+              flex h-11
               min-w-[100px]
               shrink-0
               items-center justify-center

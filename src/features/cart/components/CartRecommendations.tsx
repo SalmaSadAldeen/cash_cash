@@ -17,16 +17,16 @@ function Skeleton({ className }: { className: string }) {
 export function CartRecommendationsSkeleton() {
   return (
     <section
-      className="mt-3 min-w-0 -mx-[60px]"
+      className="mt-3 min-w-0 sm:-mx-[60px]"
       dir="rtl"
       aria-hidden="true"
     >
-      <div className="px-[60px]">
+      <div className="px-4 sm:px-[60px]">
         <Skeleton className="h-6 w-32" />
       </div>
       <div
         dir="rtl"
-        className="no-scrollbar mt-4 flex gap-3 overflow-x-auto pb-2 ps-[60px]"
+        className="no-scrollbar mt-4 flex gap-3 overflow-x-auto pb-2 ps-4 sm:ps-[60px]"
       >
         {Array.from({ length: RECOMMENDATION_COUNT }, (_, index) => (
           <div
@@ -70,8 +70,8 @@ export function CartRecommendationsSkeleton() {
 
 export function CartRecommendations({ products }: { products: Product[] }) {
   return (
-    <section className="mt-3 min-w-0 -mx-[60px]" dir="rtl">
-      <div className="px-[60px]">
+    <section className="mt-3 min-w-0 sm:-mx-[60px]" dir="rtl">
+      <div className="px-4 sm:px-[60px]">
         <h2 className="text-right font-sans text-[24px] font-bold leading-[100%] text-gray-dark-2">
           قد يناسبك
         </h2>
@@ -80,7 +80,7 @@ export function CartRecommendations({ products }: { products: Product[] }) {
       <div className="mt-4">
         <div
           dir="rtl"
-          className="no-scrollbar flex gap-3 overflow-x-auto pb-2 ps-[60px]"
+          className="no-scrollbar flex gap-3 overflow-x-auto pb-2 ps-4 sm:ps-[60px]"
         >
           {products.slice(0, RECOMMENDATION_COUNT).map((product) => (
             <div

@@ -42,7 +42,7 @@ function FilterSection({
         type="button"
         onClick={() => setOpen((prev) => !prev)}
         aria-expanded={open}
-        className="flex w-full items-center justify-between text-right text-xs font-bold text-gray-dark-2 transition-colors hover:text-berry-dark-2"
+        className="flex min-h-11 cursor-pointer items-center justify-between text-sm text-gray-dark-2 transition-colors hover:text-berry-dark-2"
       >
         <span>{title}</span>
         <ChevronDown
@@ -77,7 +77,7 @@ export function ProductsFiltersSidebar({
         <button
           type="button"
           onClick={onReset}
-          className="text-[11px] font-medium text-berry-dark-2 underline-offset-2 hover:underline"
+          className="min-h-11 px-1 text-sm font-medium text-berry-dark-2 underline-offset-2 hover:underline"
         >
           مسح الكل
         </button>
@@ -98,7 +98,7 @@ export function ProductsFiltersSidebar({
                   name="product-kind"
                   checked={active}
                   onChange={() => onFilterChange("kind", opt.value)}
-                  className="h-3.5 w-3.5 accent-berry-dark-2"
+                  className="h-4 w-4 accent-berry-dark-2"
                 />
               </label>
             );
@@ -114,7 +114,7 @@ export function ProductsFiltersSidebar({
         <div className="grid grid-cols-2 gap-2">
           <div className="space-y-1">
             <label className="block px-1 text-[10px] text-gray">من</label>
-            <div className="flex h-9 items-center justify-between rounded-[14px] border border-gray-light-2 bg-background px-2 text-xs text-gray-dark-2 focus-within:border-berry-dark-2">
+            <div className="flex h-11 items-center justify-between rounded-[14px] border border-gray-light-2 bg-background px-2 text-sm text-gray-dark-2 focus-within:border-berry-dark-2">
               <span className="shrink-0 text-[10px] text-gray">ل.س</span>
               <input
                 type="number"
@@ -122,14 +122,14 @@ export function ProductsFiltersSidebar({
                 inputMode="decimal"
                 value={filters.minPrice}
                 onChange={(e) => onFilterChange("minPrice", e.target.value)}
-                className="w-full bg-transparent text-left text-xs outline-none placeholder:text-gray-light-1"
+                className="w-full bg-transparent text-left text-sm outline-none placeholder:text-gray-light-1"
               />
             </div>
           </div>
 
           <div className="space-y-1">
             <label className="block px-1 text-[10px] text-gray">إلى</label>
-            <div className="flex h-9 items-center justify-between rounded-[14px] border border-gray-light-2 bg-background px-2 text-xs text-gray-dark-2 focus-within:border-berry-dark-2">
+            <div className="flex h-11 items-center justify-between rounded-[14px] border border-gray-light-2 bg-background px-2 text-sm text-gray-dark-2 focus-within:border-berry-dark-2">
               <span className="shrink-0 text-[10px] text-gray">ل.س</span>
               <input
                 type="number"
@@ -137,7 +137,7 @@ export function ProductsFiltersSidebar({
                 inputMode="decimal"
                 value={filters.maxPrice}
                 onChange={(e) => onFilterChange("maxPrice", e.target.value)}
-                className="w-full bg-transparent text-left text-xs outline-none placeholder:text-gray-light-1"
+                className="w-full bg-transparent text-left text-sm outline-none placeholder:text-gray-light-1"
               />
             </div>
           </div>
@@ -180,7 +180,7 @@ export function ProductsFiltersSidebar({
                         : [...filters.themes, theme.code]
                     )
                   }
-                  className="h-3.5 w-3.5 rounded-[4px] border-gray-light-2 accent-berry-dark-2"
+                  className="h-4 w-4 rounded-[4px] border-gray-light-2 accent-berry-dark-2"
                 />
               </label>
             );

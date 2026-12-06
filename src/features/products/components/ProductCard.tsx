@@ -62,7 +62,7 @@ export function ProductCard({ product, className = "" }: ProductCardProps) {
     <Link
       href={`/product/${product.id}`}
       style={{ borderRadius: "24px", borderWidth: "1px" }}
-      className={`group flex w-full max-w-[239px] flex-col overflow-hidden border-gray-light-2 bg-background text-right font-sans transition-colors duration-150 hover:border-gray-light-1 ${className}`}
+      className={`group flex w-full flex-col overflow-hidden border-gray-light-2 bg-background text-right font-sans transition-colors duration-150 hover:border-gray-light-1 ${className}`}
     >
       {/* صورة المنتج */}
       <div className="relative aspect-[4/3] w-full overflow-hidden bg-surface-tint">
@@ -100,7 +100,7 @@ export function ProductCard({ product, className = "" }: ProductCardProps) {
 
       {/* محتوى الكارت من الباك + كبسولة الألوان الثابتة */}
       <div className="flex flex-1 flex-col gap-3 px-4 pt-3.5 pb-4">
-        <h3 className="truncate text-sm font-bold text-gray-dark-2">
+        <h3 className="min-h-10 line-clamp-2 text-base leading-5 font-bold text-gray-dark-2">
           {product.name}
         </h3>
 
@@ -130,17 +130,17 @@ export function ProductCard({ product, className = "" }: ProductCardProps) {
         </div>
 
         {/* السعر */}
-        <div className="mt-auto pt-0.5 text-xs font-bold text-berry-dark-2">
+        <div className="mt-auto pt-0.5 text-sm leading-5 font-bold text-berry-dark-2">
           {formatPriceLabel(product.price)}
         </div>
 
         {/* حالة التوفر / المخزون من الباك */}
         {isOutOfStock ? (
-          <span className="text-[11px] font-medium text-danger">
+          <span className="text-xs leading-5 font-medium text-danger">
             غير متوفر حالياً
           </span>
         ) : (
-          <span className="text-[11px] text-gray">متوفر: {product.stock}</span>
+          <span className="text-xs leading-5 text-gray">متوفر: {product.stock}</span>
         )}
       </div>
     </Link>

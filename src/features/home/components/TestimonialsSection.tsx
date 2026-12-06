@@ -12,10 +12,30 @@ interface TestimonialItem {
 }
 
 const TESTIMONIALS: TestimonialItem[] = [
-  { id: 1, author: "راما الخن", rating: 3.1, comment: "تعامل راقي وجودة ممتازة" },
-  { id: 2, author: "راما الخن", rating: 3.1, comment: "تعامل راقي وجودة ممتازة" },
-  { id: 3, author: "راما الخن", rating: 3.1, comment: "تعامل راقي وجودة ممتازة" },
-  { id: 4, author: "راما الخن", rating: 3.1, comment: "تعامل راقي وجودة ممتازة" },
+  {
+    id: 1,
+    author: "راما الخن",
+    rating: 4.9,
+    comment: "تعامل راقي وجودة ممتازة، التنسيق طلع أحلى من الصور بكثير",
+  },
+  {
+    id: 2,
+    author: "ليان الحمصي",
+    rating: 5.0,
+    comment: "التزام بالوقت وتفاصيل الزينة كانت فخمة ومرتبة لحفل خطوبتي",
+  },
+  {
+    id: 3,
+    author: "سارة العلي",
+    rating: 4.8,
+    comment: "أفكار مبتكرة وأسعار مناسبة جداً مقارنة بجودة المواد والورود",
+  },
+  {
+    id: 4,
+    author: "نور المحمد",
+    rating: 4.9,
+    comment: "فريق متعاون جداً وساعدونا نختار الثيم الأنسب للمناسبة بكل ذوق",
+  },
 ];
 
 /** صورة بنسبتها الطبيعية بدون أي قص */
@@ -170,7 +190,9 @@ export function TestimonialsSection() {
                 </div>
               </div>
 
-              <p className="text-[13px] text-gray">{item.comment}</p>
+              <p className="text-[13px] leading-relaxed text-gray">
+                {item.comment}
+              </p>
             </article>
           ))}
         </div>
