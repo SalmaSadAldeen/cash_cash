@@ -37,7 +37,7 @@ export const CancelRefundSummaryCard: React.FC<
       Number(summary.discountAmount) > 0);
 
   return (
-    <div className="rounded-[16px] border border-gray-light-2 bg-surface-bg p-4">
+    <div className="rounded-[16px] border border-gray-light-2 bg-white p-4">
       <div className="space-y-2 font-sans text-xs">
         <div className="flex items-center justify-between text-gray">
           <span>إجمالي قيمة الحجز</span>

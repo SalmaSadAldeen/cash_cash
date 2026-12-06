@@ -1,6 +1,7 @@
 import type { Order, OrderItem } from "@/features/orders/types/order";
 
 export type OrderLifecycleStatus =
+  | "unknown"
   | "preparing"
   | "delivered"
   | "completed"
@@ -48,6 +49,9 @@ export interface OrderDetailsPaymentSectionProps {
   totalPaidFormatted: string;
   cancelledAtText: string;
   whatsappHref: string;
+  paymentMethod: string;
+  firstPaymentTransactionId: string;
+  firstPaymentPaidAtText: string;
   canCancelOrder: boolean;
   isCancelling: boolean;
   onCancelOrder?: () => void;

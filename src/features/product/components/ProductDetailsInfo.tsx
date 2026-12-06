@@ -151,7 +151,7 @@ export function ProductDetailsInfo({
   const todayIso = new Date().toLocaleDateString("en-CA");
 
   return (
-    <section className={`min-w-0 text-right ${className}`} dir="rtl">
+    <section className={`my-4 min-w-0 text-right ${className}`} dir="rtl">
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-[32px] font-bold leading-[100%] text-gray-dark-2">
           {product.title}
@@ -164,7 +164,7 @@ export function ProductDetailsInfo({
       </div>
 
       {product.description ? (
-        <p className="mt-3 border-b border-white pb-3 text-[20px] leading-[1.5] text-gray-dark-1">
+        <p className="mt-3 border-b border-[#B1B1B1] pb-3 text-[20px] leading-[1.5] text-gray-dark-1">
           {product.description}
         </p>
       ) : null}

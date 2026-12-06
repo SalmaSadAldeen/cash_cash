@@ -12,7 +12,7 @@ export type BadgeStatus =
   | (string & {});
 
 export interface OrderStatusBadgeProps {
-  status: BadgeStatus;
+  status?: BadgeStatus;
 }
 
 export interface OrderStatusBadgeState {
@@ -60,6 +60,7 @@ const STATUS_STYLES: Record<string, StatusStyleConfig> = {
 };
 
 export function OrderStatusBadge({ status }: OrderStatusBadgeProps) {
+  if (!status) return null;
   const normalizedKey = String(status).toLowerCase();
   const config = STATUS_STYLES[normalizedKey] ?? {
     label: "قيد التجهيز",

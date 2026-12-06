@@ -1,6 +1,6 @@
 "use client";
 
-import { useOrderPricingBreakdown } from "../hook/useOrderPricingBreakdown";
+import { useOrderPricingBreakdown } from "../hook/use-order-pricing-breakdown";
 import type { OrderDetailsPricingSummaryProps } from "../types/order-details.types";
 import { OrderDetailsPaymentSection } from "./OrderDetailsPaymentSection";
 
@@ -28,13 +28,16 @@ export function OrderDetailsPricingSummary({
     totalPaidFormatted,
     cancelledAtText,
     whatsappHref,
+    paymentMethod,
+    firstPaymentTransactionId,
+    firstPaymentPaidAtText,
   } = useOrderPricingBreakdown(order, currencyLabel);
 
   const canCancelOrder =
-    order.canCancel !== false && lifecycleStatus !== "cancelled";
+    order.canCancel !== false && lifecycleStatus === "preparing";
 
   return (
-    <div className="pt-4">
+    <div className="w-full">
       <h2 className="font-sans text-base font-bold leading-none text-[var(--color-gray-dark-2)]">
         تفاصيل المبلغ
       </h2>
@@ -43,7 +46,7 @@ export function OrderDetailsPricingSummary({
         {lines.map((line) => (
           <div
             key={line.key}
-            className="flex min-h-[21px] w-full max-w-[444px] items-center justify-between gap-4"
+            className="flex min-h-[21px] w-full items-center justify-between gap-4"
           >
             <dt className="font-sans text-sm font-normal text-[var(--color-gray-dark-1)]">
               {line.label}
@@ -58,7 +61,7 @@ export function OrderDetailsPricingSummary({
       <div className="mt-4 border-t border-[var(--color-gray-light-2)] pt-3.5">
         <div className="flex items-center justify-between gap-4 font-sans text-[24px] font-bold leading-none text-[#5F123A]">
           <span>الإجمالي</span>
-          <span className="inline-flex min-h-[32px] min-w-[81px] items-center justify-end">
+          <span className="inline-flex min-h-[32px] min-w-[81px] items-center justify-end text-left">
             {totalFormatted}
           </span>
         </div>
@@ -82,6 +85,9 @@ export function OrderDetailsPricingSummary({
         canCancelOrder={canCancelOrder}
         isCancelling={isCancelling}
         onCancelOrder={onCancelOrder}
+        paymentMethod={paymentMethod}
+        firstPaymentTransactionId={firstPaymentTransactionId}
+        firstPaymentPaidAtText={firstPaymentPaidAtText}
       />
     </div>
   );

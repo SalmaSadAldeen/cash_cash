@@ -8,7 +8,7 @@ export function OrderDetailsItemsList({
   currencyLabel,
 }: OrderDetailsItemsListProps) {
   const totalCount = items.reduce(
-    (sum, item) => sum + (item.quantity || 1),
+    (sum, item) => sum + (item.quantity ?? 0),
     0
   );
 

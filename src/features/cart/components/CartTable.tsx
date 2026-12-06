@@ -59,17 +59,25 @@ export function CartTable({ isLoading = false }: CartTableProps) {
               <div
                 className={`grid w-full min-w-0 ${GRID_COLS} items-center gap-1 rounded-t-[24px] bg-berry px-2 py-3 text-background sm:gap-3 sm:px-4`}
               >
-                {["المنتج", "السعر", "الكمية", "السعر الإجمالي", ""].map(
-                  (header, index) => (
-                    <div
-                      key={`${header}-${index}`}
-                      className="min-w-0 truncate text-center font-sans text-[11px] font-medium leading-tight sm:text-[20px] sm:font-light lg:text-[28px] lg:leading-[100%]"
-                    >
-                      {header}
-                    </div>
-                  ),
-                )}
-              </div>
+                {["المنتج", "السعر", "الكمية", "إجمالي", ""].map(
+  (header, index) => (
+    <div
+      key={`${header}-${index}`}
+      className={`min-w-0 truncate ${
+        index === 0 ? "text-right" : "text-center"
+      } font-sans text-[11px] font-medium leading-tight sm:text-[20px] sm:font-light lg:text-[28px] lg:leading-[100%]`}
+    >
+      {header === "إجمالي" ? (
+        <>
+          <span className="sm:hidden">إجمالي</span>
+          <span className="hidden sm:inline">السعر الإجمالي</span>
+        </>
+      ) : (
+        header
+      )}
+    </div>
+  ),
+)}     </div>
 
               <div className="w-full min-w-0">
                 {items.map((item) => (

@@ -7,13 +7,12 @@ import { CancelOrderModal } from "@/features/cancel-order/components/CancelOrder
 import type { CancelOrderRefundSummaryData } from "@/features/cancel-order/components/CancelRefundSummaryCard";
 import {
   ORDERS_QUERY_KEY,
-  writeMockOrdersToStorage,
 } from "@/features/orders/hooks/use-orders";
 import type { Order } from "@/features/orders/types/order";
 import {
   ORDER_DETAILS_QUERY_KEY,
   useOrderDetails,
-} from "../hook/useOrderDetails";
+} from "../hook/use-order-details";
 
 import type { OrderDetailsProps } from "../types/order-details.types";
 import { OrderDetailsDeliveryInfo } from "./OrderDetailsDeliveryInfo";
@@ -39,36 +38,28 @@ export function OrderDetailsView({ orderId }: OrderDetailsProps) {
   const { order, isLoading, isError, errorMessage, refetch } =
     useOrderDetails(orderId);
   const [isCancelModalOpen, setIsCancelModalOpen] = useState(false);
-  const [currentTime, setCurrentTime] = useState<number | null>(null);
 
   const refundSummary = useMemo<CancelOrderRefundSummaryData | undefined>(() => {
     if (!order) return undefined;
 
-    const currency = order.pricing?.currency || order.currency || "ل.س.ج";
-    const totalAmount = Number(order.totalAmount ?? 0);
+    const currency = order.pricing?.currency || order.currency;
+    const totalAmount = order.totalAmount;
     const paidAmount =
       typeof order.pricing?.depositAmount === "number"
         ? order.pricing.depositAmount
-        : Math.round(totalAmount * 0.5);
-
-    const deliveryDateRaw = order.delivery?.deliveryAt;
-    const isMoreThan24Hours =
-      !deliveryDateRaw ||
-      currentTime === null ||
-      new Date(deliveryDateRaw).getTime() - currentTime > 24 * 60 * 60 * 1000;
-
-    const discountAmount = isMoreThan24Hours ? 0 : Math.round(paidAmount * 0.1);
-    const refundAmount = Math.max(0, paidAmount - discountAmount);
+        : order.paidAmount;
+    const discountAmount = order.cancellation?.deductionAmount;
+    const refundAmount = order.cancellation?.refundAmount;
 
     return {
       totalAmount,
       paidAmount,
       discountAmount,
       refundAmount,
-      isMoreThan24Hours,
+      isMoreThan24Hours: undefined,
       currency,
     };
-  }, [currentTime, order]);
+  }, [order]);
 
   const handleOrderCancelled = (cancelledOrder: Order) => {
     const normalizedId = String(orderId).trim();
@@ -98,7 +89,6 @@ export function OrderDetailsView({ orderId }: OrderDetailsProps) {
             : item
         );
 
-        writeMockOrdersToStorage(nextData);
         return { ...old, data: nextData };
       }
     );
@@ -144,7 +134,7 @@ export function OrderDetailsView({ orderId }: OrderDetailsProps) {
     );
   }
 
-  const currencyLabel = order.pricing?.currency || order.currency || "ل.س.ج";
+  const currencyLabel = order.pricing?.currency || order.currency || "";
 
   return (
     <div dir="rtl" className={ORDER_DETAILS_PAGE_BG_CLASS}>
@@ -159,20 +149,16 @@ export function OrderDetailsView({ orderId }: OrderDetailsProps) {
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
           <div className="space-y-4 lg:col-span-5">
-            <div className="checkout-summary-card rounded-2xl border border-[var(--color-gray-light-2)] bg-[var(--color-background)] p-5">
+            <div className="checkout-summary-card rounded-2xl border border-[var(--color-gray-light-2)] bg-[var(--color-background)] p-[32px]">
               <OrderDetailsHeader order={order} />
               <OrderDetailsDeliveryInfo order={order} />
               <OrderDetailsPricingSummary
                 order={order}
                 currencyLabel={currencyLabel}
                 onCancelOrder={() => {
-                  setCurrentTime(Date.now());
                   setIsCancelModalOpen(true);
                 }}
               />
-              <p className="mt-3 w-full text-right text-xs text-[var(--color-gray)]">
-                قد تضاف رسوم عند وجود أضرار
-              </p>
             </div>
           </div>
 

@@ -18,7 +18,7 @@ export interface OrderCardProps {
 }
 
 function formatArabicEventDate(dateInput?: string): string {
-  if (!dateInput) return "غير محدد";
+  if (!dateInput) return "";
   const parsed = new Date(dateInput);
   if (Number.isNaN(parsed.getTime())) return dateInput;
   return parsed.toLocaleDateString("ar-SY", {
@@ -41,8 +41,8 @@ export function OrderCard({
 }: OrderCardProps) {
   const [copied, setCopied] = useState(false);
 
-  const currency = order.pricing?.currency || order.currency || "ل.س.ج";
-  const rawOrderNumber = order.orderNumber ?? `#${order.id}`;
+  const currency = order.pricing?.currency || order.currency || "";
+  const rawOrderNumber = order.orderNumber ?? String(order.id);
   const cleanNumber = String(rawOrderNumber).replace(/^#/, "");
   const totalItems = getOrderItemsCount(order);
 
@@ -53,8 +53,7 @@ export function OrderCard({
   const createdDateText = formatShortOrderDate(order.createdAt);
 
   const addressText =
-    order.delivery?.address ||
-    (order.fulfillmentKind === "pickup" ? "استلام من المركز" : "غير محدد");
+    order.delivery?.address;
 
   const handleCopyOrderNumber = async () => {
     try {
@@ -67,7 +66,7 @@ export function OrderCard({
   };
 
   return (
-    <article className="rounded-2xl border border-gray-light-2 bg-background p-5 transition-colors hover:border-berry/40 sm:px-6">
+    <article className="mx-auto w-full max-w-[1312px] rounded-[24px] border border-gray-light-2 bg-background p-[24px] transition-colors hover:border-berry/40">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2.5">
           <h2 className="text-base font-bold text-gray-dark-2 sm:text-lg">
@@ -155,14 +154,18 @@ export function OrderCard({
 
       {order.services && order.services.length > 0 ? (
         <div className="mt-3 flex flex-wrap items-center gap-2">
-          {order.services.map((service) => (
-            <span
-              key={service}
-              className="rounded-full border border-gray-light-2 bg-surface-bg px-3 py-0.5 text-xs font-medium text-gray-dark-1"
-            >
-              {service}
-            </span>
-          ))}
+          {order.services.map((service, index) => {
+            const label =
+              typeof service === "string" ? service : service.name;
+            return (
+              <span
+                key={`${label}-${index}`}
+                className="rounded-full border border-gray-light-2 bg-surface-bg px-3 py-0.5 text-xs font-medium text-gray-dark-1"
+              >
+                {label}
+              </span>
+            );
+          })}
         </div>
       ) : null}
 

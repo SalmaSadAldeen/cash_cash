@@ -1,9 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Image from "next/image";
 import type { CartLineView } from "@/features/cart/hooks/use-cart";
-import { getProductKindById } from "@/features/cart/hooks/product-type-lookup";
 
 function parseNumericPrice(price: number | string | undefined): number | null {
   if (typeof price === "number") {
@@ -37,28 +35,25 @@ export function CartItemRow({
   const productId = isServerItem ? item.item.productId : item.productId;
   const quantity = isServerItem ? item.item.quantity : item.quantity;
 
-  const [resolvedKind, setResolvedKind] = useState<
-    "package" | "single" | undefined
-  >(undefined);
+  const rawItemRecord = (
+    isServerItem ? item.item : item
+  ) as unknown as Record<string, unknown>;
+  const rawKind =
+    typeof rawItemRecord.kind === "string"
+      ? rawItemRecord.kind
+      : typeof rawItemRecord.type === "string"
+        ? rawItemRecord.type
+        : undefined;
 
-  useEffect(() => {
-    let active = true;
-
-    getProductKindById(productId).then((fetchedKind) => {
-      if (active && fetchedKind) {
-        setResolvedKind(fetchedKind);
-      }
-    });
-
-    return () => {
-      active = false;
-    };
-  }, [productId]);
-
-  const badgeLabel = resolvedKind === "package" ? "بكج" : "قطعة";
+  const badgeLabel =
+    rawKind === "package"
+      ? "بكج"
+      : rawKind === "single"
+        ? "قطعة"
+        : null;
 
   const badgeStyle =
-    resolvedKind === "package"
+    rawKind === "package"
       ? "bg-amber text-background"
       : "bg-background text-amber border border-amber/30";
 
@@ -85,32 +80,35 @@ export function CartItemRow({
       : "—";
 
   return (
-    <div className="grid w-full min-w-0 grid-cols-[minmax(0,1.65fr)_minmax(0,0.8fr)_minmax(0,1.15fr)_minmax(0,0.95fr)_22px] items-center gap-1 px-1.5 py-3 transition-colors duration-200 hover:bg-surface-bg sm:grid-cols-[minmax(0,1.8fr)_minmax(0,0.85fr)_minmax(0,1.15fr)_minmax(0,1fr)_24px] sm:gap-2 sm:px-4 sm:py-4 lg:grid-cols-[minmax(412px,2fr)_minmax(85px,0.9fr)_151px_minmax(130px,1.1fr)_24px] lg:gap-3">
-      <div className="flex min-w-0 items-center gap-1.5 sm:gap-2.5 lg:gap-3">
-        <div className="relative h-[65px] w-[81px] shrink-0 rotate-0 overflow-hidden rounded-[16px] bg-surface-tint opacity-100">
+    <div className="grid w-full min-w-0 grid-cols-[minmax(0,1.95fr)_minmax(0,0.75fr)_minmax(0,1.05fr)_minmax(0,0.85fr)_20px] items-center gap-1 px-1.5 py-3 transition-colors duration-200 hover:bg-surface-bg sm:grid-cols-[minmax(0,1.8fr)_minmax(0,0.85fr)_minmax(0,1.15fr)_minmax(0,1fr)_24px] sm:gap-2 sm:px-4 sm:py-4 lg:grid-cols-[minmax(412px,2fr)_minmax(85px,0.9fr)_151px_minmax(130px,1.1fr)_24px] lg:gap-3">
+      <div className="flex min-w-0 items-center gap-1 sm:gap-2.5 lg:gap-3">
+        <div className="relative h-[46px] w-[54px] shrink-0 overflow-hidden rounded-[12px] bg-surface-tint sm:h-[65px] sm:w-[81px] sm:rounded-[16px]">
           {imageUrl ? (
             <Image
               src={imageUrl}
               alt={name}
               fill
               unoptimized
-              sizes="81px"
+              sizes="(max-width: 639px) 54px, 81px"
               className="object-cover"
             />
           ) : null}
         </div>
+
         <div
           dir="rtl"
-          className="cart-product-details flex min-w-0 flex-1 flex-row items-center gap-2"
+          className="cart-product-details flex h-auto min-w-0 flex-1 flex-row items-center justify-start gap-1.5 p-0"
         >
-          <h3 className="min-w-0 truncate font-sans text-[11px] font-bold leading-tight text-gray-dark-2 sm:text-[14px] lg:text-[20px] lg:leading-[100%]">
+          <h3 className="line-clamp-2 min-w-0 break-words font-sans text-[10px] font-bold leading-[1.2] text-gray-dark-2 sm:line-clamp-1 sm:truncate sm:text-[14px] sm:leading-tight lg:text-[20px] lg:leading-[100%]">
             {name}
           </h3>
-          <span
-            className={`inline-flex w-fit shrink-0 items-center justify-center whitespace-nowrap rounded-full px-3.5 py-1 text-xs font-bold shadow-2xs ${badgeStyle}`}
-          >
-            {badgeLabel}
-          </span>
+          {badgeLabel ? (
+            <span
+              className={`hidden w-fit shrink-0 items-center justify-center whitespace-nowrap rounded-full px-3.5 py-1 text-xs font-bold shadow-2xs sm:inline-flex ${badgeStyle}`}
+            >
+              {badgeLabel}
+            </span>
+          ) : null}
         </div>
       </div>
 

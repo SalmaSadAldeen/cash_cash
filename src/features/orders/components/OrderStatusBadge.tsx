@@ -3,7 +3,7 @@
 import type { OrderStatus } from "../types/order";
 
 export interface OrderStatusBadgeProps {
-  status: OrderStatus | string;
+  status?: OrderStatus | string;
 }
 
 interface StatusStyleConfig {
@@ -48,10 +48,8 @@ const STATUS_STYLES: Record<string, StatusStyleConfig> = {
 
 export function OrderStatusBadge({ status }: OrderStatusBadgeProps) {
   const normalizedKey = String(status).toLowerCase();
-  const config = STATUS_STYLES[normalizedKey] ?? {
-    label: "قيد التجهيز",
-    className: "bg-[#FFF3E6] text-[#A85A14]",
-  };
+  const config = STATUS_STYLES[normalizedKey];
+  if (!config) return null;
 
   return (
     <span

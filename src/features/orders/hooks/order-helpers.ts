@@ -1,6 +1,6 @@
 import type { Order, OrderStatus, OrderTabKey } from "../types/order";
 
-export function mapOrderStatusToTab(status: OrderStatus | string): OrderTabKey {
+export function mapOrderStatusToTab(status?: OrderStatus | string): OrderTabKey {
   if (status === "completed") {
     return "completed";
   }
@@ -29,9 +29,10 @@ export function getOrderStatusLabel(status: OrderStatus | string): string {
 }
 
 export function formatOrderMoney(
-  amount: string | number,
-  currencyLabel = "ل.س.ج"
+  amount: string | number | undefined,
+  currencyLabel = ""
 ): string {
+  if (amount === undefined) return "";
   const numeric = typeof amount === "number" ? amount : Number(amount);
   const formatted = Number.isFinite(numeric)
     ? numeric.toLocaleString("en-US", {
@@ -44,5 +45,5 @@ export function formatOrderMoney(
 }
 
 export function getOrderItemsCount(order: Order): number {
-  return order.items.reduce((sum, item) => sum + item.quantity, 0);
+  return order.items.reduce((sum, item) => sum + (item.quantity ?? 0), 0);
 }

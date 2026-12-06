@@ -42,11 +42,10 @@ export function OrderDetailsHeader({ order }: OrderDetailsHeaderProps) {
       rawOrderRecord.eventDate) ||
     (typeof rawOrderRecord.scheduledDate === "string" &&
       rawOrderRecord.scheduledDate) ||
-    order.delivery?.deliveryAt ||
-    order.createdAt;
+    order.delivery?.deliveryAt;
 
   const eventDateText =
-    order.eventDateLabel || formatDisplayDate(eventDateRaw) || "غير محدد";
+    order.eventDateLabel || formatDisplayDate(eventDateRaw);
   const createdAtText = formatCreatedAtDate(order.createdAt);
   const rawOrderNumber = order.orderNumber ?? `#${order.id}`;
   const cleanOrderNumber = String(rawOrderNumber).replace(/^#/, "");
