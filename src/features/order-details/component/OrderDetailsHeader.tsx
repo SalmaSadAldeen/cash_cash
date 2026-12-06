@@ -4,33 +4,22 @@ import { useState } from "react";
 import { Check, Copy } from "lucide-react";
 import { OrderStatusBadge } from "@/shared/components/ui/order-status-badge";
 import type { OrderDetailsHeaderProps } from "../types/order-details.types";
+import { formatDate } from "@/shared/lib/format-date";
 
 function formatDisplayDate(rawDate?: string): string | null {
-  if (!rawDate) return null;
-  const parsed = new Date(rawDate);
-  if (Number.isNaN(parsed.getTime())) {
-    return rawDate;
-  }
-
-  return new Intl.DateTimeFormat("ar", {
+  return formatDate(rawDate, "ar-SY-u-nu-arab", {
     day: "numeric",
     month: "long",
     year: "numeric",
-  }).format(parsed);
+  }) || null;
 }
 
 function formatCreatedAtDate(rawDate?: string): string | null {
-  if (!rawDate) return null;
-  const parsed = new Date(rawDate);
-  if (Number.isNaN(parsed.getTime())) {
-    return rawDate;
-  }
-
-  const day = String(parsed.getDate()).padStart(2, "0");
-  const month = String(parsed.getMonth() + 1).padStart(2, "0");
-  const year = parsed.getFullYear();
-
-  return `${day}/${month}/${year}`;
+  return formatDate(rawDate, "en-GB-u-nu-latn", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  }) || null;
 }
 
 export function OrderDetailsHeader({ order }: OrderDetailsHeaderProps) {

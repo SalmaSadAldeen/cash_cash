@@ -48,7 +48,7 @@ export function LogoutConfirmModal({ open, onClose }: LogoutConfirmModalProps) {
       clearSession();
       setIsLoggingOut(false);
       onClose();
-      router.replace("/login");
+      router.replace("/login?next=/products");
     }
   };
 

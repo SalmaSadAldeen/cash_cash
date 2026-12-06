@@ -46,7 +46,7 @@ export function useLogout(options?: UseLogoutOptions) {
       queryClient.removeQueries({ queryKey: ["cart"] });
       useAuthStore.getState().clearSession();
       setIsPending(false);
-      router.replace(options?.redirectTo ?? "/login");
+      router.replace(options?.redirectTo ?? "/login?next=/products");
     }
   };
 

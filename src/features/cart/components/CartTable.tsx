@@ -45,8 +45,15 @@ export function CartTable({ isLoading = false }: CartTableProps) {
     <div className="mx-auto w-full max-w-[1280px] px-4 py-8 sm:px-6 lg:px-10">
       <section className="w-full max-w-full overflow-hidden rounded-[24px] bg-background pb-6">
         {items.length === 0 ? (
-          <div className="px-4 py-12 text-center">
+          <div className="flex flex-col items-center px-4 py-12 text-center">
             <p className="font-sans text-[20px] text-gray">سلتك فارغة</p>
+            <AppButton
+              type="button"
+              onClick={() => router.push("/products")}
+              className="mt-4 !w-fit min-w-[140px] px-5 text-[16px]"
+            >
+              تصفح المنتجات
+            </AppButton>
             {error && (
               <p role="alert" className="mt-3 text-center text-danger">
                 {error}
@@ -60,24 +67,25 @@ export function CartTable({ isLoading = false }: CartTableProps) {
                 className={`grid w-full min-w-0 ${GRID_COLS} items-center gap-1 rounded-t-[24px] bg-berry px-2 py-3 text-background sm:gap-3 sm:px-4`}
               >
                 {["المنتج", "السعر", "الكمية", "إجمالي", ""].map(
-  (header, index) => (
-    <div
-      key={`${header}-${index}`}
-      className={`min-w-0 truncate ${
-        index === 0 ? "text-right" : "text-center"
-      } font-sans text-[11px] font-medium leading-tight sm:text-[20px] sm:font-light lg:text-[28px] lg:leading-[100%]`}
-    >
-      {header === "إجمالي" ? (
-        <>
-          <span className="sm:hidden">إجمالي</span>
-          <span className="hidden sm:inline">السعر الإجمالي</span>
-        </>
-      ) : (
-        header
-      )}
-    </div>
-  ),
-)}     </div>
+                  (header, index) => (
+                    <div
+                      key={`${header}-${index}`}
+                      className={`min-w-0 truncate ${
+                        index === 0 ? "text-right" : "text-center"
+                      } font-sans text-[11px] font-medium leading-tight sm:text-[20px] sm:font-light lg:text-[28px] lg:leading-[100%]`}
+                    >
+                      {header === "إجمالي" ? (
+                        <>
+                          <span className="sm:hidden">إجمالي</span>
+                          <span className="hidden sm:inline">السعر الإجمالي</span>
+                        </>
+                      ) : (
+                        header
+                      )}
+                    </div>
+                  )
+                )}
+              </div>
 
               <div className="w-full min-w-0">
                 {items.map((item) => (

@@ -1,9 +1,9 @@
 "use client";
 
+import Image from "next/image";
 import { useQuery } from "@tanstack/react-query";
 import { ProductDetailsSkeleton } from "@/features/product/components/ProductDetailsSkeleton";
 import { ProductDetailsInfo } from "@/features/product/components/ProductDetailsInfo";
-import { ProductGallery } from "@/features/product/components/ProductGallery";
 import { ProductReviews } from "@/features/product/components/ProductReviews";
 import { RelatedProducts } from "@/features/product/components/RelatedProducts";
 import {
@@ -52,6 +52,9 @@ export function ProductDetailsContent({ id }: ProductDetailsContentProps) {
     );
   }
 
+  const primaryImage = currentProduct.images[0] ?? "";
+  const isSingle = currentProduct.kind === "single";
+
   return (
     <main className="min-h-screen bg-surface-bg">
       <section
@@ -60,15 +63,34 @@ export function ProductDetailsContent({ id }: ProductDetailsContentProps) {
       >
         <div
           className={`grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-12 xl:gap-16 ${
-            currentProduct.kind === "single"
-              ? "lg:items-start"
-              : "lg:items-stretch"
+            isSingle ? "lg:items-start" : "lg:items-stretch"
           }`}
         >
-          <ProductGallery
-            images={currentProduct.images}
-            layout={currentProduct.kind === "single" ? "single" : "stretch"}
-          />
+          <div className="flex h-full min-w-0 flex-col">
+            <div
+              className={`group relative aspect-[6/5] w-full overflow-hidden rounded-2xl bg-gray-light-2 sm:aspect-[4/3] ${
+                isSingle
+                  ? "lg:aspect-[6/5]"
+                  : "lg:aspect-auto lg:min-h-[24rem] lg:flex-1"
+              }`}
+            >
+              {primaryImage ? (
+                <Image
+                  src={primaryImage}
+                  alt={
+                    isSingle
+                      ? "صورة القطعة الرئيسية"
+                      : "صورة البكج الرئيسية"
+                  }
+                  width={800}
+                  height={600}
+                  className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-105"
+                  unoptimized
+                />
+              ) : null}
+            </div>
+          </div>
+
           <ProductDetailsInfo
             product={currentProduct}
             className={

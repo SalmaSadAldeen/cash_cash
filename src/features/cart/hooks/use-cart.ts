@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { CartItem } from "@/features/cart/types/cart";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import { useAuthStore } from "@/features/auth/store/use-auth-store";
@@ -37,6 +37,20 @@ function parseNumericPrice(price: number | string | undefined): number | null {
   return null;
 }
 
+function isStockLimitErrorMessage(message: string): boolean {
+  const normalized = message.toLowerCase();
+  return (
+    message.includes("غير متوفرة") ||
+    message.includes("غير متوفر") ||
+    message.includes("الكمية") ||
+    message.includes("المخزون") ||
+    normalized.includes("stock") ||
+    normalized.includes("quantity") ||
+    normalized.includes("available") ||
+    normalized.includes("exceed")
+  );
+}
+
 export function useCart() {
   const { hasHydrated, isAuthenticated } = useAuth();
   const {
@@ -54,6 +68,8 @@ export function useCart() {
     removeItem: removeServerItem,
     errorMessage: cartApiErrorMessage,
   } = useCartApi();
+
+  const [maxReachedItemIds, setMaxReachedItemIds] = useState<number[]>([]);
 
   const serverCart = useCartStore((state) => state.serverCart);
   const isLoading = useCartStore((state) => state.isLoading);
@@ -132,6 +148,7 @@ export function useCart() {
   const runServerAction = useCallback(
     async (
       operation: () => Promise<NonNullable<typeof serverCart>>,
+      options?: { itemId?: number; suppressStockError?: boolean },
     ): Promise<boolean> => {
       setLoading(true);
       setError(null);
@@ -140,9 +157,27 @@ export function useCart() {
         const updatedCart = await operation();
         if (!useAuthStore.getState().isAuthenticated) return false;
         setServerCart(updatedCart);
+        if (options?.itemId !== undefined) {
+          setMaxReachedItemIds((prev) =>
+            prev.filter((id) => id !== options.itemId),
+          );
+        }
         return true;
       } catch (actionError) {
-        setError(getErrorMessage(actionError));
+        const message = getErrorMessage(actionError);
+        if (
+          options?.suppressStockError &&
+          options.itemId !== undefined &&
+          isStockLimitErrorMessage(message)
+        ) {
+          const targetId = options.itemId;
+          setMaxReachedItemIds((prev) =>
+            prev.includes(targetId) ? prev : [...prev, targetId],
+          );
+          setError(null);
+          return false;
+        }
+        setError(message);
         return false;
       } finally {
         setLoading(false);
@@ -223,11 +258,15 @@ export function useCart() {
           return;
         }
 
-        await runServerAction(() =>
-          updateServerItem({
-            cartItemId: itemId,
-            payload: { quantity },
-          }),
+        const isIncreasing = quantity > cartItem.quantity;
+
+        await runServerAction(
+          () =>
+            updateServerItem({
+              cartItemId: itemId,
+              payload: { quantity },
+            }),
+          { itemId, suppressStockError: isIncreasing },
         );
         return;
       }
@@ -260,12 +299,16 @@ export function useCart() {
           return;
         }
 
-        await runServerAction(() => removeServerItem(itemId));
+        const removed = await runServerAction(() => removeServerItem(itemId));
+        if (removed) {
+          setMaxReachedItemIds((prev) => prev.filter((id) => id !== itemId));
+        }
         return;
       }
 
       removeGuestStorageItem(itemId);
       removeGuestItem(itemId);
+      setMaxReachedItemIds((prev) => prev.filter((id) => id !== itemId));
     },
     [
       activeMode,
@@ -288,6 +331,7 @@ export function useCart() {
     if (activeMode !== "server") {
       clearGuestStorageCart();
       clearStore();
+      setMaxReachedItemIds([]);
       return;
     }
 
@@ -303,6 +347,7 @@ export function useCart() {
         updatedCart = await removeServerItem(item.id);
         setServerCart(updatedCart);
       }
+      setMaxReachedItemIds([]);
       return updatedCart;
     });
   }, [
@@ -359,6 +404,7 @@ export function useCart() {
   return {
     mode: activeMode,
     items,
+    maxReachedItemIds,
     totalQuantity,
     totalAmount,
     unitPricesSum,

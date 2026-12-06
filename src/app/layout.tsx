@@ -3,7 +3,7 @@ import "./globals.css";
 import { Providers } from "./providers";
 
 export const metadata: Metadata = {
-  title: "cash_cash",
+  title: "كَش كِش | تنسيق مناسبتك",
   description: "منصة ثيمات وتنسيق المناسبات",
 };
 

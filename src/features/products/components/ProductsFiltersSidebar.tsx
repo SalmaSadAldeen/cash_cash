@@ -117,12 +117,14 @@ export function ProductsFiltersSidebar({
             <div className="flex h-11 items-center justify-between rounded-[14px] border border-gray-light-2 bg-background px-2 text-sm text-gray-dark-2 focus-within:border-berry-dark-2">
               <span className="shrink-0 text-[10px] text-gray">ل.س</span>
               <input
+                id="product-price-min"
                 type="number"
                 min={0}
                 inputMode="decimal"
                 value={filters.minPrice}
                 onChange={(e) => onFilterChange("minPrice", e.target.value)}
                 className="w-full bg-transparent text-left text-sm outline-none placeholder:text-gray-light-1"
+                aria-label="السعر من"
               />
             </div>
           </div>
@@ -132,12 +134,14 @@ export function ProductsFiltersSidebar({
             <div className="flex h-11 items-center justify-between rounded-[14px] border border-gray-light-2 bg-background px-2 text-sm text-gray-dark-2 focus-within:border-berry-dark-2">
               <span className="shrink-0 text-[10px] text-gray">ل.س</span>
               <input
+                id="product-price-max"
                 type="number"
                 min={0}
                 inputMode="decimal"
                 value={filters.maxPrice}
                 onChange={(e) => onFilterChange("maxPrice", e.target.value)}
                 className="w-full bg-transparent text-left text-sm outline-none placeholder:text-gray-light-1"
+                aria-label="السعر إلى"
               />
             </div>
           </div>

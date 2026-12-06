@@ -6,7 +6,7 @@ import { useAuthStore } from "../store/use-auth-store";
 
 function getSafeRedirectPath(target: string | null): string {
   if (!target || !target.startsWith("/") || target.startsWith("//")) {
-    return "/";
+    return "/products";
   }
   return target;
 }
@@ -61,7 +61,12 @@ export function useRequireAuthForAction() {
 
       const queryString = searchParams.toString();
       const currentPath =
-        fallbackPath ?? (queryString ? `${pathname}?${queryString}` : pathname);
+        fallbackPath ??
+        (pathname === "/checkout"
+          ? queryString
+            ? `${pathname}?${queryString}`
+            : pathname
+          : "/checkout");
 
       router.push(`/login?next=${encodeURIComponent(currentPath || "/checkout")}`);
       return false;
@@ -76,7 +81,7 @@ export function useRequireAuthForAction() {
   };
 }
 
-export function usePostLoginRedirect(defaultPath = "/") {
+export function usePostLoginRedirect(defaultPath = "/products") {
   const router = useRouter();
   const searchParams = useSearchParams();
 

@@ -278,10 +278,14 @@ function buildTestOrderFromRealOrder(
     receivedAt: baseOrder.receivedAt ?? nowIso,
     completedAt:
       status === "completed" ? (baseOrder.completedAt ?? nowIso) : undefined,
-    delivery: {
-      ...baseOrder.delivery,
-      address: "دمشق - المزة، أوتوستراد المزة",
-    },
+    delivery: baseOrder.delivery
+      ? {
+          ...baseOrder.delivery,
+          address: baseOrder.delivery.address,
+          latitude: baseOrder.delivery.latitude,
+          longitude: baseOrder.delivery.longitude,
+        }
+      : undefined,
   };
 }
 export async function fetchOrders(

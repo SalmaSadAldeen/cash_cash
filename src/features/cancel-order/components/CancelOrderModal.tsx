@@ -95,18 +95,16 @@ export const CancelOrderModal: React.FC<CancelOrderModalProps> = ({
   refundSummary,
   onCancelled,
 }) => {
-  const [quoteSummary, setQuoteSummary] =
-    React.useState<CancelOrderRefundSummaryData | undefined>(refundSummary);
+  const [quoteOverride, setQuoteOverride] = React.useState<{
+    orderId: number;
+    data: Partial<CancelOrderRefundSummaryData>;
+  } | null>(null);
   const [isCancelling, setIsCancelling] = React.useState(false);
   const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
   const [successOpen, setSuccessOpen] = React.useState(false);
   const [confirmedRefund, setConfirmedRefund] = React.useState<
     ConfirmedRefund | undefined
   >(undefined);
-
-  React.useEffect(() => {
-    setQuoteSummary(refundSummary);
-  }, [refundSummary]);
 
   React.useEffect(() => {
     if (!open || !order?.id) return;
@@ -125,19 +123,18 @@ export const CancelOrderModal: React.FC<CancelOrderModalProps> = ({
             ? quoteData.hoursUntilDelivery
             : undefined;
 
-        setQuoteSummary((prev) => ({
-          ...prev,
-          totalAmount:
-            parseAmount(quoteData.totalAmount) ?? prev?.totalAmount,
-          paidAmount: parseAmount(quoteData.paidAmount) ?? prev?.paidAmount,
-          discountAmount:
-            parseAmount(quoteData.deductionAmount) ?? prev?.discountAmount,
-          refundAmount:
-            parseAmount(quoteData.refundAmount) ?? prev?.refundAmount,
-          isMoreThan24Hours:
-            typeof hours === "number" ? hours > 24 : prev?.isMoreThan24Hours,
-          currency: quoteData.currency || prev?.currency,
-        }));
+        setQuoteOverride({
+          orderId: order.id,
+          data: {
+            totalAmount: parseAmount(quoteData.totalAmount),
+            paidAmount: parseAmount(quoteData.paidAmount),
+            discountAmount: parseAmount(quoteData.deductionAmount),
+            refundAmount: parseAmount(quoteData.refundAmount),
+            isMoreThan24Hours:
+              typeof hours === "number" ? hours > 24 : undefined,
+            currency: quoteData.currency || undefined,
+          },
+        });
       })
       .catch(() => {
         // Keep existing refundSummary when quote endpoint is unavailable
@@ -148,7 +145,28 @@ export const CancelOrderModal: React.FC<CancelOrderModalProps> = ({
     };
   }, [open, order?.id]);
 
-  const effectiveSummary = quoteSummary ?? refundSummary;
+  const activeOverride =
+    quoteOverride && quoteOverride.orderId === order?.id
+      ? quoteOverride.data
+      : undefined;
+
+  const effectiveSummary: CancelOrderRefundSummaryData | undefined =
+    refundSummary || activeOverride
+      ? {
+          ...refundSummary,
+          totalAmount: activeOverride?.totalAmount ?? refundSummary?.totalAmount,
+          paidAmount: activeOverride?.paidAmount ?? refundSummary?.paidAmount,
+          discountAmount:
+            activeOverride?.discountAmount ?? refundSummary?.discountAmount,
+          refundAmount:
+            activeOverride?.refundAmount ?? refundSummary?.refundAmount,
+          isMoreThan24Hours:
+            activeOverride?.isMoreThan24Hours ??
+            refundSummary?.isMoreThan24Hours,
+          currency: activeOverride?.currency ?? refundSummary?.currency,
+        }
+      : undefined;
+
   const isMoreThan24Hours = effectiveSummary?.isMoreThan24Hours !== false;
 
   const resetState = () => {
@@ -162,6 +180,23 @@ export const CancelOrderModal: React.FC<CancelOrderModalProps> = ({
     resetState();
     onClose();
   };
+
+  React.useEffect(() => {
+    if (!open || successOpen) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !isCancelling) {
+        event.preventDefault();
+        setIsCancelling(false);
+        setErrorMessage(null);
+        setConfirmedRefund(undefined);
+        onClose();
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [open, successOpen, isCancelling, onClose]);
 
   const handleConfirm = async () => {
     setIsCancelling(true);
@@ -318,6 +353,8 @@ export const CancelOrderModal: React.FC<CancelOrderModalProps> = ({
               )}`
             : ""
         }
+        actionHref="/orders"
+        actionLabel="حجوزاتي"
       />
     </>
   );

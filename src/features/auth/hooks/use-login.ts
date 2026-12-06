@@ -6,6 +6,7 @@ import { loginApi, type AuthSessionResponse } from "../api/auth-api";
 import type { LoginFormValues } from "../schemas/auth-schema";
 import { normalizeApiError, type ApiError } from "@/shared/lib/api-error";
 import { useAuthStore } from "../store/use-auth-store";
+import { useCartMerge } from "@/features/cart/hooks/use-cart-merge";
 
 interface UseLoginOptions {
   redirectTo?: string;
@@ -16,6 +17,7 @@ interface UseLoginOptions {
 export function useLogin(options?: UseLoginOptions) {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { mergeGuestCart } = useCartMerge();
   const [isPending, setIsPending] = React.useState(false);
   const [error, setError] = React.useState<ApiError | null>(null);
 
@@ -35,15 +37,21 @@ export function useLogin(options?: UseLoginOptions) {
         expiresIn: session.expiresIn,
       });
 
+      const mergeResult = await mergeGuestCart();
+
       const onSuccess = callOptions?.onSuccess ?? options?.onSuccess;
       await onSuccess?.(session);
 
       const nextParam = searchParams.get("next");
-      const redirectTo =
+      const requestedRedirect =
         options?.redirectTo ??
         (nextParam && nextParam.startsWith("/") && !nextParam.startsWith("//")
           ? nextParam
-          : "/");
+          : "/products");
+      const redirectTo =
+        mergeResult.deferred && requestedRedirect.startsWith("/checkout")
+          ? "/products"
+          : requestedRedirect;
       router.replace(redirectTo);
       return session;
     } catch (err) {
