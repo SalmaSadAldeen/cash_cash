@@ -9,7 +9,10 @@ import {
 } from "../hooks/order-helpers";
 import type { Order } from "../types/order";
 import { OrderStatusBadge } from "@/shared/components/ui/order-status-badge";
-import { formatDate } from "@/shared/lib/format-date";
+import {
+  formatDate,
+  formatShortArabicDate,
+} from "@/shared/lib/format-date";
 
 export interface OrderCardProps {
   order: Order;
@@ -27,11 +30,7 @@ function formatArabicEventDate(dateInput?: string): string {
 }
 
 function formatShortOrderDate(dateInput?: string): string {
-  return formatDate(dateInput, "en-GB-u-nu-latn", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-  }) || "—";
+  return formatShortArabicDate(dateInput) || "—";
 }
 
 export function OrderCard({

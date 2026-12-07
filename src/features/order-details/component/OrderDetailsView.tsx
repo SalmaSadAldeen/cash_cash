@@ -71,10 +71,31 @@ export function OrderDetailsView({ orderId }: OrderDetailsProps) {
 
     queryClient.setQueryData<Order>(
       [ORDER_DETAILS_QUERY_KEY, normalizedId],
-      (prev) => ({
-        ...(prev ?? updatedOrder),
-        ...updatedOrder,
-      }),
+      (prev) => {
+        const previousItems = prev?.items ?? [];
+        const mergedItems =
+          Array.isArray(updatedOrder.items) && updatedOrder.items.length > 0
+            ? updatedOrder.items.map((nextItem, index) => {
+                const prevItem =
+                  previousItems.find((i) => i.id === nextItem.id) ??
+                  previousItems[index];
+                return {
+                  ...prevItem,
+                  ...nextItem,
+                  imageUrl:
+                    nextItem.imageUrl ||
+                    prevItem?.imageUrl ||
+                    prevItem?.image,
+                };
+              })
+            : previousItems;
+
+        return {
+          ...(prev ?? updatedOrder),
+          ...updatedOrder,
+          items: mergedItems,
+        };
+      },
     );
 
     queryClient.setQueryData<{ data?: Order[] } | undefined>(
