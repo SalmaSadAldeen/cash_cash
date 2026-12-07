@@ -4,7 +4,10 @@ import { useState } from "react";
 import { Check, Copy } from "lucide-react";
 import { OrderStatusBadge } from "@/shared/components/ui/order-status-badge";
 import type { OrderDetailsHeaderProps } from "../types/order-details.types";
-import { formatDate } from "@/shared/lib/format-date";
+import {
+  formatDate,
+  formatShortArabicDate,
+} from "@/shared/lib/format-date";
 
 function formatDisplayDate(rawDate?: string): string | null {
   return formatDate(rawDate, "ar-SY-u-nu-arab", {
@@ -15,11 +18,7 @@ function formatDisplayDate(rawDate?: string): string | null {
 }
 
 function formatCreatedAtDate(rawDate?: string): string | null {
-  return formatDate(rawDate, "en-GB-u-nu-latn", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-  }) || null;
+  return formatShortArabicDate(rawDate) || null;
 }
 
 export function OrderDetailsHeader({ order }: OrderDetailsHeaderProps) {

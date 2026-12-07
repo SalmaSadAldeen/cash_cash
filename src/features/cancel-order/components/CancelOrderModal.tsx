@@ -102,6 +102,7 @@ export const CancelOrderModal: React.FC<CancelOrderModalProps> = ({
   const [isCancelling, setIsCancelling] = React.useState(false);
   const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
   const [successOpen, setSuccessOpen] = React.useState(false);
+  const [successOrderId, setSuccessOrderId] = React.useState<number | null>(null);
   const [confirmedRefund, setConfirmedRefund] = React.useState<
     ConfirmedRefund | undefined
   >(undefined);
@@ -173,7 +174,14 @@ export const CancelOrderModal: React.FC<CancelOrderModalProps> = ({
     setIsCancelling(false);
     setErrorMessage(null);
     setConfirmedRefund(undefined);
+    setSuccessOpen(false);
+    setSuccessOrderId(null);
   };
+
+  React.useEffect(() => {
+    setSuccessOpen(false);
+    setConfirmedRefund(undefined);
+  }, [order?.id]);
 
   const handleClose = () => {
     if (isCancelling) return;
@@ -236,6 +244,7 @@ export const CancelOrderModal: React.FC<CancelOrderModalProps> = ({
       );
       setIsCancelling(false);
       setSuccessOpen(true);
+      setSuccessOrderId(order.id);
       onCancelled?.(cancelledOrder);
     } catch (error) {
       setIsCancelling(false);
@@ -244,7 +253,6 @@ export const CancelOrderModal: React.FC<CancelOrderModalProps> = ({
   };
 
   const handleSuccessClose = () => {
-    setSuccessOpen(false);
     resetState();
     onClose();
   };
@@ -341,7 +349,7 @@ export const CancelOrderModal: React.FC<CancelOrderModalProps> = ({
       )}
 
       <SuccessModal
-        open={successOpen}
+        open={successOpen && successOrderId === order.id}
         onClose={handleSuccessClose}
         icon={cancelSuccessIcon}
         title="أُلغي الحجز بنجاح!"
