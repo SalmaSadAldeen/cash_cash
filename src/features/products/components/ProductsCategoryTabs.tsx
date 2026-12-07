@@ -39,12 +39,12 @@ export function ProductsCategoryTabs({
       aria-label="تصنيفات المناسبات"
       className={`
         sticky top-20 z-30
-        flex h-[68px] w-full
+        flex h-17 w-full
         items-center justify-start
         gap-3 sm:gap-6
         overflow-x-auto
         bg-surface-bg
-        px-0 py-[12px]
+        px-0 py-3
         text-right font-sans
         no-scrollbar
         ${className}
@@ -62,26 +62,22 @@ export function ProductsCategoryTabs({
             type="button"
             role="tab"
             aria-selected={isActive}
-            onClick={() =>
-              onSelectCategory(tab.value ?? "الكل")
-            }
+            onClick={() => onSelectCategory(tab.value ?? "الكل")}
             className={`
               box-border
               flex h-11
-              min-w-[100px]
+              min-w-25
               shrink-0
               items-center justify-center
               rounded-[100px]
-              px-[12px] py-[8px]
-              whitespace-nowrap
-              text-[16px]
-              leading-[21px]
-              tracking-normal
+              px-3 py-2
+              text-[16px] leading-5.25
+              tracking-normal whitespace-nowrap
               transition-colors duration-150
               ${
                 isActive
                   ? "bg-[#5F123A1A] font-bold text-[#5F123A]"
-                  : "bg-white font-light text-[#474747] hover:text-[#5F123A]"
+                  : "bg-white font-light text-gray-dark-1 hover:text-[#5F123A]"
               }
             `}
           >

@@ -26,7 +26,6 @@ export function ProductsCatalog() {
     resetFilters,
     refetch,
     refetchThemes,
-    
   } = useProducts({ limit: 8 });
 
   const [mobileFiltersOpen, setMobileFiltersOpen] = React.useState(false);
@@ -66,7 +65,7 @@ export function ProductsCatalog() {
             <button
               type="button"
               onClick={() => setMobileFiltersOpen(true)}
-              className="inline-flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-gray-light-2 bg-surface-bg px-4 text-sm font-medium text-gray-dark-2 hover:border-berry-dark-2 lg:hidden"
+              className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full border border-gray-light-2 bg-surface-bg px-4 text-sm font-medium whitespace-nowrap text-gray-dark-2 hover:border-berry-dark-2 lg:hidden"
             >
               <SlidersHorizontal className="h-4 w-4 text-berry-dark-2" />
               <span>فلترة النتائج</span>
@@ -80,7 +79,7 @@ export function ProductsCatalog() {
             />
 
             {/* حقل البحث المدمج على نفس الصف */}
-            <div className="flex h-11 w-full items-center gap-2 rounded-full border border-gray-light-2 bg-surface-bg px-3.5 transition-colors focus-within:border-berry-dark-2 focus-within:bg-background sm:w-auto sm:min-w-[210px] sm:flex-1">
+            <div className="flex h-11 w-full items-center gap-2 rounded-full border border-gray-light-2 bg-surface-bg px-3.5 transition-colors focus-within:border-berry-dark-2 focus-within:bg-background sm:w-auto sm:min-w-52.5 sm:flex-1">
               <Search className="h-5 w-5 shrink-0 text-gray" />
               <input
                 type="search"
@@ -88,14 +87,14 @@ export function ProductsCatalog() {
                 onChange={(event) => updateFilter("q", event.target.value)}
                 placeholder="ابحث عن منتج"
                 aria-label="البحث عن منتج"
-                className="min-w-0 flex-1 bg-transparent text-sm text-gray-dark-2 outline-none placeholder:text-gray"
+                className="min-w-0 flex-1 bg-transparent text-sm text-gray-dark-2 outline-none placeholder:text-gray [&::-webkit-search-cancel-button]:appearance-none"
               />
               {filters.q ? (
                 <button
                   type="button"
                   onClick={() => updateFilter("q", "")}
                   aria-label="مسح البحث"
-                  className="flex h-11 w-11 items-center justify-center rounded-full border border-gray-light-2 bg-background text-gray-dark-2 transition-colors hover:bg-gray-light-2/60 hover:text-gray-dark-2"
+                  className="flex h-8 w-8 items-center justify-center rounded-full border border-gray-light-2 bg-background text-gray-dark-2 transition-colors hover:bg-gray-light-2/60 hover:text-gray-dark-2"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -108,9 +107,9 @@ export function ProductsCatalog() {
               {Array.from({ length: 8 }).map((_, idx) => (
                 <div
                   key={`skeleton-${idx}`}
-                  className="flex flex-col gap-2.5 rounded-[24px] border border-gray-light-2/80 bg-background p-3"
+                  className="flex flex-col gap-2.5 rounded-3xl border border-gray-light-2/80 bg-background p-3"
                 >
-                  <div className="aspect-[4/3] w-full animate-pulse rounded-[16px] bg-surface-bg" />
+                  <div className="aspect-4/3 w-full animate-pulse rounded-2xl bg-surface-bg" />
                   <div className="h-4 w-2/3 animate-pulse rounded-full bg-surface-bg" />
                   <div className="h-3 w-1/2 animate-pulse rounded-full bg-surface-bg" />
                   <div className="h-4 w-1/3 animate-pulse rounded-full bg-surface-bg" />
@@ -120,7 +119,7 @@ export function ProductsCatalog() {
           )}
 
           {!isLoading && products.length === 0 && error && (
-            <div className="flex flex-col items-center justify-center rounded-[24px] border border-danger/30 bg-background px-6 py-12 text-center">
+            <div className="flex flex-col items-center justify-center rounded-3xl border border-danger/30 bg-background px-6 py-12 text-center">
               <p className="mb-3 text-sm font-medium text-danger">
                 {error.userMessage}
               </p>
@@ -135,7 +134,7 @@ export function ProductsCatalog() {
           )}
 
           {!isLoading && !error && products.length === 0 && (
-            <div className="flex flex-col items-center justify-center rounded-[24px] border border-gray-light-2 bg-background px-6 py-14 text-center">
+            <div className="flex flex-col items-center justify-center rounded-3xl border border-gray-light-2 bg-background px-6 py-14 text-center">
               <p className="mb-1 text-sm font-medium text-gray-dark-2">
                 لا توجد منتجات مطابقة للفلاتر الحالية.
               </p>
