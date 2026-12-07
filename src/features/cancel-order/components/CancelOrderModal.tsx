@@ -290,10 +290,10 @@ export const CancelOrderModal: React.FC<CancelOrderModalProps> = ({
                 >
                   تأكيد إلغاء الحجز
                 </h2>
-                <p className="mt-1 text-xs text-gray">
+                {/* <p className="mt-1 text-xs text-gray">
                   يمكنك مراجعة سياسة الإلغاء والمبلغ المسترجع قبل تأكيد إلغاء
                   الحجز #{order.id}.
-                </p>
+                </p> */}
               </div>
 
               <div className="space-y-2.5">

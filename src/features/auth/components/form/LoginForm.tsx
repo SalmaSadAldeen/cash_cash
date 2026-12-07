@@ -1,5 +1,6 @@
 "use client";
 
+import * as React from "react";
 import Link from "next/link";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -12,13 +13,16 @@ import { AppButton } from "@/shared/components/ui/app-button";
 import { ApiError } from "@/shared/lib/api-error";
 
 export function LoginForm() {
-  const { mutate: submitLogin, isPending } = useLogin();
+  const formRef = React.useRef<HTMLFormElement | null>(null);
+  const didLoginSuccessRef = React.useRef(false);
 
   const {
     register,
     control,
     handleSubmit,
+    reset,
     setError,
+    setValue,
     formState: { errors },
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -27,11 +31,49 @@ export function LoginForm() {
     defaultValues: { email: "", password: "" },
   });
 
+  const { mutate: submitLogin, isPending } = useLogin({
+    onSuccess: () => {
+      didLoginSuccessRef.current = true;
+      reset({ email: "", password: "" });
+    },
+  });
+
   const watchedValues = useWatch({ control });
   const emailVal = watchedValues.email ?? "";
   const passwordVal = watchedValues.password ?? "";
 
   const isFilled = Boolean(emailVal.trim() && passwordVal.length > 0);
+
+  const syncFromForm = React.useCallback(
+    (form: HTMLFormElement | null) => {
+      if (!form || didLoginSuccessRef.current) return;
+      const emailEl = form.elements.namedItem("email") as HTMLInputElement | null;
+      const passwordEl = form.elements.namedItem(
+        "password"
+      ) as HTMLInputElement | null;
+
+      if (emailEl && emailEl.value !== emailVal) {
+        setValue("email", emailEl.value, {
+          shouldValidate: false,
+          shouldDirty: true,
+        });
+      }
+      if (passwordEl && passwordEl.value !== passwordVal) {
+        setValue("password", passwordEl.value, {
+          shouldValidate: false,
+          shouldDirty: true,
+        });
+      }
+    },
+    [emailVal, passwordVal, setValue]
+  );
+
+  React.useEffect(() => {
+    const timer = window.setTimeout(() => {
+      syncFromForm(formRef.current);
+    }, 100);
+    return () => window.clearTimeout(timer);
+  }, [syncFromForm]);
 
   const onSubmit = async (values: LoginFormValues) => {
     try {
@@ -62,14 +104,17 @@ export function LoginForm() {
       subtitle="سجّل دخولك وابدأ بتجهيز تفاصيل مناسباتك القادمة."
     >
       <form
+        ref={formRef}
         onSubmit={handleSubmit(onSubmit)}
+        onInput={(e) => syncFromForm(e.currentTarget)}
         noValidate
-        className="flex w-full max-w-[400px] flex-col gap-[32px] font-sans"
+        className="flex w-full max-w-100 flex-col gap-8 font-sans"
       >
         <div className="flex flex-col gap-4">
           <FormInput
             label="البريد الإلكتروني"
             type="email"
+            autoComplete="email"
             placeholder="البريد الإلكتروني"
             tinted={Boolean(emailVal && !errors.email)}
             error={errors.email?.message}
@@ -79,18 +124,11 @@ export function LoginForm() {
           <div className="space-y-2">
             <PasswordInput
               label="كلمة المرور"
+              autoComplete="current-password"
               placeholder="كلمة المرور"
               error={errors.password?.message}
               {...register("password")}
             />
-            {/* <div className="flex justify-end px-1">
-              <Link
-                href="/forgot-password"
-                className="text-xs font-normal text-berry hover:underline"
-              >
-                نسيان كلمة المرور؟
-              </Link>
-            </div> */}
           </div>
         </div>
 

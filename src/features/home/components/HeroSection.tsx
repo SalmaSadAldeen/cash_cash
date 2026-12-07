@@ -38,25 +38,24 @@ const HERO_SLIDES: HeroSlide[] = [
   },
 ];
 
-const AUTOPLAY_MS = 2000;
+const AUTOPLAY_MS = 3500;
 
 export function HeroSection() {
   const [active, setActive] = useState(0);
   const [prevIndex, setPrevIndex] = useState<number | null>(null);
   const [isPaused, setIsPaused] = useState(false);
 
-  const goToSlide = useCallback(
-    (nextIndex: number) => {
+  const goToSlide = useCallback((nextIndex: number) => {
+    setActive((current) => {
       const normalized =
         ((nextIndex % HERO_SLIDES.length) + HERO_SLIDES.length) %
         HERO_SLIDES.length;
 
-      if (normalized === active) return;
-      setPrevIndex(active);
-      setActive(normalized);
-    },
-    [active],
-  );
+      if (normalized === current) return current;
+      setPrevIndex(current);
+      return normalized;
+    });
+  }, []);
 
   useEffect(() => {
     if (HERO_SLIDES.length < 2 || isPaused) return;
@@ -81,17 +80,17 @@ export function HeroSection() {
         const isCurrent = idx === active;
         const isPrevious = idx === prevIndex && !isCurrent;
 
+        const layerClass = isCurrent
+          ? "z-10 opacity-100 transition-opacity duration-700 ease-in-out"
+          : isPrevious
+            ? "z-[5] opacity-100 transition-none"
+            : "z-0 opacity-0 transition-none";
+
         return (
           <div
             key={slide.id}
             aria-hidden={!isCurrent}
-            className={`pointer-events-none absolute inset-0 transition-opacity duration-700 ease-in-out ${
-              isCurrent
-                ? "z-10 opacity-100"
-                : isPrevious
-                  ? "z-0 opacity-100"
-                  : "z-0 opacity-0"
-            }`}
+            className={`pointer-events-none absolute inset-0 ${layerClass}`}
           >
             <Image
               src={slide.imageUrl}

@@ -33,6 +33,8 @@ export function useProfile(options?: UseProfileOptions) {
   const [error, setError] = React.useState<ApiError | null>(null);
   const fetchStarted = React.useRef(false);
 
+  const hasSession = Boolean(isAuthenticated || accessToken);
+
   React.useEffect(() => {
     if (useAuthStore.persist?.hasHydrated()) {
       setHasHydrated(true);
@@ -48,6 +50,12 @@ export function useProfile(options?: UseProfileOptions) {
 
     return unsub;
   }, [setHasHydrated]);
+
+  React.useEffect(() => {
+    if (!hasSession) {
+      fetchStarted.current = false;
+    }
+  }, [hasSession]);
 
   const refetch = React.useCallback(async (): Promise<AuthUser | null> => {
     setIsLoading(true);
@@ -70,7 +78,7 @@ export function useProfile(options?: UseProfileOptions) {
     if (
       !shouldFetchProfile ||
       !storeHydrated ||
-      (!isAuthenticated && !accessToken) ||
+      !hasSession ||
       fetchStarted.current
     ) {
       return;
@@ -85,7 +93,7 @@ export function useProfile(options?: UseProfileOptions) {
       .catch((err) => {
         setError(normalizeApiError(err));
       });
-  }, [shouldFetchProfile, storeHydrated, isAuthenticated, accessToken, setUser]);
+  }, [shouldFetchProfile, storeHydrated, hasSession, setUser]);
 
   const updateProfile = React.useCallback(
     async (
@@ -113,10 +121,10 @@ export function useProfile(options?: UseProfileOptions) {
   );
 
   return {
-    profile: user,
+    profile: hasSession ? user : null,
     isLoading: !storeHydrated || (isLoading && !user),
     isUpdating,
-    error,
+    error: hasSession ? error : null,
     refetch,
     updateProfile,
   };

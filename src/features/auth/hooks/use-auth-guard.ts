@@ -11,6 +11,14 @@ function getSafeRedirectPath(target: string | null): string {
   return target;
 }
 
+const PUBLIC_AUTH_ROUTES = new Set([
+  "/login",
+  "/register",
+  "/verify-code",
+  "/forgot-password",
+  "/reset-password",
+]);
+
 export function useAuthGuard(redirectTo = "/login") {
   const router = useRouter();
   const pathname = usePathname();
@@ -19,15 +27,11 @@ export function useAuthGuard(redirectTo = "/login") {
   const hasHydrated = useAuthStore((state) => state.hasHydrated);
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
-  React.useEffect(() => {
-    const isPublicAuthRoute =
-      pathname === "/login" ||
-      pathname === "/register" ||
-      pathname === "/verify-code" ||
-      pathname === "/forgot-password" ||
-      pathname === "/reset-password";
+  const isPublicAuthRoute = PUBLIC_AUTH_ROUTES.has(pathname);
+  const shouldRedirect = !isPublicAuthRoute && hasHydrated && !isAuthenticated;
 
-    if (isPublicAuthRoute || !hasHydrated || isAuthenticated) return;
+  React.useEffect(() => {
+    if (!shouldRedirect) return;
 
     const queryString = searchParams.toString();
     const currentPath = queryString ? `${pathname}?${queryString}` : pathname;
@@ -38,7 +42,7 @@ export function useAuthGuard(redirectTo = "/login") {
         )}`;
 
     router.replace(destination);
-  }, [hasHydrated, isAuthenticated, pathname, redirectTo, router, searchParams]);
+  }, [shouldRedirect, pathname, redirectTo, router, searchParams]);
 
   return {
     hasHydrated,

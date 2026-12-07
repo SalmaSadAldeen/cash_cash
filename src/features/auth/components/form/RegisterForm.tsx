@@ -88,6 +88,7 @@ export function RegisterForm() {
           <FormInput
             label="الاسم"
             type="text"
+            autoComplete="name"
             placeholder="الاسم"
             tinted={Boolean(nameVal && !errors.name)}
             error={errors.name?.message}
@@ -97,6 +98,7 @@ export function RegisterForm() {
           <FormInput
             label="البريد الإلكتروني"
             type="email"
+            autoComplete="email"
             placeholder="البريد الإلكتروني"
             tinted={Boolean(emailVal && !errors.email)}
             error={errors.email?.message}
@@ -110,6 +112,7 @@ export function RegisterForm() {
               <PhoneInput
                 ref={field.ref}
                 label="رقم الهاتف"
+                placeholder="رقم الهاتف"
                 value={field.value}
                 onChange={field.onChange}
                 onBlur={field.onBlur}
@@ -122,6 +125,7 @@ export function RegisterForm() {
 
           <PasswordInput
             label="كلمة المرور"
+            autoComplete="new-password"
             placeholder="كلمة المرور"
             error={errors.password?.message}
             {...register("password")}
@@ -129,6 +133,7 @@ export function RegisterForm() {
 
           <PasswordInput
             label="تأكيد كلمة المرور"
+            autoComplete="new-password"
             placeholder="تأكيد كلمة المرور"
             error={errors.confirmPassword?.message}
             {...register("confirmPassword")}
