@@ -38,7 +38,7 @@ const HERO_SLIDES: HeroSlide[] = [
   },
 ];
 
-const AUTOPLAY_MS = 3500;
+const AUTOPLAY_MS = 2000;
 
 export function HeroSection() {
   const [active, setActive] = useState(0);
