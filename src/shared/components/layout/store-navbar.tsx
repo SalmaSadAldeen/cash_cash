@@ -37,9 +37,11 @@ export function StoreNavbar({ cartCount }: StoreNavbarProps) {
   const { totalQuantity } = useCart();
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
   const [assistantOpen, setAssistantOpen] = React.useState(false);
-  const { catalogProducts } = useAssistantCatalog(assistantOpen);
 
-  // بيانات الدخول والسلة محفوظة بالمتصفح، فمنستنى الـ mount لنتجنب hydration mismatch
+  const isHome = pathname === "/home" || pathname === "/";
+  const isAssistantVisible = !isHome && assistantOpen;
+  const { catalogProducts } = useAssistantCatalog(isAssistantVisible);
+
   const isMounted = React.useSyncExternalStore(
     subscribeNoop,
     () => true,
@@ -48,8 +50,6 @@ export function StoreNavbar({ cartCount }: StoreNavbarProps) {
   const isLoggedIn = isMounted && Boolean(isAuthenticated && user);
   const displayCartCount = isMounted ? (cartCount ?? totalQuantity) : 0;
 
-  // بالهوم: النافبار شفاف فوق الهيرو بس
-  const isHome = pathname === "/home" || pathname === "/";
   const [overHero, setOverHero] = React.useState(isHome);
 
   React.useEffect(() => {
@@ -91,7 +91,6 @@ export function StoreNavbar({ cartCount }: StoreNavbarProps) {
       } ${pathname === "/checkout" ? "checkout-navbar" : ""}`}
     >
       <div className="mx-auto flex h-full w-full max-w-360 items-center justify-between gap-2.5 px-4 py-3 sm:px-8 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:px-16">
-        {/* الشعار (يمين) */}
         <Link
           href="/home"
           className="flex w-fit shrink-0 items-center transition-transform duration-300 hover:scale-[1.03]"
@@ -106,7 +105,6 @@ export function StoreNavbar({ cartCount }: StoreNavbarProps) {
           />
         </Link>
 
-        {/* روابط التنقل (وسط) */}
         <nav
           aria-label="التنقل الرئيسي"
           className="hidden items-center justify-center whitespace-nowrap lg:flex lg:h-5.25 lg:gap-12"
@@ -132,7 +130,6 @@ export function StoreNavbar({ cartCount }: StoreNavbarProps) {
                 }`}
               >
                 {link.label}
-                {/* خط التاب الأكتف بالحالة العادية بس */}
                 {isActive && !transparent && (
                   <span
                     aria-hidden="true"
@@ -144,17 +141,18 @@ export function StoreNavbar({ cartCount }: StoreNavbarProps) {
           })}
         </nav>
 
-        {/* المساعد الذكي ثم السلة ثم البروفايل / تسجيل الدخول على نفس الاستقامة (يسار) */}
         <div className="flex h-full items-center justify-end gap-5 lg:justify-self-end">
-          <button
-            type="button"
-            onClick={() => setAssistantOpen(true)}
-            aria-label="المساعد الذكي"
-            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-[#E5DDD7] bg-white/80 px-3 text-[13px] font-medium whitespace-nowrap text-[#5F123A] transition-colors hover:border-[#5F123A] hover:bg-white"
-          >
-            <Sparkles className="h-4 w-4 text-[#5F123A]" aria-hidden="true" />
-            <span className="hidden md:inline">المساعد</span>
-          </button>
+          {!isHome && (
+            <button
+              type="button"
+              onClick={() => setAssistantOpen(true)}
+              aria-label="المساعد الذكي"
+              className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-[#E5DDD7] bg-white/80 px-3 text-[13px] font-medium whitespace-nowrap text-[#5F123A] transition-colors hover:border-[#5F123A] hover:bg-white"
+            >
+              <Sparkles className="h-4 w-4 text-[#5F123A]" aria-hidden="true" />
+              <span className="hidden md:inline">المساعد</span>
+            </button>
+          )}
 
           <Link
             href="/cart"
@@ -218,7 +216,6 @@ export function StoreNavbar({ cartCount }: StoreNavbarProps) {
             </div>
           )}
 
-          {/* زر قائمة الموبايل */}
           <button
             type="button"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
@@ -242,11 +239,13 @@ export function StoreNavbar({ cartCount }: StoreNavbarProps) {
         isLoggedIn={isLoggedIn}
       />
 
-      <OccasionAssistantDrawer
-        open={assistantOpen}
-        onClose={() => setAssistantOpen(false)}
-        products={catalogProducts}
-      />
+      {isAssistantVisible && (
+        <OccasionAssistantDrawer
+          open={isAssistantVisible}
+          onClose={() => setAssistantOpen(false)}
+          products={catalogProducts}
+        />
+      )}
     </header>
   );
 }
