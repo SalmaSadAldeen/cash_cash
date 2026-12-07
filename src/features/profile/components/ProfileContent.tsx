@@ -6,7 +6,7 @@ import { useProfile } from "../hooks/use-profile";
 import { ProfileCard } from "./ProfileCard";
 
 export function ProfileContent() {
-  const { isChecking } = useAuthGuard("/login?next=/profile");
+  const { isChecking } = useAuthGuard();
   const { profile, isLoading, error, refetch } = useProfile();
 
   if (isChecking || (isLoading && !profile)) {

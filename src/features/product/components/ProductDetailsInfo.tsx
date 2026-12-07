@@ -15,6 +15,7 @@ interface ProductDatePickerInputProps {
   hasError?: boolean;
   ariaInvalid?: boolean;
   ariaDescribedBy?: string;
+  ariaLabel?: string;
   className?: string;
 }
 
@@ -46,6 +47,7 @@ function ProductDatePickerInput({
   hasError = false,
   ariaInvalid,
   ariaDescribedBy,
+  ariaLabel,
   className = "",
 }: ProductDatePickerInputProps) {
   const nativeDateRef = React.useRef<HTMLInputElement | null>(null);
@@ -105,11 +107,13 @@ function ProductDatePickerInput({
         } ${className}`}
         aria-invalid={ariaInvalid}
         aria-describedby={ariaDescribedBy}
+        aria-label={ariaLabel}
       />
 
       <input
         ref={nativeDateRef}
         type="date"
+        aria-label={ariaLabel}
         autoComplete="off"
         tabIndex={-1}
         min={effectiveMin || undefined}
@@ -179,6 +183,7 @@ export function ProductDetailsInfo({
             onChange={setSelectedDate}
             minDate={todayIso}
             placeholder="dd/mm/yyyy"
+            ariaLabel="تاريخ الحجز"
           />
         </div>
       </div>
@@ -217,7 +222,11 @@ export function ProductDetailsInfo({
         </h2>
         {product.kind === "single" ? (
           <div className="mt-4 flex flex-wrap items-center gap-4">
-            <div className="inline-flex h-10 items-center overflow-hidden rounded-full border border-gray-light-2 bg-background">
+            <div
+              role="group"
+              aria-label="الكمية"
+              className="inline-flex h-10 items-center overflow-hidden rounded-full border border-gray-light-2 bg-background"
+            >
               <AppButton
                 type="button"
                 disabled={isOutOfStock || quantity <= 1}
@@ -294,6 +303,7 @@ export function ProductDetailsInfo({
         </h2>
         <input
           value={notes}
+          aria-label="ملاحظات الحجز"
           onChange={(event) => setNotes(event.target.value)}
           placeholder="اريد اضافة حرف الراء والباء بطريقة مناسبة على الكوشة"
           className="mt-4 h-12 w-full rounded-full border border-gray-light-2 bg-background px-5 text-[16px] text-gray-dark-2 outline-none transition-colors duration-200 placeholder:text-gray focus:border-berry-light-2"

@@ -1,9 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "next/navigation";
-import { logoutApi } from "@/features/auth/api/auth-api";
-import { useAuthStore } from "@/features/auth/store/use-auth-store";
+import { useLogout } from "../../auth/hooks/use-logout";
 
 interface LogoutConfirmModalProps {
   open: boolean;
@@ -13,10 +11,13 @@ interface LogoutConfirmModalProps {
 const FONT_FAMILY = '"NizarCoconKurdishRegular", sans-serif';
 
 export function LogoutConfirmModal({ open, onClose }: LogoutConfirmModalProps) {
-  const router = useRouter();
-  const [isLoggingOut, setIsLoggingOut] = React.useState(false);
+  const { mutate: logout, isPending: isLoggingOut } = useLogout({
+    redirectTo: "/login?next=/products",
+    onSuccess: () => {
+      onClose();
+    },
+  });
 
-  // Escape للإغلاق + منع سكرول الصفحة خلف النافذة
   React.useEffect(() => {
     if (!open) return;
 
@@ -37,18 +38,10 @@ export function LogoutConfirmModal({ open, onClose }: LogoutConfirmModalProps) {
   if (!open) return null;
 
   const handleConfirmLogout = async () => {
-    setIsLoggingOut(true);
-    const { refreshToken, accessToken, clearSession } = useAuthStore.getState();
-
     try {
-      await logoutApi(refreshToken ?? undefined, accessToken ?? undefined);
+      await logout();
     } catch {
-      // حتى لو انتهت صلاحية التوكن بالسيرفر، ننظف الجلسة محلياً
-    } finally {
-      clearSession();
-      setIsLoggingOut(false);
       onClose();
-      router.replace("/login");
     }
   };
 
@@ -61,9 +54,8 @@ export function LogoutConfirmModal({ open, onClose }: LogoutConfirmModalProps) {
         if (e.target === e.currentTarget && !isLoggingOut) onClose();
       }}
     >
-      {/* حاوية الفريم بالمقاس المحدد: 1440x728, padding: 10px, gap: 10px */}
       <div
-        className="flex min-h-[728px] w-full max-w-[1440px] flex-col items-center justify-center gap-[10px] p-[10px]"
+        className="flex min-h-182 w-full max-w-360 flex-col items-center justify-center gap-2.5 p-2.5"
         onMouseDown={(e) => {
           if (e.target === e.currentTarget && !isLoggingOut) onClose();
         }}
@@ -73,7 +65,7 @@ export function LogoutConfirmModal({ open, onClose }: LogoutConfirmModalProps) {
           aria-modal="true"
           aria-labelledby="logout-modal-title"
           style={{ fontFamily: FONT_FAMILY }}
-          className="w-full max-w-[420px] rounded-[24px] bg-[#F6EBE5] px-8 pt-9 pb-8 text-center shadow-xl"
+          className="w-full max-w-105 rounded-3xl bg-checkout-bg px-8 pt-9 pb-8 text-center shadow-xl"
         >
           <h2
             id="logout-modal-title"
@@ -83,7 +75,6 @@ export function LogoutConfirmModal({ open, onClose }: LogoutConfirmModalProps) {
             متأكد من تسجيل الخروج؟
           </h2>
 
-          {/* إلغاء على اليمين، نعم متأكد باللون الأحمر #C62828 على اليسار */}
           <div className="mt-8 flex items-center justify-center gap-3">
             <button
               type="button"

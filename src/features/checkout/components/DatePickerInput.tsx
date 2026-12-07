@@ -95,6 +95,7 @@ export function DatePickerInput({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
+        aria-label="تاريخ المناسبة"
         className={`checkout-input flex h-12 w-full items-center rounded-[100px] border bg-white pr-11 pl-4 text-right font-[system-ui,sans-serif] text-[15px] font-medium text-[#1A1A1A] tabular-nums [font-variant-numeric:lining-nums] transition-all placeholder:font-normal placeholder:text-[#8E8589] hover:border-[#A56881] focus:border-[#803E5A] focus:outline-none focus:ring-1 focus:ring-[#803E5A] ${
           hasError
             ? "checkout-input-error border-danger focus:border-danger focus:ring-danger"
@@ -107,6 +108,7 @@ export function DatePickerInput({
       <input
         ref={nativeDateRef}
         type="date"
+        aria-label="تاريخ المناسبة"
         autoComplete="off"
         tabIndex={-1}
         min={effectiveMin || undefined}

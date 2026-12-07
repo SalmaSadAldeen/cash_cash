@@ -60,7 +60,7 @@ export function useCartMerge() {
         if (!Number.isSafeInteger(quantity)) {
           result.deferred = true;
           toast.error(
-            "تعذر دمج السلة لأن إجمالي كمية أحد المنتجات تجاوز الحد المسموح.",
+            "تعذر تعبئة السلة لأن إجمالي كمية أحد المنتجات تجاوز الحد المسموح.",
           );
           return result;
         }
@@ -73,7 +73,7 @@ export function useCartMerge() {
 
       if (!useAuthStore.getState().isAuthenticated) {
         result.deferred = true;
-        toast.warning("تعذر دمج السلة قبل اكتمال تسجيل الدخول؛ ستبقى محفوظة للمحاولة لاحقاً.");
+        toast.warning("تعذر تعبئة السلة قبل اكتمال تسجيل الدخول؛ ستبقى محفوظة للمحاولة لاحقاً.");
         return result;
       }
 
@@ -83,7 +83,7 @@ export function useCartMerge() {
       for (const line of lines) {
         if (!useAuthStore.getState().isAuthenticated) {
           result.deferred = true;
-          toast.warning("انتهت الجلسة أثناء دمج السلة؛ ستبقى محفوظة للمحاولة لاحقاً.");
+          toast.warning("انتهت الجلسة أثناء تعبئة السلة؛ ستبقى محفوظة للمحاولة لاحقاً.");
           return result;
         }
 
@@ -103,7 +103,7 @@ export function useCartMerge() {
 
           result.deferred = true;
           toast.error(
-            `تعذر إكمال دمج السلة (${apiError.userMessage}). ستبقى السلة محفوظة للمحاولة لاحقاً.`,
+            `تعذر إكمال تعبئة السلة (${apiError.userMessage}). ستبقى السلة محفوظة للمحاولة لاحقاً.`,
           );
           return result;
         }
@@ -111,7 +111,7 @@ export function useCartMerge() {
 
       if (!useAuthStore.getState().isAuthenticated) {
         result.deferred = true;
-        toast.warning("انتهت الجلسة أثناء دمج السلة؛ ستبقى محفوظة للمحاولة لاحقاً.");
+        toast.warning("انتهت الجلسة أثناء تعبئة السلة؛ ستبقى محفوظة للمحاولة لاحقاً.");
         return result;
       }
 
@@ -120,7 +120,7 @@ export function useCartMerge() {
 
       if (result.rejected.length > 0) {
         toast.warning(
-          `تم دمج السلة مع استثناء ${result.rejected.length} منتج غير متاح أو غير موجود.`,
+          `تم تعبئة السلة مع استثناء ${result.rejected.length} منتج غير متاح أو غير موجود.`,
         );
       }
 
@@ -139,7 +139,7 @@ export function useCartMerge() {
         if (useAuthStore.getState().isAuthenticated) {
           if (latestCart) setServerCart(latestCart);
           toast.warning(
-            "تم دمج السلة، لكن تعذر تحديث بياناتها من الخادم. أعد تحميل السلة لاحقاً.",
+            "تم تعبئة السلة، لكن تعذر تحديث بياناتها من الخادم. أعد تحميل السلة لاحقاً.",
           );
         }
       }
@@ -154,7 +154,7 @@ export function useCartMerge() {
     } catch (error) {
       const apiError = normalizeApiError(error);
       toast.error(
-        `تعذر إكمال دمج السلة (${apiError.userMessage}). ستبقى السلة محفوظة للمحاولة لاحقاً.`,
+        `تعذر إكمال تعبئة السلة (${apiError.userMessage}). ستبقى السلة محفوظة للمحاولة لاحقاً.`,
       );
       return { rejected: [], deferred: true };
     } finally {

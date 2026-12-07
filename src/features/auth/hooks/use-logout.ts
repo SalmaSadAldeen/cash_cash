@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { logoutApi } from "../../auth/api/auth-api";
 import { normalizeApiError, type ApiError } from "@/shared/lib/api-error";
-import { useCartStore } from "@/features/cart/store/use-cart-store";
 import { useAuthStore } from "../store/use-auth-store";
 
 interface UseLogoutOptions {
@@ -20,6 +19,22 @@ export function useLogout(options?: UseLogoutOptions) {
   const queryClient = useQueryClient();
   const [isPending, setIsPending] = React.useState(false);
   const [error, setError] = React.useState<ApiError | null>(null);
+
+  const cleanupClientSession = React.useCallback(() => {
+    useAuthStore.getState().clearSession();
+
+    queryClient.removeQueries({
+      predicate: (query) => query.queryKey[0] !== "cart",
+    });
+
+    if (typeof window !== "undefined") {
+      try {
+        window.localStorage.removeItem("auth-storage");
+      } catch {
+        // تجاهل أخطاء الوصول للتخزين إن وجدت
+      }
+    }
+  }, [queryClient]);
 
   const mutate = async (callOptions?: Omit<UseLogoutOptions, "redirectTo">) => {
     setIsPending(true);
@@ -42,11 +57,9 @@ export function useLogout(options?: UseLogoutOptions) {
       const onError = callOptions?.onError ?? options?.onError;
       onError?.(normalized);
     } finally {
-      useCartStore.getState().clearCart();
-      queryClient.removeQueries({ queryKey: ["cart"] });
-      useAuthStore.getState().clearSession();
+      cleanupClientSession();
       setIsPending(false);
-      router.replace(options?.redirectTo ?? "/login");
+      router.replace(options?.redirectTo ?? "/login?next=/products");
     }
   };
 

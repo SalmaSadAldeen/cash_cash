@@ -5,14 +5,12 @@ import { useQueryClient } from "@tanstack/react-query";
 import { AppButton } from "@/shared/components/ui/app-button";
 import { CancelOrderModal } from "@/features/cancel-order/components/CancelOrderModal";
 import type { CancelOrderRefundSummaryData } from "@/features/cancel-order/components/CancelRefundSummaryCard";
-import {
-  ORDERS_QUERY_KEY,
-} from "@/features/orders/hooks/use-orders";
+import { ORDERS_QUERY_KEY } from "@/features/orders/hooks/use-orders";
 import type { Order } from "@/features/orders/types/order";
 import {
   ORDER_DETAILS_QUERY_KEY,
   useOrderDetails,
-} from "../hook/use-order-details";
+} from "../hooks/use-order-details";
 
 import type { OrderDetailsProps } from "../types/order-details.types";
 import { OrderDetailsDeliveryInfo } from "./OrderDetailsDeliveryInfo";
@@ -28,7 +26,7 @@ function CheckoutStyleBackgroundLayer() {
   return (
     <div
       aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[url('/images/checkout-bg.png')] bg-cover bg-center bg-no-repeat opacity-10"
+      className="pointer-events-none absolute inset-0 bg-[url('/images/checkout-bg.png')] bg-cover bg-center bg-no-repeat opacity-10"
     />
   );
 }
@@ -39,7 +37,9 @@ export function OrderDetailsView({ orderId }: OrderDetailsProps) {
     useOrderDetails(orderId);
   const [isCancelModalOpen, setIsCancelModalOpen] = useState(false);
 
-  const refundSummary = useMemo<CancelOrderRefundSummaryData | undefined>(() => {
+  const refundSummary = useMemo<
+    CancelOrderRefundSummaryData | undefined
+  >(() => {
     if (!order) return undefined;
 
     const currency = order.pricing?.currency || order.currency;
@@ -71,10 +71,31 @@ export function OrderDetailsView({ orderId }: OrderDetailsProps) {
 
     queryClient.setQueryData<Order>(
       [ORDER_DETAILS_QUERY_KEY, normalizedId],
-      (prev) => ({
-        ...(prev ?? updatedOrder),
-        ...updatedOrder,
-      })
+      (prev) => {
+        const previousItems = prev?.items ?? [];
+        const mergedItems =
+          Array.isArray(updatedOrder.items) && updatedOrder.items.length > 0
+            ? updatedOrder.items.map((nextItem, index) => {
+                const prevItem =
+                  previousItems.find((i) => i.id === nextItem.id) ??
+                  previousItems[index];
+                return {
+                  ...prevItem,
+                  ...nextItem,
+                  imageUrl:
+                    nextItem.imageUrl ||
+                    prevItem?.imageUrl ||
+                    prevItem?.image,
+                };
+              })
+            : previousItems;
+
+        return {
+          ...(prev ?? updatedOrder),
+          ...updatedOrder,
+          items: mergedItems,
+        };
+      },
     );
 
     queryClient.setQueryData<{ data?: Order[] } | undefined>(
@@ -86,11 +107,11 @@ export function OrderDetailsView({ orderId }: OrderDetailsProps) {
           String(item.id) === String(updatedOrder.id) ||
           String(item.id) === normalizedId
             ? { ...item, ...updatedOrder }
-            : item
+            : item,
         );
 
         return { ...old, data: nextData };
-      }
+      },
     );
   };
 

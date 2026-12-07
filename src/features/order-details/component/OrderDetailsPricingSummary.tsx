@@ -1,11 +1,10 @@
 "use client";
 
-import { useOrderPricingBreakdown } from "../hook/use-order-pricing-breakdown";
+import { useOrderPricingBreakdown } from "../hooks/use-order-pricing-breakdown";
 import type { OrderDetailsPricingSummaryProps } from "../types/order-details.types";
 import { OrderDetailsPaymentSection } from "./OrderDetailsPaymentSection";
 
-export interface OrderDetailsPricingSummaryExtendedProps
-  extends OrderDetailsPricingSummaryProps {
+export interface OrderDetailsPricingSummaryExtendedProps extends OrderDetailsPricingSummaryProps {
   onCancelOrder?: () => void;
   isCancelling?: boolean;
 }

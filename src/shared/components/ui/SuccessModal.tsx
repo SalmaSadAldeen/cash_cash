@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Check } from "lucide-react";
 
 export interface SuccessModalProps {
@@ -23,6 +24,8 @@ export function SuccessModal({
   actionLabel,
   onClose,
 }: SuccessModalProps) {
+  const router = useRouter();
+
   React.useEffect(() => {
     if (!open || !onClose) return;
 
@@ -45,6 +48,14 @@ export function SuccessModal({
       </span>
     </span>
   );
+
+  const handleActionClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    if (!actionHref) return;
+    event.preventDefault();
+    event.stopPropagation();
+    onClose?.();
+    router.push(actionHref);
+  };
 
   return (
     <div
@@ -84,6 +95,7 @@ export function SuccessModal({
           {actionHref && actionLabel && (
             <Link
               href={actionHref}
+              onClick={handleActionClick}
               className="inline-flex min-w-48 justify-center rounded-[100px] bg-berry px-7 py-3 font-sans text-sm font-bold text-white transition hover:bg-berry-dark-1"
             >
               {actionLabel}

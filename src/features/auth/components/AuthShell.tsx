@@ -36,7 +36,7 @@ export function AuthShell({ title, subtitle, icon, children }: AuthShellProps) {
             priority
             unoptimized
             style={{ width: "auto", height: "auto" }}
-            className="w-[220px] object-contain mix-blend-screen select-none xl:w-[260px]"
+            className="w-55 object-contain mix-blend-screen select-none xl:w-65"
           />
         </div>
       </div>
@@ -46,8 +46,8 @@ export function AuthShell({ title, subtitle, icon, children }: AuthShellProps) {
         dir="rtl"
         className="no-scrollbar flex flex-col items-center justify-center overflow-y-auto scroll-smooth bg-checkout-bg px-6 py-8 sm:px-12"
       >
-        <div className="flex w-full max-w-[400px] flex-col gap-[64px] transition-all duration-300 ease-out">
-          <div className="flex w-full max-w-[400px] flex-col items-center gap-[4px] text-center">
+        <div className="flex w-full max-w-100 flex-col gap-16 transition-all duration-300 ease-out">
+          <div className="flex w-full max-w-100 flex-col items-center gap-1 text-center">
             {icon && (
               <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-surface-tint text-berry">
                 {icon}
@@ -61,7 +61,7 @@ export function AuthShell({ title, subtitle, icon, children }: AuthShellProps) {
             </p>
           </div>
 
-          <div className="w-full max-w-[400px]">{children}</div>
+          <div className="w-full max-w-100">{children}</div>
         </div>
       </div>
     </div>

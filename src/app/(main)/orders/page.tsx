@@ -19,7 +19,7 @@ export default function OrdersPage() {
     refetch,
     page,
     totalPages,
-    totalOrdersCount,
+  
     setPage,
   } = useOrders("current");
 
