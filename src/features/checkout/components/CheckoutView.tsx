@@ -98,12 +98,12 @@ export function CheckoutView({ isDirectBuy = false }: CheckoutViewProps) {
         ) : !items.length ? (
           !successOpen ? (
             <div className="rounded-2xl bg-white/95 p-8 text-center">
-              <p className="font-bold text-berry-dark-2">سلتك فارغة</p>
+              <p className="font-bold text-berry-dark-2"> </p>
               <Link
                 className="mt-4 inline-block text-sm font-bold text-berry underline"
                 href="/products"
               >
-                تصفحي المنتجات
+               
               </Link>
             </div>
           ) : null
