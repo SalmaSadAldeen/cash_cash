@@ -23,10 +23,8 @@ export function displayDateToIsoString(value: string): string {
 function isValidContactPhone(value: string): boolean {
   const trimmed = value.trim();
   if (!trimmed) return false;
-  // يسمح فقط بالأرقام ومسافات/شرطات اختيارية أو بادئة + في البداية
-  if (!/^\+?[\d\s\-()]+$/.test(trimmed)) return false;
   const digitsOnly = trimmed.replace(/\D/g, "");
-  return digitsOnly.length >= 7 && digitsOnly.length <= 15;
+  return digitsOnly.length === 10;
 }
 
 export const checkoutSchema = z
@@ -45,16 +43,14 @@ export const checkoutSchema = z
     contactPhone: z
       .string()
       .trim()
-      .min(7, "يرجى إدخال رقم هاتف صحيح للتواصل يوم المناسبة.")
-      .max(25, "رقم التواصل طويل جداً.")
       .refine(
         isValidContactPhone,
-        "يرجى إدخال رقم هاتف صحيح مكوّن من 7 إلى 15 رقماً.",
+        "يرجى إدخال رقم هاتف مكوّن من 10 أرقام.",
       ),
     deliveryAddress: z
       .string()
       .trim()
-      .min(5, "يرجى إدخال العنوان.")
+      .min(5, "يرجى إدخال عنوان من 5 أحرف على الأقل.")
       .max(500, "يجب ألا يتجاوز العنوان 500 حرف."),
     paymentMethod: z.enum(["CARD", "CASH_ON_DELIVERY"]),
     cardNumber: z.string().trim(),
@@ -80,7 +76,7 @@ export const checkoutSchema = z
 
     const expiryMatch = values.cardExpiry.trim().match(/^(\d{2})\/(\d{2}|\d{4})$/);
     if (!expiryMatch) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["cardExpiry"], message: "يرجى إدخال تاريخ انتهاء البطاقة بصيغة MM/YY أو MM/YYYY." });
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["cardExpiry"], message: "يرجى إدخال تاريخ انتهاء البطاقة بشكل صحيح." });
     } else {
       const monthText = expiryMatch[1];
       const yearText = expiryMatch[2];
@@ -88,12 +84,12 @@ export const checkoutSchema = z
       const year = yearText.length === 2 ? 2000 + Number(yearText) : Number(yearText);
       const now = new Date();
       if (month < 1 || month > 12 || year < now.getFullYear() || year > now.getFullYear() + 20 || (year === now.getFullYear() && month < now.getMonth() + 1)) {
-        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["cardExpiry"], message: "يرجى إدخال تاريخ انتهاء البطاقة بصيغة MM/YY أو MM/YYYY." });
+        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["cardExpiry"], message: "يرجى إدخال تاريخ انتهاء البطاقة بشكل صحيح." });
       }
     }
 
     if (!/^\d{3,4}$/.test(values.cardCvv)) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["cardCvv"], message: "يرجى إدخال رمز الأمان (3 أو 4 أرقام)." });
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["cardCvv"], message: "يرجى إدخال رمز الأمان بشكل صحيح." });
     }
   });
 

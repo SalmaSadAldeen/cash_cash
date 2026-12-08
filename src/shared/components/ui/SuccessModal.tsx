@@ -39,6 +39,11 @@ export function SuccessModal({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [open, onClose]);
 
+  React.useEffect(() => {
+    if (!open) return;
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [open]);
+
   if (!open) return null;
 
   const defaultIcon = (
@@ -65,12 +70,12 @@ export function SuccessModal({
           onClose();
         }
       }}
-      className="fixed inset-0 z-[999] grid place-items-center bg-black/25 px-4 font-sans"
+      className="fixed inset-0 z-[999] grid place-items-center bg-black/45 px-4 font-sans backdrop-blur-xs"
     >
       <section
         role="dialog"
         aria-modal="true"
-        className="relative w-full max-w-[460px] overflow-hidden rounded-[30px] border border-border/60 bg-[#FAF4F1] px-7 py-10 text-center font-sans shadow-2xl sm:px-10"
+        className="relative w-full max-w-[460px] overflow-hidden rounded-[30px] border border-border bg-surface-bg px-7 py-10 text-center font-sans shadow-2xl sm:px-10"
       >
         <div
           aria-hidden="true"

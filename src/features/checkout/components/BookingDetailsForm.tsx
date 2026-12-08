@@ -14,7 +14,7 @@ const FIELD_LABEL_CLASS =
   "block -mt-0.5 text-right font-['NizarCoconKurdishRegular'] text-[20px] font-light not-italic leading-none tracking-normal text-gray-dark-2";
 
 const FIELD_INPUT_CLASS =
-  "checkout-input flex h-12 w-full items-center rounded-[100px] border border-[#E5DCE0] bg-white pr-11 pl-4 text-right text-[15px] text-[#1A1A1A] transition-all placeholder:font-['NizarCoconKurdishRegular'] placeholder:text-[15px] placeholder:font-light placeholder:text-[#8E8589] hover:border-[#A56881] focus:border-[#803E5A] focus:ring-1 focus:ring-[#803E5A] focus:outline-none";
+  "checkout-input flex h-12 w-full items-center rounded-[100px] border border-[#E5DCE0] bg-white pr-11 pl-4 text-right text-[15px] text-[#1A1A1A] transition-all placeholder:font-[system-ui,sans-serif] placeholder:text-[15px] placeholder:font-light placeholder:text-[#8E8589] hover:border-[#A56881] focus:border-[#803E5A] focus:ring-1 focus:ring-[#803E5A] focus:outline-none";
 
 const FIELD_ERROR_CLASS =
   "block text-xs font-medium text-danger font-[system-ui,sans-serif] tabular-nums [font-variant-numeric:lining-nums]";
@@ -30,11 +30,8 @@ function toIsoDate(displayDate: string): string | undefined {
 }
 
 function sanitizePhoneInput(raw: string): string {
-  const hasLeadingPlus = raw.trimStart().startsWith("+");
-  const digits = raw.replace(/\D/g, "").slice(0, 15);
-  return hasLeadingPlus ? `+${digits}` : digits;
+  return raw.replace(/\D/g, "").slice(0, 10);
 }
-
 export function BookingDetailsForm({ minimumDate }: { minimumDate: string }) {
   const {
     control,
@@ -55,7 +52,6 @@ export function BookingDetailsForm({ minimumDate }: { minimumDate: string }) {
       shouldDirty: true,
       shouldTouch: true,
     });
-    // الأخطاء بتطلع بس عند تأكيد الحجز؛ لما يعدّل بنشيل خطأ هالحقل
     clearErrors("contactPhone");
   };
 
@@ -64,7 +60,6 @@ export function BookingDetailsForm({ minimumDate }: { minimumDate: string }) {
       shouldDirty: true,
       shouldTouch: true,
     });
-    // الأخطاء بتطلع بس عند تأكيد الحجز؛ لما يعدّل بنشيل خطأ هالحقل
     clearErrors("deliveryAddress");
   };
 
@@ -141,13 +136,14 @@ export function BookingDetailsForm({ minimumDate }: { minimumDate: string }) {
             />
             <input
               type="tel"
-              inputMode="tel"
+              inputMode="numeric"
+              maxLength={10}
               dir="ltr"
               autoComplete="off"
               {...contactPhoneReg}
               onChange={handlePhoneChange}
-              placeholder="رقم أحد أفراد العائلة أو منسق الصالة"
-              className={`${FIELD_INPUT_CLASS} ${SAFE_DIGITS_CLASS} ${
+              placeholder="09xxxxxxxx"
+              className={`${FIELD_INPUT_CLASS} ${
                 errors.contactPhone ? "checkout-input-error border-danger" : ""
               }`}
               aria-invalid={Boolean(errors.contactPhone)}
@@ -176,7 +172,7 @@ export function BookingDetailsForm({ minimumDate }: { minimumDate: string }) {
             {...deliveryAddressReg}
             onChange={handleAddressChange}
             placeholder="المدينة، الحي، اسم الصالة أو العنوان التفصيلي"
-            className={`${FIELD_INPUT_CLASS} ${SECTION_FONT_CLASS} ${
+            className={`${FIELD_INPUT_CLASS} ${
               errors.deliveryAddress ? "checkout-input-error border-danger" : ""
             }`}
             aria-invalid={Boolean(errors.deliveryAddress)}

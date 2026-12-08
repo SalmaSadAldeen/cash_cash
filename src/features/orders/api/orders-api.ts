@@ -287,8 +287,7 @@ function buildTestOrderFromRealOrder(
         }
       : undefined,
   };
-}
-export async function fetchOrders(
+}export async function fetchOrders(
   params: FetchOrdersParams = {}
 ): Promise<OrdersListResponse> {
   const response = await client.api.get<
@@ -312,32 +311,14 @@ export async function fetchOrders(
     .filter((item) => typeof item.id === "number")
     .map(mapOrderApiPayload);
 
-  const baseOrder = mappedOrders[0];
-  const previewOrders: Order[] = baseOrder
-    ? [
-        buildTestOrderFromRealOrder(
-          baseOrder,
-          TEST_DELIVERED_ORDER_ID,
-          "delivered"
-        ),
-        buildTestOrderFromRealOrder(
-          baseOrder,
-          TEST_COMPLETED_ORDER_ID,
-          "completed"
-        ),
-      ]
-    : [];
-
-  const combinedOrders = [...previewOrders, ...mappedOrders];
-
   if (Array.isArray(payload)) {
     return {
-      data: combinedOrders,
+      data: mappedOrders,
     };
   }
 
   return {
-    data: combinedOrders,
+    data: mappedOrders,
     meta: payload.meta,
   };
 }
