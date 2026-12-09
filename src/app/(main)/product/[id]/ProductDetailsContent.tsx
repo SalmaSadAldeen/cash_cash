@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo, useState } from "react";
 import Image from "next/image";
 import { useQuery } from "@tanstack/react-query";
 import { ProductDetailsSkeleton } from "@/features/product/components/ProductDetailsSkeleton";
@@ -32,6 +33,19 @@ export function ProductDetailsContent({ id }: ProductDetailsContentProps) {
     retry: false,
   });
 
+  const galleryImages = useMemo(() => {
+    if (!currentProduct) return [];
+    const candidates = [
+      ...(Array.isArray(currentProduct.images) ? currentProduct.images : []),
+      currentProduct.imageUrl,
+    ].filter(
+      (src): src is string => typeof src === "string" && src.trim().length > 0
+    );
+    return Array.from(new Set(candidates));
+  }, [currentProduct]);
+
+  const [selectedImage, setSelectedImage] = useState<string | null>(null);
+
   if (productQuery.isPending) {
     return <ProductDetailsSkeleton />;
   }
@@ -52,7 +66,10 @@ export function ProductDetailsContent({ id }: ProductDetailsContentProps) {
     );
   }
 
-  const primaryImage = currentProduct.images[0] ?? "";
+  const activeImage =
+    selectedImage && galleryImages.includes(selectedImage)
+      ? selectedImage
+      : galleryImages[0] ?? "";
   const isSingle = currentProduct.kind === "single";
 
   return (
@@ -66,7 +83,7 @@ export function ProductDetailsContent({ id }: ProductDetailsContentProps) {
             isSingle ? "lg:items-start" : "lg:items-stretch"
           }`}
         >
-          <div className="flex h-full min-w-0 flex-col">
+          <div className="flex h-full min-w-0 flex-col gap-3">
             <div
               className={`group relative aspect-[6/5] w-full overflow-hidden rounded-2xl bg-gray-light-2 sm:aspect-[4/3] ${
                 isSingle
@@ -74,9 +91,9 @@ export function ProductDetailsContent({ id }: ProductDetailsContentProps) {
                   : "lg:aspect-auto lg:min-h-[24rem] lg:flex-1"
               }`}
             >
-              {primaryImage ? (
+              {activeImage ? (
                 <Image
-                  src={primaryImage}
+                  src={activeImage}
                   alt={
                     isSingle
                       ? "صورة القطعة الرئيسية"
@@ -89,6 +106,36 @@ export function ProductDetailsContent({ id }: ProductDetailsContentProps) {
                 />
               ) : null}
             </div>
+
+            {galleryImages.length > 1 ? (
+              <div className="flex flex-wrap items-center gap-3">
+                {galleryImages.map((imgUrl, index) => {
+                  const isSelected = activeImage === imgUrl;
+                  return (
+                    <button
+                      key={`${imgUrl}-${index}`}
+                      type="button"
+                      onClick={() => setSelectedImage(imgUrl)}
+                      aria-label={`عرض صورة ${index + 1}`}
+                      className={`relative h-20 w-24 shrink-0 overflow-hidden rounded-xl border transition ${
+                        isSelected
+                          ? "border-berry ring-2 ring-berry/25"
+                          : "border-gray-light-2 opacity-80 hover:opacity-100"
+                      }`}
+                    >
+                      <Image
+                        src={imgUrl}
+                        alt={`صورة ${index + 1}`}
+                        fill
+                        sizes="96px"
+                        className="object-cover"
+                        unoptimized
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+            ) : null}
           </div>
 
           <ProductDetailsInfo

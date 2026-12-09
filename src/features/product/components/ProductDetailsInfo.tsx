@@ -173,21 +173,7 @@ export function ProductDetailsInfo({
         </p>
       ) : null}
 
-      <div className="mt-5 flex items-center gap-6">
-        <label className="shrink-0 text-[20px] font-bold text-gray-dark-2">
-          تاريخ الحجز
-        </label>
-        <div className="w-full max-w-[308px]">
-          <ProductDatePickerInput
-            value={selectedDate}
-            onChange={setSelectedDate}
-            minDate={todayIso}
-            placeholder="dd/mm/yyyy"
-            ariaLabel="تاريخ الحجز"
-          />
-        </div>
-      </div>
-
+   
       {product.colors.length > 0 ? (
         <div className="mt-5">
           <h2 className="text-[20px] font-bold text-gray-dark-2">الألوان</h2>
